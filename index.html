@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🇦🇱 Neue Kachel „Shqip · Albanien": albanisches Fernsehen (RTSH, Top Channel, TV Klan – offizielle Seiten) und Märchen & Kinderlieder auf Albanisch (YouTube). Radiosender folgen.<br>
     • 📊 Katzen-Übersetzer zeigt beim Zuhören jetzt einen hüpfenden Balken – so siehst du live, wie laut Django miaut.<br>
     • 🖼️ Katzen-Übersetzer: ein freundliches gezeichnetes Kätzchen oben dazu.<br>
     • 🐱 Spaß-Kachel „Katzen-Übersetzer": hört übers Mikro, wie lang und laut die Katze miaut, und zeigt eine lustige „Übersetzung" – plus Knopf zum Zurück-Miauen. Alles nur auf dem Handy, nichts wird verschickt.<br>
@@ -676,6 +677,17 @@
   </div>
 </div></div>
 
+<div class="sheet" id="alSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeAl()">&#10005; Schließen</button></div>
+  <h3>🇦🇱 Shqip – Albanien</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 6px;line-height:1.5">Für deine albanischen Freunde: Fernsehen und Märchen & Kinderlieder auf Albanisch. Radiosender kommen noch dazu, sobald die Streams geprüft sind.</div>
+  <div style="font-weight:700;margin:12px 0 6px">📺 Fernsehen (offizielle Seiten)</div>
+  <div id="alTv"></div>
+  <div style="font-weight:700;margin:12px 0 6px">🧚 Märchen & Kinderlieder (YouTube)</div>
+  <div id="alKids"></div>
+  <div class="muted" style="font-size:12px;line-height:1.4">Fernsehen öffnet die offiziellen Sender-Seiten, Märchen und Lieder öffnen YouTube. Inhalte gehören den jeweiligen Anbietern.</div>
+  <button class="big ghost" onclick="closeAl()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="catSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeCat()">&#10005; Schließen</button></div>
   <h3>🐱 Katzen-Übersetzer</h3>
   <div style="text-align:center;margin:2px 0 8px"><svg width="120" height="120" viewBox="0 0 120 120" style="max-width:40vw"><ellipse cx="60" cy="108" rx="34" ry="7" fill="#000" opacity="0.18"/><path d="M28 44 L22 20 L46 36 Z" fill="#9b7653"/><path d="M92 44 L98 20 L74 36 Z" fill="#9b7653"/><path d="M31 42 L27 27 L43 37 Z" fill="#e8b4a0"/><path d="M89 42 L93 27 L77 37 Z" fill="#e8b4a0"/><ellipse cx="60" cy="62" rx="36" ry="33" fill="#a87d5a"/><ellipse cx="46" cy="56" rx="8" ry="10" fill="#fff"/><ellipse cx="74" cy="56" rx="8" ry="10" fill="#fff"/><circle cx="47" cy="58" r="4.5" fill="#1d2b1a"/><circle cx="73" cy="58" r="4.5" fill="#1d2b1a"/><circle cx="48.5" cy="56" r="1.4" fill="#fff"/><circle cx="74.5" cy="56" r="1.4" fill="#fff"/><path d="M56 70 L64 70 L60 75 Z" fill="#e8859a"/><path d="M60 75 Q60 80 54 80" stroke="#5b4636" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M60 75 Q60 80 66 80" stroke="#5b4636" stroke-width="2" fill="none" stroke-linecap="round"/><g stroke="#5b4636" stroke-width="1.6" stroke-linecap="round"><path d="M38 68 L18 64"/><path d="M38 72 L18 73"/><path d="M82 68 L102 64"/><path d="M82 72 L102 73"/></g></svg></div>
@@ -821,7 +833,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.6 · Stand 29.12.2026";
+var APP_VERSION="v10.7 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1179,6 +1191,7 @@ var START_TILES=[
   {id:"notiz", e:"📝", t:"Notizzettel", go:function(){ openNotes(); }},
   {id:"appreq", e:"📱", t:"Eigene App?", go:function(){ openAppReq(); }},
   {id:"katze", e:"🐱", t:"Katzen-Übersetzer", go:function(){ openCat(); }},
+  {id:"albanien", e:"🇦🇱", t:"Shqip · Albanien", go:function(){ openAl(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1723,7 +1736,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1843,6 +1856,22 @@ function renderNotes(){ var box=document.getElementById('noteList'); if(!box) re
 function notesTick(){ var a=getNotes(); if(!a.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); a.forEach(function(n){ if(n.on && n.time && n.time===cur && _noteFired[n.id]!==cur){ _noteFired[n.id]=cur; fireNote(n); } }); }
 function fireNote(n){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} beep(); setTimeout(beep,1500); try{ medSpeak("Erinnerung. "+n.t); }catch(e){ try{ speak("Erinnerung. "+n.t); }catch(_){}} var el=document.getElementById('noteAlertTxt'); if(el) el.textContent=n.t; var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="flex"; }
 function noteOk(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="none"; }
+// ===== Albanien (Shqip) =====
+var AL_TV=[
+ ["📺 RTSH","Öffentlicher Sender Albaniens – Live","https://www.rtsh.al/"],
+ ["📺 Top Channel","Großer Privatsender – Live","https://top-channel.tv/"],
+ ["📺 TV Klan","Großer Privatsender – Live","https://tvklan.al/"]
+];
+var AL_KIDS=[
+ ["🧚 Albanian Fairy Tales","Märchen auf Albanisch","https://www.youtube.com/channel/UCYOXHZG8dJxgmTT3J7KERWw"],
+ ["🐞 Bubrreci TV","Kinderlieder & Animation (Shqip)","https://www.youtube.com/channel/UCeUFmczDLW62z6eCWh5QTdQ"],
+ ["🎵 Ga Ga – Këngë për fëmijë","Kinderlieder auf Albanisch","https://www.youtube.com/@gaga-kengeperfemije"]
+];
+function openAl(){ alRender(); document.getElementById('alSheet').style.display="flex"; autoSpeak("Albanien. Fernsehen und Märchen auf Albanisch."); }
+function closeAl(){ document.getElementById('alSheet').style.display="none"; }
+function alOpen(u){ try{ var w=window.open(u,"_blank","noopener"); if(!w) location.href=u; }catch(e){ location.href=u; } }
+function alRow(a){ return '<button class="big ghost" style="text-align:left;margin:0 0 6px;line-height:1.3" onclick="alOpen(\''+a[2]+'\')">'+esc(a[0])+'<br><span style="font-size:12px;color:#cdd7e1;font-weight:400">'+esc(a[1])+'</span></button>'; }
+function alRender(){ var t=document.getElementById('alTv'); if(t) t.innerHTML=AL_TV.map(alRow).join(""); var k=document.getElementById('alKids'); if(k) k.innerHTML=AL_KIDS.map(alRow).join(""); }
 // ===== Katzen-Übersetzer (nur Spaß) =====
 function openCat(){ var r=document.getElementById('catResult'); if(r) r.textContent="Tipp auf Zuhören und los geht's. 🐾"; document.getElementById('catSheet').style.display="flex"; autoSpeak("Katzen-Übersetzer. Nur zum Spaß. Tipp auf Zuhören und lass deine Katze miauen."); }
 function closeCat(){ try{ if(_catStream) _catStream.getTracks().forEach(function(t){t.stop();}); }catch(e){} document.getElementById('catSheet').style.display="none"; }
