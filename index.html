@@ -442,7 +442,7 @@ function toggleJokeFavs(){ var el=document.getElementById('jokeFavs'); if(el.sty
 // ===== Bluetooth-Hilfe =====
 function openBt(){ document.getElementById('btSheet').style.display="flex"; }
 function closeBt(){ document.getElementById('btSheet').style.display="none"; }
-function openBtSettings(){ var ua=navigator.userAgent||""; try{ if(/Android/i.test(ua)){ window.location.href="intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end"; setTimeout(function(){ alert("Falls sich nichts geöffnet hat: Am Handy die Einstellungen öffnen und auf „Bluetooth" tippen."); },1200); return; } }catch(e){} try{ alert("Öffne am Handy die Einstellungen und tippe auf „Bluetooth". (Am iPhone darf die App das leider nicht selbst aufmachen.)"); }catch(e){} }
+function openBtSettings(){ var ua=navigator.userAgent||""; try{ if(/Android/i.test(ua)){ window.location.href="intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end"; setTimeout(function(){ alert("Falls sich nichts geoeffnet hat: Am Handy die Einstellungen oeffnen und auf Bluetooth tippen."); },1200); return; } }catch(e){} try{ alert("Oeffne am Handy die Einstellungen und tippe auf Bluetooth. (Am iPhone darf die App das leider nicht selbst aufmachen.)"); }catch(e){} }
 function speak(t){ try{ if(!window.speechSynthesis||!t) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
