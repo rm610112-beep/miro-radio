@@ -181,7 +181,7 @@
       <span class="sb-item" id="sbBatt"></span>
     </div>
   </div>
-  <h1><span style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="openStart()" title="Zur Startseite"><span class="logo">📻</span> MIRO Radio &amp; Co.</span><span style="display:flex;gap:6px"><button onclick="openStart()" title="Startseite" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">🏠</button><button id="voiceBtn" onclick="startVoice()" title="Sprachsteuerung" style="background:var(--accent2);border:0;color:#fff;width:34px;height:34px;border-radius:9px;font-size:16px">🎙️</button><button onclick="openSOS()" title="Notruf / SOS" style="background:#c0392b;border:0;color:#fff;width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:800">🆘</button><button onclick="openBt()" title="Im Auto / Box verbinden" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">📶</button><button onclick="openExtras()" title="Küche & Extras" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">🧰</button><button onclick="showJoke()" title="Witz des Tages" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">😄</button><button onclick="openSettings()" title="Einstellungen" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">⚙️</button><button onclick="openHelp()" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:700">?</button></span></h1>
+  <h1><span style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="openStart()" title="Zur Startseite"><span class="logo">📻</span> MIRO Radio &amp; Co.</span><span style="display:flex;gap:6px"><button onclick="openStart()" title="Startseite" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">🏠</button><button id="voiceBtn" onclick="startVoice()" title="Sprachsteuerung" style="background:var(--accent2);border:0;color:#fff;width:34px;height:34px;border-radius:9px;font-size:16px">🎙️</button><button onpointerdown="sosHoldStart(event)" onpointerup="sosHoldCancel()" onpointercancel="sosHoldCancel()" onpointerleave="sosHoldCancel()" title="Notruf: 7 Sekunden halten" style="background:#c0392b;border:0;color:#fff;width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:800;touch-action:none">🆘</button><button onclick="openBt()" title="Im Auto / Box verbinden" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">📶</button><button onclick="openExtras()" title="Küche & Extras" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">🧰</button><button onclick="showJoke()" title="Witz des Tages" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">😄</button><button onclick="openSettings()" title="Einstellungen" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">⚙️</button><button onclick="openHelp()" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:700">?</button></span></h1>
   <p class="hello" id="hello"></p>
   <div id="trialBar" style="display:none;background:#1f2a22;border:1px solid #2e6b3e;border-radius:11px;padding:10px 13px;color:#9fe6b4;font-size:13px;line-height:1.45;margin:0 0 12px;">🎁 <b>Kostenloser Testtag</b> – heute läuft alles frei. Danach brauchst du einen Code zum Weiterhören.</div>
   <div class="seg">
@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🆘 SOS sicherer: Der rote Knopf oben muss jetzt 7 Sekunden gehalten werden (kein Versehen mehr), dann 30 Sekunden zum Abbrechen. Läuft die Zeit ab, geht dein Standort automatisch an die Notfall-Kontakte (plus WhatsApp-Gruppe und 112 mit einem Tipp).<br>
     • 🇦🇱 Neue Kachel „Shqip · Albanien": albanisches Fernsehen (RTSH, Top Channel, TV Klan – offizielle Seiten) und Märchen & Kinderlieder auf Albanisch (YouTube). Radiosender folgen.<br>
     • 📊 Katzen-Übersetzer zeigt beim Zuhören jetzt einen hüpfenden Balken – so siehst du live, wie laut Django miaut.<br>
     • 🖼️ Katzen-Übersetzer: ein freundliches gezeichnetes Kätzchen oben dazu.<br>
@@ -578,9 +579,22 @@
   <button class="big ghost" onclick="closeFeedback()">Schließen</button>
 </div></div>
 
+<div id="sosHold" style="position:fixed;inset:0;z-index:97;background:rgba(120,10,10,.94);display:none;align-items:center;justify-content:center;padding:24px">
+  <div style="text-align:center;max-width:440px">
+    <div style="font-size:60px">🆘</div>
+    <div id="sosHoldTxt" style="font-size:25px;font-weight:800;margin:10px 0;color:#fff">7 Sekunden halten …</div>
+    <div style="font-size:16px;color:#ffd9d9">Zum Abbrechen einfach loslassen.</div>
+  </div>
+</div>
+
 <div id="sos">
   <h2>🆘 Notruf</h2>
   <div class="sub">Tipp einen Knopf – dann geht der Anruf raus. Die Sirene läuft dabei.</div>
+  <div id="sosArm" style="display:none;background:#7a1f1f;border:2px solid #ff6b6b;border-radius:12px;padding:12px;margin:0 0 12px;text-align:center">
+    <div id="sosArmTxt" style="font-size:18px;font-weight:800;color:#fff">Notruf startet in 30 Sek.</div>
+    <div style="font-size:13px;color:#ffd9d9;margin:4px 0 8px">Danach geht dein Standort an die Kontakte. Fehlalarm? Hier abbrechen.</div>
+    <button class="big" style="background:#2e7d32;margin:0;font-size:19px" onclick="sosCancel()">✋ ABBRECHEN – alles gut</button>
+  </div>
   <button class="big112" onclick="sosCall('112')">📞 112 anrufen</button>
   <button class="loc" id="sosLoc" onclick="sosSendLoc()">📍 Standort per SMS an Kontakte</button>
   <button class="loc" style="background:#25D366" onclick="sosWhatsApp()">📢 Notfall per WhatsApp teilen (Gruppe)</button>
@@ -833,7 +847,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.7 · Stand 29.12.2026";
+var APP_VERSION="v10.8 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -2068,10 +2082,20 @@ function addSOSc(){ var n=(document.getElementById('sosName').value||"").trim(),
 function delSOSc(i){ var a=getSOSc(); a.splice(i,1); setSOSc(a); renderSOScList(); }
 function renderSOScList(){ var a=getSOSc(), el=document.getElementById('sosList'); if(!el) return; if(!a.length){ el.innerHTML='<div class="muted">Noch keine Kontakte.</div>'; return; } el.innerHTML=a.map(function(x,i){ return '<div class="wish"><b>'+esc(x.name)+'</b><small>'+esc(x.num)+'</small> <small style="color:#ff8f9a;cursor:pointer" onclick="delSOSc('+i+')">· löschen</small></div>'; }).join(""); }
 var _sosLat=null,_sosLng=null;
-function openSOS(){ var s=document.getElementById('sos'); s.style.display="flex"; startSiren(); startStrobe(); _sosLat=null;_sosLng=null; var n=document.getElementById('sosNote'); if(n) n.textContent="Standort wird geholt …";
+function openSOS(){ var s=document.getElementById('sos'); s.style.display="flex"; startSiren(); startStrobe(); _sosLat=null;_sosLng=null; var n=document.getElementById('sosNote'); if(n) n.textContent="Standort wird geholt …"; try{ sosArm(); }catch(e){}
   if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(p){ _sosLat=p.coords.latitude; _sosLng=p.coords.longitude; if(n) n.textContent="Standort bereit – wird beim Senden mitgeschickt."; }, function(){ if(n) n.textContent="Standort gerade nicht verfügbar – anrufen geht trotzdem."; }, {enableHighAccuracy:true,timeout:8000,maximumAge:30000}); }
   renderSOSc(); }
-function closeSOS(){ stopSiren(); stopStrobe(); document.getElementById('sos').style.display="none"; }
+function closeSOS(){ sosDisarm(); stopSiren(); stopStrobe(); document.getElementById('sos').style.display="none"; }
+var _sosHoldT=null,_sosHoldIv=null,_sosHoldEnd=0;
+function sosHoldStart(ev){ try{ if(ev&&ev.preventDefault) ev.preventDefault(); }catch(e){} sosHoldCancel(); var ov=document.getElementById('sosHold'); if(ov) ov.style.display='flex'; _sosHoldEnd=Date.now()+7000; sosHoldTick(); _sosHoldIv=setInterval(sosHoldTick,100); _sosHoldT=setTimeout(function(){ sosHoldCancel(); openSOS(); },7000); }
+function sosHoldTick(){ var el=document.getElementById('sosHoldTxt'); if(!el) return; var s=Math.max(0,Math.ceil((_sosHoldEnd-Date.now())/1000)); el.textContent=s>0?('Noch '+s+' Sekunden halten …'):'Notruf wird geöffnet …'; }
+function sosHoldCancel(){ if(_sosHoldT){clearTimeout(_sosHoldT);_sosHoldT=null;} if(_sosHoldIv){clearInterval(_sosHoldIv);_sosHoldIv=null;} var ov=document.getElementById('sosHold'); if(ov) ov.style.display='none'; }
+var _sosArmT=null,_sosArmIv=null,_sosArmEnd=0;
+function sosArm(){ sosDisarm(); var box=document.getElementById('sosArm'); if(box) box.style.display='block'; _sosArmEnd=Date.now()+30000; sosArmTick(); _sosArmIv=setInterval(sosArmTick,250); _sosArmT=setTimeout(sosFire,30000); }
+function sosArmTick(){ var el=document.getElementById('sosArmTxt'); if(!el) return; var s=Math.max(0,Math.ceil((_sosArmEnd-Date.now())/1000)); el.textContent='⏱ Standort geht raus in '+s+' Sek.'; }
+function sosDisarm(){ if(_sosArmT){clearTimeout(_sosArmT);_sosArmT=null;} if(_sosArmIv){clearInterval(_sosArmIv);_sosArmIv=null;} var box=document.getElementById('sosArm'); if(box) box.style.display='none'; }
+function sosFire(){ sosDisarm(); try{ sosSendLoc(); }catch(e){} var n=document.getElementById('sosNote'); if(n) n.textContent='Dein Standort geht an die Kontakte. Wenn keiner rangeht: oben „112 anrufen" antippen.'; try{ speak('Notruf. Dein Standort geht an die Kontakte. Wenn niemand rangeht, bitte 112 anrufen.'); }catch(e){} }
+function sosCancel(){ sosDisarm(); stopSiren(); stopStrobe(); document.getElementById('sos').style.display='none'; }
 function renderSOSc(){ var c=getSOSc(), el=document.getElementById('sosContacts'); if(!el) return; if(!c.length){ el.innerHTML='<div class="note">Noch keine Notfall-Kontakte eingetragen. Trag sie unter ⚙️ Einstellungen ein.</div>'; return; } el.innerHTML=c.map(function(x){ return '<button class="contact" onclick="sosCall(\''+(x.num||'').replace(/[^0-9+]/g,'')+'\')">📞 '+esc(x.name||'Kontakt')+' anrufen</button>'; }).join(""); }
 function sosCall(num){ num=(num||'').replace(/[^0-9+]/g,''); if(!num) return; try{ window.location.href="tel:"+num; }catch(e){} }
 function sosSendLoc(){ var c=getSOSc(); var nums=c.map(function(x){return (x.num||'').replace(/[^0-9+]/g,'');}).filter(Boolean); var loc=(_sosLat!=null)?("Mein Standort: https://maps.google.com/?q="+_sosLat+","+_sosLng):"(Standort nicht verfügbar)"; var body="NOTFALL! Ich brauche Hilfe. "+loc; try{ if(nums.length){ window.location.href="sms:"+nums.join(",")+"?body="+encodeURIComponent(body); } else { window.location.href="sms:?body="+encodeURIComponent(body); } }catch(e){} }
