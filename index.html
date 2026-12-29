@@ -41,6 +41,8 @@
   .star.on{ color:var(--gold); border-color:var(--gold); }
   .play{ flex:none; width:44px; height:44px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:18px; }
   .back{ background:transparent; border:0; color:var(--accent); font-size:16px; font-weight:600; padding:6px 0; margin-bottom:8px; }
+  .listtop{ position:sticky; top:52px; z-index:5; background:var(--bg); display:flex; gap:14px; align-items:center; padding:6px 0 8px; margin-bottom:2px; border-bottom:1px solid var(--line); }
+  .listtop .back{ margin-bottom:0; }
   .hd{ font-size:19px; font-weight:700; margin:4px 0 12px; }
   .muted{ color:var(--sub); font-size:14px; line-height:1.5; }
   .note{ background:#20272f; border:1px solid var(--line); border-radius:11px; padding:11px 13px; color:var(--sub); font-size:13px; line-height:1.45; margin-bottom:12px; }
@@ -484,7 +486,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v5.6 · Stand 29.12.2026";
+var APP_VERSION="v5.7 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -926,9 +928,11 @@ function stationsHTML(list, isFavView){
   }).join("");
 }
 var backFn=null;
+function tr2(de,en,fr,it,es,nl,pt){ var m={de:de,en:en,fr:fr,it:it,es:es,nl:nl,pt:pt}; var l=(typeof getLang==="function"?getLang():"de"); return m[l]||de; }
+function goTop(){ try{ window.scrollTo(0,0); }catch(e){} }
 function renderStations(title, list, back, isFavView){
   backFn=back;
-  var html=(back?'<button class="back" onclick="backFn()">‹ Zurück</button>':'')+'<div class="hd">'+esc(title)+'</div>'+stationsHTML(list,isFavView);
+  var html=(back?'<div class="listtop"><button class="back" onclick="backFn()">‹ '+tr2("Zurück","Back","Retour","Indietro","Atrás","Terug","Voltar")+'</button><button class="back" onclick="goTop()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>':'')+'<div class="hd">'+esc(title)+'</div>'+stationsHTML(list,isFavView);
   document.getElementById('view').innerHTML=html;
   setNavList(list);
   try{ highlightActive(); }catch(e){}
