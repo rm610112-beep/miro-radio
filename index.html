@@ -111,7 +111,8 @@
   #start{ position:fixed; inset:0; z-index:38; background:radial-gradient(130% 100% at 50% 0,#13202f,#0a0e12); display:none; flex-direction:column; }
   #start .startbar{ display:flex; align-items:center; justify-content:space-between; padding:calc(12px + env(safe-area-inset-top)) 16px 8px; }
   #start .startbar .t{ font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; }
-  #start .sbtn{ background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:10px; padding:8px 12px; font-size:14px; font-weight:700; }
+  #start .sbtn{ background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:10px; padding:11px 15px; font-size:15px; font-weight:700; }
+  #start #startOnlyBtn{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .startpages{ flex:1; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
   .startpages::-webkit-scrollbar{ display:none; }
   .startpage{ min-width:100%; scroll-snap-align:center; padding:8px 16px 10px; overflow-y:auto; }
@@ -131,9 +132,9 @@
   #folderOv{ position:fixed; inset:0; z-index:42; background:rgba(0,0,0,.6); display:none; align-items:flex-end; }
   #folderOv .fp{ background:var(--bg2); width:100%; max-width:620px; margin:0 auto; border-radius:18px 18px 0 0; padding:16px 16px calc(20px + env(safe-area-inset-bottom)); max-height:80vh; overflow:auto; }
   .wheelwrap{ display:flex; flex-direction:column; align-items:center; }
-  .wheel{ position:relative; width:300px; height:300px; margin:6px auto 2px; touch-action:pan-y; }
-  .wheeltile{ position:absolute; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:16px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--txt); font-size:11px; font-weight:700; text-align:center; transition:transform .25s ease, box-shadow .25s ease, background .25s ease; }
-  .wheeltile .e{ font-size:26px; line-height:1; }
+  .wheel{ position:relative; width:344px; height:344px; margin:6px auto 2px; touch-action:pan-y; max-width:92vw; }
+  .wheeltile{ position:absolute; width:86px; height:86px; margin:-43px 0 0 -43px; border-radius:18px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--txt); font-size:12px; font-weight:700; text-align:center; transition:transform .25s ease, box-shadow .25s ease, background .25s ease; }
+  .wheeltile .e{ font-size:30px; line-height:1; }
   .wheeltile.front{ background:#15324b; box-shadow:0 0 0 2px var(--accent); transform:scale(1.18); z-index:3; }
   .wheelctrl{ display:flex; align-items:center; gap:16px; margin-top:6px; }
   .wheelctrl button.turn{ background:var(--card); border:1px solid var(--line); color:var(--txt); width:50px; height:50px; border-radius:50%; font-size:22px; }
@@ -464,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🔧 Kleinigkeiten: „Alle Bereiche"/„Nur meine" deutlicher und größer, das Rondell etwas größer, und „Schließen" in der Auto-Ansicht bringt dich zurück zur Startseite statt ganz raus.<br>
     • 📚 Frei auswählbares Tutorial in der Hilfe: Thema antippen und Erklärung bekommen, auch zum Vorlesen. Übersicht „Was die App alles kann" aktualisiert.<br>
     • 🛒 Einkaufsliste aufgewertet: einsprechen 🎙️, nach Sparten sortiert, zum Abhaken – und „📤 Per QR teilen", damit die Liste aufs nächste Handy kommt.<br>
     • 📲 In der Hilfe zeigen jetzt zwei Animationen Schritt für Schritt, wie man MIRO Radio aufs Handy legt – für iPhone und für Android.<br>
@@ -658,7 +660,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v8.3 · Stand 29.12.2026";
+var APP_VERSION="v8.4 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1042,7 +1044,7 @@ function renderWheel(main){
   var w=document.getElementById('wheelEl'); if(w){ var sx=null; w.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true}); w.addEventListener('touchend',function(e){ if(sx==null) return; var dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>30) wheelTurn(dx<0?1:-1); sx=null; },{passive:true}); }
 }
 function wheelFront(){ var step=360/START_TILES.length; return ((Math.round(-_wheelRot/step))%START_TILES.length+START_TILES.length)%START_TILES.length; }
-function wheelLayout(){ var n=START_TILES.length, R=118, cx=150, cy=150, step=360/n, f=wheelFront(); for(var i=0;i<n;i++){ var ang=(i*step+_wheelRot)*Math.PI/180; var x=cx+R*Math.sin(ang), y=cy-R*Math.cos(ang); var el=document.getElementById('wt'+i); if(el){ el.style.left=x+'px'; el.style.top=y+'px'; el.classList.toggle('front', i===f); } } }
+function wheelLayout(){ var n=START_TILES.length, R=136, cx=172, cy=172, step=360/n, f=wheelFront(); for(var i=0;i<n;i++){ var ang=(i*step+_wheelRot)*Math.PI/180; var x=cx+R*Math.sin(ang), y=cy-R*Math.cos(ang); var el=document.getElementById('wt'+i); if(el){ el.style.left=x+'px'; el.style.top=y+'px'; el.classList.toggle('front', i===f); } } }
 function wheelTurn(d){ _wheelRot-=d*(360/START_TILES.length); wheelLayout(); }
 function wheelOpenFront(){ tileGo(START_TILES[wheelFront()].id); }
 function wheelTap(i){ if(i===wheelFront()){ tileGo(START_TILES[i].id); } else { _wheelRot=-i*(360/START_TILES.length); wheelLayout(); } }
@@ -1486,7 +1488,7 @@ audio.addEventListener('error',function(){ setState(tr('st_error')); });
 function volUp(){ try{ audio.volume=Math.min(1,(audio.volume||1)+0.15); }catch(e){} }
 function volDown(){ try{ audio.volume=Math.max(0,(audio.volume||1)-0.15); }catch(e){} }
 function openDrive(){ var d=document.getElementById('drive'); document.getElementById('dName').textContent=curName||"—"; document.getElementById('dState').textContent=(document.getElementById('npState')||{}).textContent||"bereit"; d.style.display="flex"; try{ renderLimitBtns(); driveSmiley(); }catch(e){} }
-function closeDrive(){ document.getElementById('drive').style.display="none"; }
+function closeDrive(){ document.getElementById('drive').style.display="none"; try{ openStart(); }catch(e){} }
 
 // ===== Hilfe / Wünsche =====
 function openHelp(){ document.getElementById('helpSheet').style.display="flex"; try{ renderTutBtns(); }catch(e){} }
