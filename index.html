@@ -317,8 +317,19 @@
   <button class="big" onclick="openLupe()">🔬 Lupe öffnen – näher ranzoomen</button>
   <div style="height:1px;background:var(--line);margin:16px 0"></div>
   <div style="font-weight:700;margin:0 0 6px">🛒 Einkaufsliste</div>
-  <div class="inrow"><input id="shopIn" placeholder="z. B. Milch"><button class="mic" onclick="addShop()" style="width:auto;padding:0 16px;color:#fff;background:var(--accent2)">+</button></div>
-  <div id="shopList" style="margin:4px 0 12px"></div>
+  <div class="inrow" style="gap:6px"><input id="shopIn" placeholder="z. B. Milch"><button class="mic" onclick="shopVoice()" style="width:auto;padding:0 12px;color:#fff;background:var(--accent2)" title="Einsprechen">🎙️</button><button class="mic" onclick="addShop()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">+</button></div>
+  <select id="shopCat" style="width:100%;margin-top:6px;background:var(--card);color:#eef3f8;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px">
+    <option value="Obst & Gemüse">🥕 Obst & Gemüse</option>
+    <option value="Kühlregal">🧀 Kühlregal</option>
+    <option value="Getränke">🥤 Getränke</option>
+    <option value="Backwaren">🍞 Backwaren</option>
+    <option value="Haushalt">🧽 Haushalt</option>
+    <option value="Sonstiges" selected>🛒 Sonstiges</option>
+  </select>
+  <div id="shopList" style="margin:8px 0 8px"></div>
+  <div class="inrow" style="gap:6px"><button class="mic" onclick="shopQR()" style="width:auto;padding:0 12px">📤 Per QR teilen</button><button class="mic" onclick="shopClearDone()" style="width:auto;padding:0 12px">Erledigte weg</button></div>
+  <div id="shopQRbox" style="display:none;text-align:center;margin:10px 0 4px"></div>
+  <div id="shopList_old" style="display:none"></div>
   <div style="height:1px;background:var(--line);margin:16px 0"></div>
   <div style="font-weight:700;margin:0 0 6px">📐 Umrechner</div>
   <div class="muted" style="font-size:12px;margin:2px 0 4px">Temperatur: Grad Celsius (°C) und Fahrenheit (°F) umrechnen:</div>
@@ -448,6 +459,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🛒 Einkaufsliste aufgewertet: einsprechen 🎙️, nach Sparten sortiert, zum Abhaken – und „📤 Per QR teilen", damit die Liste aufs nächste Handy kommt.<br>
     • 📲 In der Hilfe zeigen jetzt zwei Animationen Schritt für Schritt, wie man MIRO Radio aufs Handy legt – für iPhone und für Android.<br>
     • 😄 Witze pro Sprache: in jeder Sprache eigene, echte Witze (nicht übersetzt).<br>
     • ⭐ Favoriten jetzt nach Sparten: 🎵 Musik, 🌍 Länder und 😄 Witze getrennt. Länder lassen sich mit „Dieses Land merken" speichern.<br>
@@ -640,7 +652,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v8.1 · Stand 29.12.2026";
+var APP_VERSION="v8.2 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -742,6 +754,7 @@ function showApp(code){
   try{ startStatusbar(); }catch(e){}
   try{ applyBig(isBig()); }catch(e){}
   try{ openStart(); }catch(e){}
+  try{ shopImport(); }catch(e){}
   try{ if(!langChosen()){ langPickShow(); } else if(!tourSeen()){ tourStart(); } else { maybeWelcome(nm, trial); } }catch(e){ try{ maybeWelcome(nm, trial); }catch(_e){} }
 }
 function lockNow(expired){
@@ -1554,14 +1567,20 @@ function fmtT(s){ var m=Math.floor(s/60), x=s%60; return m+":"+(x<10?"0":"")+x; 
 function startTimer(){ var v=(document.getElementById('tMin').value||"").replace(',','.'); var m=parseFloat(v); if(!m||m<=0){ document.getElementById('tMin').focus(); return; } _left=Math.round(m*60); document.getElementById('tDisp').textContent=fmtT(_left); if(_timer) clearInterval(_timer); _timer=setInterval(function(){ _left--; if(_left<=0){ clearInterval(_timer); _timer=null; document.getElementById('tDisp').textContent="Fertig! ⏰"; beep(); try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} setTimeout(function(){ try{ alert("⏲ Timer ist fertig!"); }catch(e){} },100); } else { document.getElementById('tDisp').textContent=fmtT(_left); } },1000); }
 function stopTimer(){ if(_timer){ clearInterval(_timer); _timer=null; } document.getElementById('tDisp').textContent="—"; }
 function beep(){ try{ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; var a=new A(); for(var i=0;i<3;i++){ var o=a.createOscillator(), g=a.createGain(); o.connect(g); g.connect(a.destination); o.type="sine"; o.frequency.value=880; g.gain.setValueAtTime(0.0001,a.currentTime+i*0.5); g.gain.exponentialRampToValueAtTime(0.25,a.currentTime+i*0.5+0.02); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+i*0.5+0.35); o.start(a.currentTime+i*0.5); o.stop(a.currentTime+i*0.5+0.4); } }catch(e){} }
-function getShop(){ try{ return JSON.parse(localStorage.getItem(LS_SHOP)||"[]"); }catch(e){ return []; } }
+function shopNorm(x){ if(typeof x==="string") return {t:x,cat:"Sonstiges",done:false}; return {t:x.t||"",cat:x.cat||"Sonstiges",done:!!x.done}; }
+function getShop(){ try{ return JSON.parse(localStorage.getItem(LS_SHOP)||"[]").map(shopNorm); }catch(e){ return []; } }
 function setShop(a){ try{ localStorage.setItem(LS_SHOP,JSON.stringify(a)); }catch(e){} }
-function addShop(){ var v=document.getElementById('shopIn').value.trim(); if(!v) return; var s=getShop(); s.push(v); setShop(s); document.getElementById('shopIn').value=""; renderShop(); }
-function delShop(i){ var s=getShop(); s.splice(i,1); setShop(s); renderShop(); }
+function addShop(){ var v=document.getElementById('shopIn').value.trim(); if(!v) return; var catEl=document.getElementById('shopCat'); var cat=catEl?catEl.value:"Sonstiges"; var a=getShop(); a.push({t:v,cat:cat,done:false}); setShop(a); document.getElementById('shopIn').value=""; renderShop(); }
+function shopVoice(){ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ var i=document.getElementById('shopIn'); if(i) i.focus(); return; } var r=new SR(); r.lang=(getLang()==="de"?"de-DE":(_langFull[getLang()]||"de-DE")); r.interimResults=false; r.maxAlternatives=1; r.onresult=function(ev){ var t=(ev.results[0][0].transcript||"").trim().replace(/[.!?]+$/,""); var inp=document.getElementById('shopIn'); if(inp){ inp.value=t; } addShop(); }; try{ r.start(); }catch(e){} }
+function toggleShopDone(i){ var a=getShop(); if(a[i]){ a[i].done=!a[i].done; setShop(a); renderShop(); } }
+function shopClearDone(){ var a=getShop().filter(function(x){ return !x.done; }); setShop(a); renderShop(); }
+function shopQR(){ var box=document.getElementById('shopQRbox'); if(!box) return; var a=getShop(); if(!a.length){ box.style.display="none"; return; } var payload=""; try{ payload=btoa(unescape(encodeURIComponent(JSON.stringify(a)))); }catch(e){ payload=""; } var url=location.origin+location.pathname+"#einkauf="+encodeURIComponent(payload); var qimg="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(url); box.innerHTML='<div class="muted" style="font-size:13px;margin-bottom:6px">Mit der Handy-Kamera des anderen Handys scannen – dann öffnet sich die Liste dort.</div><img src="'+qimg+'" alt="QR-Code" style="width:220px;height:220px;border-radius:12px;background:#fff;padding:8px">'; box.style.display="block"; }
+function shopImport(){ try{ var h=location.hash||""; var m=h.match(/einkauf=([^&]+)/); if(!m) return; var json=decodeURIComponent(escape(atob(decodeURIComponent(m[1])))); var inc=JSON.parse(json); if(inc&&inc.length){ var a=getShop(); var seen={}; a.forEach(function(x){ seen[(x.cat+"|"+x.t).toLowerCase()]=1; }); inc.map(shopNorm).forEach(function(x){ var k=(x.cat+"|"+x.t).toLowerCase(); if(!seen[k]){ a.push(x); seen[k]=1; } }); setShop(a); } }catch(e){} try{ history.replaceState(null,"",location.pathname); }catch(e){} }
+function delShop(i){ var a=getShop(); a.splice(i,1); setShop(a); renderShop(); }
 function convT(d){ var v=parseFloat((document.getElementById('cTemp').value||'').replace(',','.')); var o=document.getElementById('cTempOut'); if(isNaN(v)){ o.textContent='Bitte eine Zahl eingeben.'; return; } if(d==='CF') o.textContent=v+' °C = '+(v*9/5+32).toFixed(1)+' °F'; else o.textContent=v+' °F = '+((v-32)*5/9).toFixed(1)+' °C'; }
 function convMl(){ var v=parseFloat((document.getElementById('cMl').value||'').replace(',','.')); var o=document.getElementById('cMlOut'); if(isNaN(v)){ o.textContent='Bitte eine Zahl eingeben.'; return; } var t=(document.getElementById('cMlTo')||{}).value||'alle'; var EL=(v/15).toFixed(1), TL=Math.round(v/5), TA=(v/250).toFixed(2), LI=(v/1000).toFixed(3); if(t==='EL') o.textContent=v+' ml = '+EL+' Esslöffel (EL)'; else if(t==='TL') o.textContent=v+' ml = '+TL+' Teelöffel (TL)'; else if(t==='Tasse') o.textContent=v+' ml = '+TA+' Tassen'; else if(t==='Liter') o.textContent=v+' ml = '+LI+' Liter'; else o.textContent=v+' ml = '+EL+' EL  ·  '+TL+' TL  ·  '+TA+' Tassen  ·  '+LI+' Liter'; }
 function convRv(){ var v=parseFloat((document.getElementById('cRv').value||'').replace(',','.')); var o=document.getElementById('cRvOut'); if(isNaN(v)){ o.textContent='Bitte eine Zahl eingeben.'; return; } var f=(document.getElementById('cRvFrom')||{}).value||'EL'; var fac={EL:15,TL:5,Tasse:250,Liter:1000}[f]||15; var nm={EL:'Esslöffel',TL:'Teelöffel',Tasse:'Tassen',Liter:'Liter'}[f]; o.textContent=v+' '+nm+' = '+Math.round(v*fac)+' ml'; }
-function renderShop(){ var s=getShop(), el=document.getElementById('shopList'); if(!s.length){ el.innerHTML='<div class="muted">Noch nichts auf der Liste.</div>'; return; } el.innerHTML=s.map(function(x,i){ return '<div class="wish"><b>'+esc(x)+'</b> <small style="color:#9fe6b4;cursor:pointer" onclick="delShop('+i+')">· erledigt ✓</small></div>'; }).join(""); }
+function renderShop(){ var a=getShop(), el=document.getElementById('shopList'); if(!a.length){ el.innerHTML='<div class="muted">Noch nichts auf der Liste.</div>'; return; } var order=["Obst & Gemüse","Kühlregal","Getränke","Backwaren","Haushalt","Sonstiges"]; var icons={"Obst & Gemüse":"🥕","Kühlregal":"🧀","Getränke":"🥤","Backwaren":"🍞","Haushalt":"🧽","Sonstiges":"🛒"}; var groups={}; for(var i=0;i<a.length;i++){ var c=a[i].cat||"Sonstiges"; (groups[c]=groups[c]||[]).push({x:a[i],i:i}); } var html=""; for(var g=0;g<order.length;g++){ var c=order[g]; if(!groups[c]) continue; html+='<div style="font-weight:700;font-size:14px;color:var(--sub);margin:8px 0 2px">'+(icons[c]||"")+' '+c+'</div>'; for(var j=0;j<groups[c].length;j++){ var it=groups[c][j]; var idx=it.i; var done=it.x.done; html+='<div style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)"><button onclick="toggleShopDone('+idx+')" style="width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:'+(done?"#2e7d32":"transparent")+';color:#fff;font-size:16px;flex:0 0 auto">'+(done?"✓":"")+'</button><span style="flex:1;'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+esc(it.x.t)+'</span><button onclick="delShop('+idx+')" style="background:none;border:0;color:#ff8f9a;font-size:18px">×</button></div>'; } } el.innerHTML=html; }
 function openWishes(){ document.getElementById('wishSheet').style.display="flex"; renderWishes(); }
 function closeWishes(){ document.getElementById('wishSheet').style.display="none"; }
 function getWishes(){ try{ return JSON.parse(localStorage.getItem(LS_WISH)||"[]"); }catch(e){ return []; } }
