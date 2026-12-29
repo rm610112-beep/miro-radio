@@ -207,7 +207,7 @@
     <div class="inrow"><input id="helpQ" placeholder="z. B. Wie speichere ich einen Sender?" onkeydown="if(event.key==='Enter')askHelp()"><button class="mic" onclick="askHelp()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">Fragen</button></div>
     <div id="helpA" class="muted" style="margin-top:8px;line-height:1.5"></div>
   </div>
-  <div style="background:#20272f;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.6">
+  <div style="background:#20272f;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.6" data-i18n-html="help_overview">
     <b style="color:#eef3f8">Was die App alles kann (Überblick)</b><br>
     📻 Radio: Bundesland, Welt, Sparten, Suche · ⏮⏭ blättern · 🚗 Fahr-Ansicht<br>
     🎙️ Sprachsteuerung · 📊 Uhrzeit/Akku/Wetter/Tempo oben<br>
@@ -219,7 +219,7 @@
   <button class="big" style="margin-bottom:12px" onclick="openNews()">🆕 Was ist neu</button>
   <button class="big" style="margin-bottom:12px" onclick="openSec()">🔒 Ist das sicher?</button>
   <button class="big" style="margin-bottom:12px" onclick="openPriv()">🛡️ Datenschutz</button>
-  <div class="muted" style="line-height:1.6">
+  <div class="muted" style="line-height:1.6" data-i18n-html="help_guide">
     <b style="color:#eef3f8">1. Freischalten</b><br>Deinen persönlichen Code eingeben — einmal, dann bleibt die App offen.<br><br>
     <b style="color:#eef3f8">2. Sender finden</b><br><b>Deutschland</b> (nach Bundesländern), <b>Welt</b> (nach Ländern) oder <b>Sparten</b> (Rock, Pop, House, Oldie). Die Senderliste wird live geladen.<br><br>
     <b style="color:#eef3f8">3. Hören</b><br>Auf einen Sender tippen — er startet unten in der Leiste.<br><br>
@@ -484,21 +484,30 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v5.5 · Stand 29.12.2026";
-/* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
-   Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
-(function(){ try{
-  var p = location.pathname;
-  fetch("version.txt?t="+Date.now(), {cache:"no-store"})
-    .then(function(r){ return r.ok ? r.text() : null; })
-    .then(function(v){
-      if(!v) return; v=v.trim(); if(!v || v===APP_VERSION) return;
-      var k="miro_vtry_"+v;
-      try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch(e){}
-      location.replace(p+"?u="+Date.now());
-    })
-    .catch(function(){});
-}catch(e){} })();
+var APP_VERSION="v5.6 · Stand 29.12.2026";
+/* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
+   Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
+   UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
+   nur "weiter" laeuft statt neu zu starten). */
+var _upChecking=false;
+function checkUpdate(){
+  if(_upChecking) return; _upChecking=true;
+  try{
+    fetch("version.txt?t="+Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.text() : null; })
+      .then(function(v){
+        _upChecking=false;
+        if(!v) return; v=v.trim(); if(!v || v===APP_VERSION) return;
+        var k="miro_vtry_"+v;
+        try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch(e){}
+        location.replace(location.pathname+"?u="+Date.now());
+      })
+      .catch(function(){ _upChecking=false; });
+  }catch(e){ _upChecking=false; }
+}
+checkUpdate();
+try{ window.addEventListener("pageshow", function(e){ checkUpdate(); }); }catch(e){}
+try{ document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") checkUpdate(); }); }catch(e){}
 var TRIAL_MS=24*60*60*1000;   // 1 Tag kostenlos testen, dann Code noetig
 
 // ===== Freischaltung =====
@@ -645,6 +654,14 @@ var T={
  nl:{ st_connect:"verbinden …", st_live:"speelt", st_pause:"gepauzeerd", st_buffer:"bufferen …", st_error:"zender speelt niet", st_noplay:"speelt niet" },
  pt:{ st_connect:"a ligar …", st_live:"a tocar", st_pause:"em pausa", st_buffer:"a carregar …", st_error:"a estação não toca", st_noplay:"não toca" }
 }; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
+(function(){ var X={
+ en:{ help_overview:`<b style="color:#eef3f8">What the app can do (overview)</b><br>📻 Radio: region, world, genres, search · ⏮⏭ browse · 🚗 Driving view<br>🎙️ Voice control · 📊 Time/battery/weather/speed on top<br>⭐ Favourites · ♪ Music wish (YouTube) · 😄 Jokes<br>🧰 Kitchen timer, alarm, shopping list, converter · 📶 Bluetooth for the car<br>🆘 SOS emergency (siren, 112, call, location) · ⚙️ Settings, "Everything big"<br>✉️ Feedback to the maker` },
+ fr:{ help_overview:`<b style="color:#eef3f8">Ce que l'application sait faire (aperçu)</b><br>📻 Radio : région, monde, genres, recherche · ⏮⏭ feuilleter · 🚗 Vue conduite<br>🎙️ Commande vocale · 📊 Heure/batterie/météo/vitesse en haut<br>⭐ Favoris · ♪ Souhait musical (YouTube) · 😄 Blagues<br>🧰 Minuteur, réveil, liste de courses, convertisseur · 📶 Bluetooth pour la voiture<br>🆘 SOS urgence (sirène, 112, appel, position) · ⚙️ Réglages, « Tout en grand »<br>✉️ Message au créateur` },
+ it:{ help_overview:`<b style="color:#eef3f8">Cosa sa fare l'app (panoramica)</b><br>📻 Radio: regione, mondo, generi, ricerca · ⏮⏭ sfogliare · 🚗 Vista guida<br>🎙️ Comandi vocali · 📊 Ora/batteria/meteo/velocità in alto<br>⭐ Preferiti · ♪ Richiesta musicale (YouTube) · 😄 Barzellette<br>🧰 Timer, sveglia, lista spesa, convertitore · 📶 Bluetooth per l'auto<br>🆘 SOS emergenza (sirena, 112, chiamata, posizione) · ⚙️ Impostazioni, "Tutto grande"<br>✉️ Feedback al creatore` },
+ es:{ help_overview:`<b style="color:#eef3f8">Lo que puede la app (resumen)</b><br>📻 Radio: región, mundo, géneros, búsqueda · ⏮⏭ pasar · 🚗 Vista de conducción<br>🎙️ Control por voz · 📊 Hora/batería/tiempo/velocidad arriba<br>⭐ Favoritos · ♪ Petición musical (YouTube) · 😄 Chistes<br>🧰 Temporizador, alarma, lista de compra, conversor · 📶 Bluetooth para el coche<br>🆘 SOS emergencia (sirena, 112, llamada, ubicación) · ⚙️ Ajustes, "Todo grande"<br>✉️ Comentarios al creador` },
+ nl:{ help_overview:`<b style="color:#eef3f8">Wat de app kan (overzicht)</b><br>📻 Radio: regio, wereld, genres, zoeken · ⏮⏭ bladeren · 🚗 Rij-weergave<br>🎙️ Spraakbesturing · 📊 Tijd/accu/weer/snelheid bovenaan<br>⭐ Favorieten · ♪ Muziekwens (YouTube) · 😄 Moppen<br>🧰 Kookwekker, wekker, boodschappenlijst, omrekenaar · 📶 Bluetooth voor de auto<br>🆘 SOS-noodoproep (sirene, 112, bellen, locatie) · ⚙️ Instellingen, "Alles groot"<br>✉️ Feedback aan de maker` },
+ pt:{ help_overview:`<b style="color:#eef3f8">O que a app faz (resumo)</b><br>📻 Rádio: região, mundo, géneros, procura · ⏮⏭ folhear · 🚗 Vista de condução<br>🎙️ Controlo por voz · 📊 Hora/bateria/tempo/velocidade em cima<br>⭐ Favoritos · ♪ Pedido musical (YouTube) · 😄 Piadas<br>🧰 Temporizador, alarme, lista de compras, conversor · 📶 Bluetooth para o carro<br>🆘 SOS emergência (sirene, 112, chamada, localização) · ⚙️ Definições, "Tudo grande"<br>✉️ Comentários ao criador` }
+}; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
 function refreshDynamicLabels(){ try{
   var nm=window.MYNAME||"";
   var h=document.getElementById('hello'); if(h){ var base = nm ? tr('hello_named').replace('%s','<b>'+esc(nm)+'</b>') : tr('hello_generic'); h.innerHTML = base + ' <span style="opacity:.55;white-space:nowrap">· '+APP_VERSION+'</span>'; }
@@ -678,7 +695,7 @@ function lupeLight(){ try{ if(_lupeTrack && _lupeTrack.getCapabilities && _lupeT
 function openKids(){ kidBack(); document.getElementById('kidsSheet').style.display="flex"; }
 function closeKids(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('kidsSheet').style.display="none"; }
 function kidBack(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var p=document.getElementById('kidPanel'), h=document.getElementById('kidsHome'); if(p) p.style.display="none"; if(h) h.style.display="block"; }
-function kidSpeak(t){ try{ if(window.speechSynthesis){ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.98; speechSynthesis.speak(u); } }catch(e){} }
+function kidSpeak(t){ try{ if(window.speechSynthesis){ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.98; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
 function kidYT(q){ try{ window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank","noopener"); }catch(e){} }
 function kidPanelShow(html){ document.getElementById('kidInner').innerHTML=html; document.getElementById('kidsHome').style.display="none"; document.getElementById('kidPanel').style.display="block"; }
 function kidShow(what){
@@ -755,7 +772,7 @@ function delMed(id){ saveMeds(getMeds().filter(function(m){ return m.id!==id; })
 function toggleMed(id){ var l=getMeds().map(function(m){ if(m.id===id) m.on=!m.on; return m; }); saveMeds(l); renderMeds(); }
 function renderMeds(){ var box=document.getElementById('medList'); if(!box) return; var l=getMeds(); if(!l.length){ box.innerHTML='<div class="muted" style="font-size:13px">Noch keine Erinnerung.</div>'; return; } l.sort(function(a,b){ return a.time<b.time?-1:1; }); box.innerHTML=l.map(function(m){ return '<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><span style="font-weight:700;min-width:52px">'+m.time+'</span><span style="flex:1">'+(m.label?esc(m.label):"Tablette")+'</span><button class="mic" onclick="toggleMed(\''+m.id+'\')" style="width:auto;padding:0 10px;font-size:13px">'+(m.on?"an":"aus")+'</button><button class="mic" onclick="delMed(\''+m.id+'\')" style="width:auto;padding:0 10px;font-size:13px">löschen</button></div>'; }).join(""); }
 function medsTick(){ var l=getMeds(); if(!l.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); l.forEach(function(m){ if(m.on && m.time===cur && _medFired[m.id]!==cur){ _medFired[m.id]=cur; fireMed(m); } }); }
-function medSpeak(t){ try{ if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.95; speechSynthesis.speak(u); } }catch(e){} }
+function medSpeak(t){ try{ if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.95; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
 function fireMed(m){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){} beep(); setTimeout(beep,1700); medSpeak("Erinnerung. Zeit für deine Tablette"+(m.label?(", "+m.label):"")+"."); setTimeout(function(){ try{ alert("💊 Zeit für deine Tablette"+(m.label?(": "+m.label):"")+"."); }catch(e){} },200); }
 function fireAlarm(a){ try{ if(navigator.vibrate) navigator.vibrate([500,250,500,250,500]); }catch(e){} if(a.sound==="radio"){ playStationForAlarm(a); } else if(a.sound==="beep"){ beep(); setTimeout(beep,1600); } else { startRingtone(); } setTimeout(function(){ try{ alert("⏰ Wecker! Guten Morgen."); }catch(e){} }, 150); }
 function playStationForAlarm(a){ var u=a.url||curUrl; var n=a.name||curName; if(u){ curUrl=u; curName=n||"Radio"; try{ updateNP(); }catch(e){} try{ audio.src=u; var p=audio.play(); if(p&&p.catch) p.catch(function(){ startRingtone(); }); }catch(e){ startRingtone(); } } else { startRingtone(); } }
@@ -1022,7 +1039,7 @@ function toggleJokeFavs(){ var el=document.getElementById('jokeFavs'); if(el.sty
 function openBt(){ document.getElementById('btSheet').style.display="flex"; }
 function closeBt(){ document.getElementById('btSheet').style.display="none"; }
 function openBtSettings(){ var ua=navigator.userAgent||""; try{ if(/Android/i.test(ua)){ window.location.href="intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end"; setTimeout(function(){ alert("Falls sich nichts geoeffnet hat: Am Handy die Einstellungen oeffnen und auf Bluetooth tippen."); },1200); return; } }catch(e){} try{ alert("Oeffne am Handy die Einstellungen und tippe auf Bluetooth. (Am iPhone darf die App das leider nicht selbst aufmachen.)"); }catch(e){} }
-function speak(t){ try{ if(!window.speechSynthesis||!t) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
+function speak(t){ try{ if(!window.speechSynthesis||!t) return; var synth=window.speechSynthesis; try{ synth.cancel(); }catch(e){} var u=new SpeechSynthesisUtterance(t); var lang=(typeof getLang==="function"?getLang():"de"); u.lang=(lang==="de"?"de-DE":lang); u.rate=1; try{ var vs=synth.getVoices()||[]; for(var i=0;i<vs.length;i++){ if((vs[i].lang||"").toLowerCase().indexOf(lang)===0){ u.voice=vs[i]; break; } } }catch(e){} synth.speak(u); try{ synth.resume(); }catch(e){} }catch(e){} }
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
 function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
