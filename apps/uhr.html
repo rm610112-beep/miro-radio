@@ -40,14 +40,16 @@
 </head>
 <body>
 
-<div id="screen" onclick="tap()">
+<div id="screen">
   <div id="clock">--:--</div>
   <div id="date"></div>
   <div id="batt"></div>
 </div>
 <div id="sleepNote">🌙</div>
-<button id="gear" onclick="openSet(event)">⚙</button>
-<div id="hint">Tippen für Einstellungen · über „Zum Startbildschirm" als App speichern</div>
+<video id="nosleep" muted loop playsinline webkit-playsinline preload="auto" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none">
+ <source src="keepawake.mp4" type="video/mp4"><source src="keepawake.webm" type="video/webm">
+</video>
+<div id="hint">Lange auf die Uhr drücken für Einstellungen</div>
 
 <div id="set">
   <h1>⚙ Uhr einstellen</h1>
@@ -108,7 +110,7 @@ function tick(){
 
 function wake(){try{if('wakeLock' in navigator && !lock){navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null;});}).catch(function(){});}}catch(e){}}
 function release(){try{if(lock){lock.release();lock=null;}}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(inWindow())wake();}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(inWindow())keepAwake();}});
 
 // Akku
 try{ if(navigator.getBattery){ navigator.getBattery().then(function(b){ battPct=Math.round(b.level*100); b.addEventListener('levelchange',function(){battPct=Math.round(b.level*100);}); }); } }catch(e){}
@@ -116,7 +118,17 @@ try{ if(navigator.getBattery){ navigator.getBattery().then(function(b){ battPct=
 // Einstellungen
 function openSet(e){if(e)e.stopPropagation();renderSet();document.getElementById('set').style.display='block';}
 function closeSet(){document.getElementById('set').style.display='none';}
-function tap(){ if(document.getElementById('set').style.display==='block')return; openSet(); }
+// Wach-Halter: stummes Mini-Video hält den Bildschirm an, auch wo wakeLock nicht reicht
+function keepAwake(){try{var v=document.getElementById('nosleep');if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}wake();}
+// Einstellungen nur per LANG-Drücken (kein Aua-Tipp aus Versehen)
+var _pressT=null,_moved=false,_sx=0,_sy=0;
+(function(){
+  var sc=document.getElementById('screen');
+  sc.addEventListener('pointerdown',function(e){_moved=false;_sx=e.clientX;_sy=e.clientY;keepAwake();if(_pressT)clearTimeout(_pressT);_pressT=setTimeout(function(){if(!_moved&&document.getElementById('set').style.display!=='block')openSet();},650);});
+  sc.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-_sx)>12||Math.abs(e.clientY-_sy)>12)_moved=true;});
+  function end(){if(_pressT){clearTimeout(_pressT);_pressT=null;}}
+  sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);sc.addEventListener('pointerleave',end);
+})();
 function renderSet(){
   ['date','batt','sec'].forEach(function(k){var b=document.querySelector('.tgl[data-k="'+k+'"]');b.className='tgl'+(cfg[k]?' on':'');b.onclick=function(){cfg[k]=!cfg[k];save(cfg);renderSet();tick();};});
   var tb=document.getElementById('themes');tb.innerHTML='';THEMES.forEach(function(t,i){var b=document.createElement('button');b.className='sw';b.style.background='linear-gradient(100deg,'+t.g[0]+','+t.g[2]+')';if(i===cfg.theme)b.style.outline='3px solid #fff';b.onclick=function(){cfg.theme=i;save(cfg);applyTheme();renderSet();};tb.appendChild(b);});
@@ -129,6 +141,7 @@ function renderSet(){
 applyTheme();
 tick();
 setInterval(tick,1000);
+try{keepAwake();}catch(e){}
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('uhr-sw.js').catch(function(){});}catch(e){}}
 </script>
 </body>
