@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📱 Neue Kachel „Eigene App?": Interessenten tragen Name, Kontakt und ihren App-Wunsch ein – die Anfrage landet direkt bei dir (per Code-Center und Sammel-Mail).<br>
     • 📝 Neuer Sprach-Notizzettel (eigene Kachel): einsprechen oder tippen, was du dir merken willst – mit Uhrzeit erinnert dich die App laut daran.<br>
     • 🏷️ Voller Name „MIRO Radio & Co." jetzt auch auf dem Begrüßungs-Bildschirm und oben auf der Startseite.<br>
     • 🔢 Version jetzt auch auf dem Begrüßungs-Bildschirm (Hallo + Witz) deutlich sichtbar.<br>
@@ -670,6 +671,25 @@
   </div>
 </div></div>
 
+<div class="sheet" id="appReqSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeAppReq()">&#10005; Schließen</button></div>
+  <h3>📱 Eigene App gewünscht?</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 12px;line-height:1.5">Du hättest gern so eine App – für deinen Verein, dein Geschäft oder dich selbst? Schreib kurz, was sie können soll, dann meldet sich der Macher bei dir. Je mehr du ausfüllst, desto besser kann er dir helfen.</div>
+  <div style="font-weight:700;margin:0 0 3px">Dein Name</div>
+  <input id="arqName" placeholder="Vor- und Nachname">
+  <div style="font-weight:700;margin:10px 0 3px">Wie kann er dich erreichen?</div>
+  <div class="muted" style="font-size:12px;margin:0 0 4px">Telefon oder E-Mail – damit er sich bei dir melden kann.</div>
+  <input id="arqKontakt" placeholder="z. B. 0170 1234567 oder name@mail.de">
+  <div style="font-weight:700;margin:10px 0 3px">Was soll die App können?</div>
+  <div class="muted" style="font-size:12px;margin:0 0 4px">Für wen ist sie und was soll sie tun? Ruhig in eigenen Worten.</div>
+  <div class="inrow" style="gap:6px;align-items:stretch"><textarea id="arqWunsch" rows="3" style="flex:1;font-size:16px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);resize:vertical" placeholder="z. B. eine App für unseren Kegelverein mit Terminen und Ergebnissen"></textarea><button class="mic" onclick="appReqVoice()" style="width:auto;padding:0 12px;color:#fff;background:var(--accent2)" title="Einsprechen">🎙️</button></div>
+  <div style="font-weight:700;margin:10px 0 3px">Bis wann? Budget? <span style="font-weight:400;color:var(--sub)">(freiwillig)</span></div>
+  <input id="arqExtra" placeholder="z. B. im Frühjahr, Budget ca. 200 €">
+  <button class="big" style="margin-top:12px" onclick="appReqSend()">📨 Anfrage senden</button>
+  <div id="arqMsg" class="muted" style="margin-top:8px;min-height:18px"></div>
+  <div class="muted" style="font-size:12px;line-height:1.4">Deine Angaben gehen nur an den Macher der App, damit er sich bei dir melden kann.</div>
+  <button class="big ghost" onclick="closeAppReq()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="noteSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNotes()">&#10005; Schließen</button></div>
   <h3>📝 Notizzettel</h3>
   <div class="muted" style="font-size:13px;margin:0 0 10px;line-height:1.5">Sprich oder tippe, was du dir merken willst. Mit einer Uhrzeit erinnert dich die App laut daran.</div>
@@ -775,7 +795,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.0 · Stand 29.12.2026";
+var APP_VERSION="v10.1 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1112,6 +1132,7 @@ var START_TILES=[
   {id:"lieder", e:"❤️", t:"Meine Lieder", go:function(){ openSongs(); }},
   {id:"gutenacht", e:"🌙", t:"Gute Nacht", go:function(){ openSleep(); }},
   {id:"notiz", e:"📝", t:"Notizzettel", go:function(){ openNotes(); }},
+  {id:"appreq", e:"📱", t:"Eigene App?", go:function(){ openAppReq(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1652,7 +1673,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1772,6 +1793,11 @@ function renderNotes(){ var box=document.getElementById('noteList'); if(!box) re
 function notesTick(){ var a=getNotes(); if(!a.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); a.forEach(function(n){ if(n.on && n.time && n.time===cur && _noteFired[n.id]!==cur){ _noteFired[n.id]=cur; fireNote(n); } }); }
 function fireNote(n){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} beep(); setTimeout(beep,1500); try{ medSpeak("Erinnerung. "+n.t); }catch(e){ try{ speak("Erinnerung. "+n.t); }catch(_){}} var el=document.getElementById('noteAlertTxt'); if(el) el.textContent=n.t; var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="flex"; }
 function noteOk(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="none"; }
+// ===== App-Anfrage =====
+function openAppReq(){ var m=document.getElementById('arqMsg'); if(m) m.textContent=""; document.getElementById('appReqSheet').style.display="flex"; autoSpeak("Eigene App gewünscht? Schreib, was sie können soll, dann meldet sich der Macher bei dir."); }
+function closeAppReq(){ document.getElementById('appReqSheet').style.display="none"; }
+function appReqVoice(){ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; var inp=document.getElementById('arqWunsch'); if(!SR){ if(inp) inp.focus(); return; } var r=new SR(); r.lang=(getLang()==="de"?"de-DE":(_langFull[getLang()]||"de-DE")); r.interimResults=false; r.maxAlternatives=1; r.onresult=function(ev){ var t=(ev.results[0][0].transcript||"").trim(); if(inp){ inp.value=(inp.value?inp.value+" ":"")+t; } }; try{ r.start(); }catch(e){} }
+function appReqSend(){ var nm=(document.getElementById('arqName').value||"").trim(); var ko=(document.getElementById('arqKontakt').value||"").trim(); var wu=(document.getElementById('arqWunsch').value||"").trim(); var ex=(document.getElementById('arqExtra').value||"").trim(); var msg=document.getElementById('arqMsg'); if(!ko || !wu){ if(msg){ msg.style.color="#ffb3b3"; msg.textContent="Bitte Kontakt und einen kurzen Wunsch ausfüllen."; } return; } var body="📱 APP-ANFRAGE — Name: "+(nm||"(ohne)")+" — Kontakt: "+ko+" — Wunsch: "+wu+(ex?(" — Zeit/Budget: "+ex):""); try{ fetch(CC_BASE+"/feedback",{method:"POST",headers:{"content-type":"text/plain"},body:body}).catch(function(){}); }catch(e){} if(msg){ msg.style.color="#8fd6a0"; msg.textContent="✅ Danke! Deine Anfrage ist raus – er meldet sich bei dir."; } document.getElementById('arqWunsch').value=""; document.getElementById('arqExtra').value=""; try{ speak("Danke! Deine Anfrage ist abgeschickt."); }catch(e){} }
 var _timer=null,_left=0;
 function fmtT(s){ var m=Math.floor(s/60), x=s%60; return m+":"+(x<10?"0":"")+x; }
 function startTimer(){ var v=(document.getElementById('tMin').value||"").replace(',','.'); var m=parseFloat(v); if(!m||m<=0){ document.getElementById('tMin').focus(); return; } _left=Math.round(m*60); document.getElementById('tDisp').textContent=fmtT(_left); if(_timer) clearInterval(_timer); _timer=setInterval(function(){ _left--; if(_left<=0){ clearInterval(_timer); _timer=null; document.getElementById('tDisp').textContent="Fertig! ⏰"; beep(); try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} setTimeout(function(){ try{ alert("⏲ Timer ist fertig!"); }catch(e){} },100); } else { document.getElementById('tDisp').textContent=fmtT(_left); } },1000); }
