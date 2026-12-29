@@ -495,7 +495,7 @@
 <div id="start">
   <div class="startbar">
     <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio</span>
-    <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startMyFirstBtn" onclick="toggleMyFirst()">Meine zuerst</button><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
   <div class="startpages" id="startPages">
     <section class="startpage" data-p="0"><div id="startMain"></div></section>
@@ -535,7 +535,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v6.5 · Stand 29.12.2026";
+var APP_VERSION="v6.6 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -796,7 +796,12 @@ function renderStart(){
   renderMy();
   var eb=document.getElementById('startEditBtn'); if(eb) eb.textContent=_startEdit?"Fertig":"Bearbeiten";
 }
-function renderStartMain(){ var main=document.getElementById('startMain'); if(!main) return; var view=getStartView(); var vb=document.getElementById('startViewBtn'); if(vb) vb.textContent=(view==="wheel"?"Kacheln":"Rondell"); if(view==="wheel"){ renderWheel(main); } else { var h='<div class="tilegrid">'; for(var i=0;i<START_TILES.length;i++){ h+=tileHTML(START_TILES[i], null); } h+='</div>'; main.innerHTML=h; } }
+function renderStartMain(){ var main=document.getElementById('startMain'); if(!main) return; var view=getStartView(); var vb=document.getElementById('startViewBtn'); if(vb) vb.textContent=(view==="wheel"?"Kacheln":"Rondell"); if(view==="wheel"){ renderWheel(main); } else { var h='<div class="tilegrid"><button class="tile2" onclick="toggleStartView()" style="background:#15324b"><span class="e">🔀</span><span>Rondell</span></button>'; for(var i=0;i<START_TILES.length;i++){ h+=tileHTML(START_TILES[i], null); } h+='</div>'; main.innerHTML=h; } }
+var LS_MYFIRST="miroRadio_myfirst";
+function getMyFirst(){ try{ return localStorage.getItem(LS_MYFIRST)==="1"; }catch(e){ return false; } }
+function setMyFirst(v){ try{ localStorage.setItem(LS_MYFIRST, v?"1":"0"); }catch(e){} }
+function applyMyFirst(){ var pages=document.querySelectorAll('.startpage'); if(pages.length<2) return; var mf=getMyFirst(); pages[0].style.order=mf?"2":"1"; pages[1].style.order=mf?"1":"2"; var b=document.getElementById('startMyFirstBtn'); if(b) b.textContent=mf?"Bereiche zuerst":"Meine zuerst"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
+function toggleMyFirst(){ setMyFirst(!getMyFirst()); applyMyFirst(); }
 function renderWheel(main){
   var n=START_TILES.length, h='<div class="wheelwrap"><div class="wheel" id="wheelEl">';
   for(var i=0;i<n;i++){ h+='<button class="wheeltile" id="wt'+i+'" onclick="wheelTap('+i+')"><span class="e">'+START_TILES[i].e+'</span><span>'+START_TILES[i].t+'</span></button>'; }
@@ -873,7 +878,7 @@ function getOnlyMine(){ try{ return localStorage.getItem(LS_ONLYMINE)==="1"; }ca
 function setOnlyMine(v){ try{ localStorage.setItem(LS_ONLYMINE, v?"1":"0"); }catch(e){} }
 function applyOnlyMine(){ var only=getOnlyMine(); var pages=document.querySelectorAll('.startpage'); if(pages[0]) pages[0].style.display=only?"none":"block"; var vb=document.getElementById('startViewBtn'); if(vb) vb.style.display=only?"none":""; var ob=document.getElementById('startOnlyBtn'); if(ob) ob.textContent=only?"Alle Bereiche":"Nur meine"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function toggleOnlyMine(){ setOnlyMine(!getOnlyMine()); applyOnlyMine(); }
-function openStart(){ _startEdit=false; renderStart(); applyOnlyMine(); document.getElementById('start').style.display="flex"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
+function openStart(){ _startEdit=false; renderStart(); applyOnlyMine(); applyMyFirst(); document.getElementById('start').style.display="flex"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function closeStart(){ document.getElementById('start').style.display="none"; }
 function renderStartDots(active){ var d=document.getElementById('startDots'); if(!d) return; if(getOnlyMine()){ d.innerHTML='<span class="d on"></span>'; return; } d.innerHTML='<span class="d'+(active===0?' on':'')+'"></span><span class="d'+(active===1?' on':'')+'"></span>'; }
 (function(){ var sp=document.getElementById('startPages'); if(sp){ sp.addEventListener('scroll', function(){ var p=Math.round(sp.scrollLeft/Math.max(1,sp.clientWidth)); renderStartDots(p); }); } })();
