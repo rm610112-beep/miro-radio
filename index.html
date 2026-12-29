@@ -128,7 +128,8 @@
 <div class="sheet" id="jokeSheet"><div class="panel">
   <h3>😄 Witz des Tages</h3>
   <div id="jokeText" style="font-size:17px;line-height:1.5;margin:6px 0 16px;"></div>
-  <button class="big" onclick="showJoke()">Noch einer 😄</button>
+  <button class="big" style="background:var(--accent2)" onclick="speak(document.getElementById('jokeText').textContent)">🔊 Vorlesen</button>
+  <button class="big ghost" onclick="showJoke()">Noch einer 😄</button>
   <button class="big ghost" onclick="closeJoke()">Schließen</button>
 </div></div>
 
@@ -375,8 +376,28 @@ var WITZE=[
 "Was ist weiß und stört beim Frühstück? Eine Lawine.",
 "Warum trinken Mäuse keinen Alkohol? Aus Angst vor dem Kater."
 ];
-function showJoke(){ var t=WITZE[Math.floor(Math.random()*WITZE.length)]; document.getElementById('jokeText').textContent=t; document.getElementById('jokeSheet').style.display="flex"; }
-function closeJoke(){ document.getElementById('jokeSheet').style.display="none"; }
+async function fetchJoke(){
+  try{
+    var c=new AbortController(); var tm=setTimeout(function(){c.abort();},6000);
+    var u="https://v2.jokeapi.dev/joke/Miscellaneous,Pun,Spooky,Christmas?lang=de&safe-mode&blacklistFlags=nsfw,religious,political,racist,sexist,explicit&type=single,twopart&format=json";
+    var r=await fetch(u,{signal:c.signal}); clearTimeout(tm);
+    var d=await r.json();
+    if(d.error) return null;
+    if(d.type==="twopart" && d.setup) return d.setup+"\n\n"+d.delivery;
+    if(d.joke) return d.joke;
+    return null;
+  }catch(e){ return null; }
+}
+async function showJoke(){
+  var el=document.getElementById('jokeText');
+  document.getElementById('jokeSheet').style.display="flex";
+  el.textContent="…";
+  var j=await fetchJoke();
+  if(!j) j=WITZE[Math.floor(Math.random()*WITZE.length)];
+  el.textContent=j;
+}
+function closeJoke(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('jokeSheet').style.display="none"; }
+function speak(t){ try{ if(!window.speechSynthesis||!t) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
 function openWishes(){ document.getElementById('wishSheet').style.display="flex"; renderWishes(); }
 function closeWishes(){ document.getElementById('wishSheet').style.display="none"; }
 function getWishes(){ try{ return JSON.parse(localStorage.getItem(LS_WISH)||"[]"); }catch(e){ return []; } }
