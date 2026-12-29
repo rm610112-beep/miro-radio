@@ -223,6 +223,7 @@
     <button onclick="volUp()" title="Lauter">🔊</button>
   </div>
   <div class="dhint">Lautstärke am iPhone über die Tasten am Handy</div>
+  <button class="big" style="max-width:320px;margin:4px auto 0" onclick="openNav()">🧭 Ziel eingeben / Navigation</button>
   <button class="dclose" onclick="closeDrive()">Schließen</button>
 </div>
 
@@ -444,6 +445,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🧭 Navigation: Adresse Schritt für Schritt einsprechen (Land, PLZ, Stadt, Straße, Hausnummer), Häkchen für Maut/Autobahn, Kartenvorschau, zuletzt gefahrene Ziele zum Wiederanfahren – und „Losfahren" mit Google Maps, Apple Karten oder Waze.<br>
     • 🚗 Tempo-Smiley in der Auto-Ansicht: stell dein Limit ein – lacht grün, bis 5 drüber orange, dann rot mit immer größerer Schnute. Nur Anzeige, kein Ton.<br>
     • ⌂ Start-Knopf jetzt überall (auch in Sparten, Welt, Sprache, Suche) – und er öffnet wirklich die Startseite.<br>    • 🔒 Kein ungewolltes Zoomen mehr beim Doppeltippen (absichtliches Zwei-Finger-Zoom geht weiter).<br>    • 🎶 80er und 90er haben jetzt auch Sender.<br>
     • 🌍 Sprachauswahl ganz am Anfang (vor der Tour); Version groß und fett sichtbar. Tour-Hinweis jetzt am Anfang und Ende.<br>
@@ -545,6 +547,32 @@
   </div>
 </div>
 
+<div class="sheet" id="navSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNav()">✕ Schließen</button></div>
+  <h3>🧭 Navigation – Ziel</h3>
+  <div id="navHistBox" style="margin-bottom:10px"></div>
+  <div id="navWizBox">
+    <div class="muted" style="font-size:13px;margin-bottom:4px">Schritt <span id="navStepNo">1</span> von 5</div>
+    <div id="navStepLbl" style="font-weight:800;font-size:19px;margin-bottom:2px"></div>
+    <div class="muted" id="navStepHint" style="margin-bottom:8px;font-size:14px"></div>
+    <input id="navField" style="width:100%;font-size:18px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt)" placeholder="…">
+    <button class="big" style="background:var(--accent2)" onclick="navMic()">🎙️ Einsprechen</button>
+    <div id="navHeard" class="muted" style="min-height:18px;font-size:14px;margin:4px 0"></div>
+    <div style="display:flex;gap:10px"><button class="big ghost" style="flex:0 0 auto;margin:0" onclick="navPrevStep()">◀ Zurück</button><button class="big" style="flex:1;margin:0" onclick="navNextStep()">Weiter ▶</button></div>
+  </div>
+  <div id="navGoBox" style="display:none">
+    <div id="navSummary" style="font-size:17px;font-weight:700;line-height:1.5;margin-bottom:10px"></div>
+    <div id="navMap" style="display:none;border-radius:12px;overflow:hidden;margin-bottom:12px;height:180px;background:var(--card);border:1px solid var(--line)"></div>
+    <label class="toggle" style="color:var(--txt);font-weight:600"><input type="checkbox" id="navTolls" style="width:20px;height:20px"> Maut vermeiden</label>
+    <label class="toggle" style="color:var(--txt);font-weight:600"><input type="checkbox" id="navHw" style="width:20px;height:20px"> Autobahn vermeiden</label>
+    <div class="muted" style="font-size:13px;margin:6px 0 12px;line-height:1.5">Maut und Autobahn übernimmt am besten Waze. Rast, Tankstelle und Route-Art stellst du im Navi selbst ein.</div>
+    <div style="font-weight:700;margin-bottom:6px">🚗 Losfahren mit:</div>
+    <button class="big" onclick="navGo('g')">Google Maps</button>
+    <button class="big" onclick="navGo('a')">Apple Karten</button>
+    <button class="big" onclick="navGo('w')">Waze</button>
+    <button class="big ghost" onclick="navEditAgain()">◀ Adresse ändern</button>
+  </div>
+</div></div>
+
 <div id="langPick" style="position:fixed;inset:0;z-index:95;background:linear-gradient(160deg,#0e1116,#15202b);display:none;align-items:center;justify-content:center;padding:20px">
   <div style="width:100%;max-width:420px;text-align:center">
     <div style="font-size:46px;margin-bottom:6px">🌍</div>
@@ -588,7 +616,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v7.3 · Stand 29.12.2026";
+var APP_VERSION="v7.4 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -913,6 +941,7 @@ var START_TILES=[
   {id:"suche", e:"🔎", t:"Suche", go:function(){ setTab('search'); }},
   {id:"favoriten", e:"⭐", t:"Favoriten", go:function(){ setTab('fav'); }},
   {id:"auto", e:"🚗", t:"Auto", go:function(){ openDrive(); }},
+  {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
   {id:"witze", e:"😄", t:"Witze", go:function(){ showJoke(); }},
@@ -1311,6 +1340,27 @@ var backFn=null;
 function tr2(de,en,fr,it,es,nl,pt){ var m={de:de,en:en,fr:fr,it:it,es:es,nl:nl,pt:pt}; var l=(typeof getLang==="function"?getLang():"de"); return m[l]||de; }
 function goTop(){ try{ window.scrollTo(0,0); }catch(e){} try{ openStart(); }catch(e){} }
 function startBarHTML(){ return '<div class="listtop"><button class="back" onclick="openStart()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>'; }
+
+// ===== Navigation (Adresse per Sprache + Uebergabe ans Handy-Navi) =====
+var LS_ADDR="miroRadio_addr", LS_NAVHIST="miroRadio_navhist";
+var NAVF=[["land","Land / Staat","Zum Beispiel Deutschland"],["plz","Postleitzahl","Zum Beispiel 66578"],["stadt","Stadt / Ort","Zum Beispiel Schiffweiler"],["strasse","Strasse","Nur den Strassennamen"],["hausnr","Hausnummer","Nur die Nummer"]];
+var _navStep=0, _navData={};
+function openNav(){ _navStep=0; try{ _navData=JSON.parse(localStorage.getItem(LS_ADDR)||"{}"); }catch(e){ _navData={}; } if(!_navData||typeof _navData!=="object") _navData={}; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navRenderHist(); navShowField(); document.getElementById('navSheet').style.display="flex"; }
+function closeNav(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('navSheet').style.display="none"; }
+function navShowField(){ var f=NAVF[_navStep]; document.getElementById('navStepNo').textContent=(_navStep+1); document.getElementById('navStepLbl').textContent=f[1]; document.getElementById('navStepHint').textContent=f[2]; var inp=document.getElementById('navField'); inp.value=_navData[f[0]]||""; inp.placeholder=f[2]; document.getElementById('navHeard').textContent=""; try{ inp.focus(); }catch(e){} }
+function navSaveCur(){ var f=NAVF[_navStep]; _navData[f[0]]=(document.getElementById('navField').value||"").trim(); }
+function navPrevStep(){ navSaveCur(); if(_navStep>0){ _navStep--; navShowField(); } else { closeNav(); } }
+function navNextStep(){ navSaveCur(); if(_navStep<NAVF.length-1){ _navStep++; navShowField(); } else { navShowGo(); } }
+function navMic(){ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ document.getElementById('navHeard').textContent="Spracheingabe auf diesem Geraet nicht moeglich \u2013 bitte tippen."; return; } var r=new SR(); r.lang=(getLang()==="de"?"de-DE":_langFull[getLang()]||"de-DE"); r.interimResults=false; r.maxAlternatives=1; var h=document.getElementById('navHeard'); h.textContent="\u2026 h\u00f6re zu"; r.onresult=function(ev){ var t=(ev.results[0][0].transcript||"").trim(); var low=t.toLowerCase(); if(/^(weiter|n\u00e4chste|n\u00e4chster|passt|stimmt|ok|okay)\b/.test(low)){ navNextStep(); try{ speak(tr2("Weiter","Next","Suivant","Avanti","Siguiente")); }catch(e){} return; } var inp=document.getElementById('navField'); inp.value=t; navSaveCur(); h.textContent="Verstanden: "+t; try{ speak(t+". "+tr2("Sag weiter, wenn es stimmt.","Say next if correct.","Dis suivant si correct.","Di avanti se giusto.","Di siguiente si correcto.")); }catch(e){} }; r.onerror=function(){ h.textContent="Nicht verstanden \u2013 nochmal probieren oder tippen."; }; try{ r.start(); }catch(e){} }
+function navShowGo(){ try{ localStorage.setItem(LS_ADDR, JSON.stringify(_navData)); }catch(e){} document.getElementById('navWizBox').style.display="none"; document.getElementById('navGoBox').style.display="block"; var a=navAddrStr(); document.getElementById('navSummary').textContent=']📍 '+a; navMapPreview(a); }
+function navEditAgain(){ _navStep=0; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navShowField(); }
+function navAddrStr(){ var d=_navData; var l1=[(d.strasse||""),(d.hausnr||"")].join(" ").trim(); var l2=[(d.plz||""),(d.stadt||"")].join(" ").trim(); var parts=[]; if(l1)parts.push(l1); if(l2)parts.push(l2); if(d.land)parts.push(d.land); return parts.join(", "); }
+function navGo(app){ var a=navAddrStr(); if(!a){ return; } navSaveHist(); var enc=encodeURIComponent(a); var tolls=document.getElementById('navTolls').checked, hw=document.getElementById('navHw').checked; var url; if(app==="g"){ url="https://www.google.com/maps/dir/?api=1&destination="+enc+"&travelmode=driving&dir_action=navigate"; } else if(app==="a"){ url="https://maps.apple.com/?daddr="+enc+"&dirflg=d"; } else { url="https://waze.com/ul?q="+enc+"&navigate=yes"+(tolls?"&avoid_tolls=t":"")+(hw?"&avoid_freeways=t":""); } try{ var w=window.open(url,"_blank"); if(!w) location.href=url; }catch(e){ location.href=url; } }
+function navSaveHist(){ try{ var h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); var cur=JSON.stringify(_navData); h=h.filter(function(x){ return JSON.stringify(x)!==cur; }); h.unshift(JSON.parse(cur)); h=h.slice(0,6); localStorage.setItem(LS_NAVHIST, JSON.stringify(h)); }catch(e){} }
+function navRenderHist(){ var box=document.getElementById('navHistBox'); if(!box) return; var h=[]; try{ h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); }catch(e){} if(!h.length){ box.innerHTML=""; return; } var html='<div class="muted" style="font-size:13px;margin-bottom:4px">Zuletzt gefahren \u2013 tippen zum Wiederverwenden:</div>'; for(var i=0;i<h.length;i++){ var d=h[i]; var lbl=[(d.strasse||"")+" "+(d.hausnr||""),(d.plz||"")+" "+(d.stadt||"")].join(", ").replace(/ ,/g,",").trim(); html+='<button class="big ghost" style="margin:0 0 6px;text-align:left" onclick="navUseHist('+i+')">'+PIN+' '+esc(lbl)+'</button>'; } box.innerHTML=html; }
+function navUseHist(i){ try{ var h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); if(h[i]){ _navData=h[i]; navShowGo(); } }catch(e){} }
+function navMapPreview(addr){ var box=document.getElementById('navMap'); if(!box) return; box.style.display="none"; box.innerHTML=""; try{ fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(addr)).then(function(r){return r.json();}).then(function(j){ if(j&&j[0]){ var la=parseFloat(j[0].lat), lo=parseFloat(j[0].lon); var bb=(lo-0.01)+","+(la-0.008)+","+(lo+0.01)+","+(la+0.008); box.innerHTML='<iframe title="Karte" style="width:100%;height:100%;border:0" src="https://www.openstreetmap.org/export/embed.html?bbox='+bb+'&layer=mapnik&marker='+la+','+lo+'"></iframe>'; box.style.display="block"; } }).catch(function(){}); }catch(e){} }
+
 function renderStations(title, list, back, isFavView){
   backFn=back;
   var html=(back?'<div class="listtop"><button class="back" onclick="backFn()">‹ '+tr2("Zurück","Back","Retour","Indietro","Atrás","Terug","Voltar")+'</button><button class="back" onclick="goTop()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>':'')+'<div class="hd">'+esc(title)+'</div>'+stationsHTML(list,isFavView);
@@ -1364,7 +1414,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
