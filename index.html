@@ -436,6 +436,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🧒 Kinder-Sparte jetzt in der eingestellten Sprache: eigene Lieder, Märchen und Hörspiele je Sprache (nicht übersetzt, sondern echte aus dem Land).<br>
     • Wecker mit Weckton zum Aussuchen (Klingelton, dein Radio-Sender oder Piepton) und Testton-Knopf.<br>
     • Umrechner: Zieleinheit wählbar (Esslöffel, Teelöffel, Tassen, Liter) – und zurück in Milliliter.<br>
     • Rückmeldung: Feld für Fehler und gute Ideen, anonym; alles wird gelesen.<br>
@@ -535,7 +536,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v6.6 · Stand 29.12.2026";
+var APP_VERSION="v6.7 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -897,12 +898,43 @@ function kidShow(what){
   else if(what==='maerchen'){ kidMaerchen(); }
   else if(what==='hoer'){ kidHoer(); }
 }
-var _maerchen=["Rotkäppchen","Hänsel und Gretel","Schneewittchen","Aschenputtel","Dornröschen","Die Bremer Stadtmusikanten","Der Wolf und die sieben Geißlein","Rapunzel","Der Froschkönig","Rumpelstilzchen","Die Sterntaler","Tischlein deck dich"];
-function kidMaerchen(){ var html='<div style="font-weight:800;font-size:18px;margin-bottom:6px">📖 Märchen</div><div class="muted" style="margin-bottom:10px">Tipp ein Märchen an – es öffnet eine Vorlese-Version zum Zuhören.</div>'; for(var i=0;i<_maerchen.length;i++){ html+='<button class="big" style="margin-bottom:8px" onclick="kidYT(\''+_maerchen[i].replace(/'/g,"")+' Märchen für Kinder zum Vorlesen\')">📖 '+_maerchen[i]+'</button>'; } kidPanelShow(html); }
-var _hoer=[["Gute-Nacht-Geschichten","Gute Nacht Geschichten Hörspiel für Kinder zum Einschlafen"],["Tier-Abenteuer","Hörspiel für Kinder Tiere Abenteuer"],["Ritter & Burgen","Hörspiel für Kinder Ritter Burg"],["Piraten","Hörspiel für Kinder Piraten Abenteuer"],["Weltraum","Hörspiel für Kinder Weltraum Astronaut"],["Detektiv-Geschichten","Detektiv Hörspiel für Kinder"],["Dinosaurier","Hörspiel für Kinder Dinosaurier"],["Bauernhof","Hörspiel für Kinder Bauernhof Tiere"]];
-function kidHoer(){ var html='<div style="font-weight:800;font-size:18px;margin-bottom:6px">📻 Hörspiele</div><div class="muted" style="margin-bottom:10px">Tipp ein Thema an – es öffnet passende Hörspiele.</div>'; for(var i=0;i<_hoer.length;i++){ html+='<button class="big" style="margin-bottom:8px" onclick="kidYT(\''+_hoer[i][1].replace(/'/g,"")+'\')">📻 '+_hoer[i][0]+'</button>'; } kidPanelShow(html); }
-var _lieder=["Alle meine Entchen","Backe, backe Kuchen","Hänschen klein","Fuchs, du hast die Gans gestohlen","Ein Männlein steht im Walde","Bruder Jakob","Hopp, hopp, hopp – Pferdchen lauf Galopp","Der Mond ist aufgegangen","Laterne, Laterne","Summ, summ, summ","Alle Vögel sind schon da","Ein Vogel wollte Hochzeit machen"];
-function kidLieder(){ var html='<div style="font-weight:800;font-size:18px;margin-bottom:6px">🎵 Kinderlieder zum Mitsingen</div><div class="muted" style="margin-bottom:10px">Tipp ein Lied an – es öffnet eine Version zum Mitsingen mit Text.</div>'; for(var i=0;i<_lieder.length;i++){ html+='<button class="big" style="margin-bottom:8px" onclick="kidYT(\''+_lieder[i].replace(/'/g,"")+' Kinderlied zum Mitsingen mit Text\')">🎵 '+_lieder[i]+'</button>'; } kidPanelShow(html); }
+var KM={
+ de:["Rotkäppchen","Hänsel und Gretel","Schneewittchen","Aschenputtel","Dornröschen","Die Bremer Stadtmusikanten","Der Wolf und die sieben Geißlein","Rapunzel","Der Froschkönig","Rumpelstilzchen","Die Sterntaler","Tischlein deck dich"],
+ en:["Little Red Riding Hood","Hansel and Gretel","Snow White","Cinderella","Sleeping Beauty","The Three Little Pigs","Goldilocks and the Three Bears","The Ugly Duckling"],
+ fr:["Le Petit Chaperon rouge","Hansel et Gretel","Blanche-Neige","Cendrillon","La Belle au bois dormant","Les Trois Petits Cochons","Le Petit Poucet","Boucle d or"],
+ it:["Cappuccetto Rosso","Hansel e Gretel","Biancaneve","Cenerentola","La Bella Addormentata","I tre porcellini","Pollicino","Riccioli d oro"],
+ es:["Caperucita Roja","Hansel y Gretel","Blancanieves","Cenicienta","La Bella Durmiente","Los tres cerditos","Pulgarcito","Ricitos de Oro"],
+ nl:["Roodkapje","Hans en Grietje","Sneeuwwitje","Assepoester","Doornroosje","De drie biggetjes","Klein Duimpje"],
+ pt:["Capuchinho Vermelho","João e Maria","Branca de Neve","Cinderela","A Bela Adormecida","Os Três Porquinhos","O Pequeno Polegar"],
+ tr:["Kırmızı Başlıklı Kız","Hansel ve Gretel","Pamuk Prenses","Külkedisi","Uyuyan Güzel","Üç Küçük Domuz","Parmak Çocuk"],
+ ru:["Красная Шапочка","Гензель и Гретель","Белоснежка","Золушка","Спящая красавица","Три поросёнка","Колобок","Репка"]
+};
+var MSUF={de:"Märchen für Kinder zum Vorlesen",en:"fairy tale for children story",fr:"conte pour enfants histoire",it:"fiaba per bambini storia",es:"cuento para niños historia",nl:"sprookje voor kinderen verhaal",pt:"conto infantil história",tr:"çocuk masalı",ru:"сказка для детей"};
+var KL={
+ de:["Alle meine Entchen","Backe, backe Kuchen","Hänschen klein","Fuchs, du hast die Gans gestohlen","Ein Männlein steht im Walde","Bruder Jakob","Hopp, hopp, hopp","Der Mond ist aufgegangen","Laterne, Laterne","Summ, summ, summ","Alle Vögel sind schon da","Ein Vogel wollte Hochzeit machen"],
+ en:["Twinkle Twinkle Little Star","Old MacDonald Had a Farm","The Wheels on the Bus","Baa Baa Black Sheep","Row Row Row Your Boat","Head Shoulders Knees and Toes","If You are Happy and You Know It","Incy Wincy Spider"],
+ fr:["Frère Jacques","Au clair de la lune","Alouette","Une souris verte","Ainsi font font font","Promenons-nous dans les bois","Il était un petit navire","Un grand cerf"],
+ it:["Fra Martino Campanaro","La vecchia fattoria","Il coccodrillo come fa","Giro giro tondo","Stella stellina","Batti batti le manine","La bella lavanderina"],
+ es:["Los pollitos dicen","Estrellita dónde estás","La vaca Lola","Pin Pon","Debajo de un botón","El patio de mi casa","Cinco lobitos"],
+ nl:["Altijd is Kortjakje ziek","In de maneschijn","Hop hop hop paardje","Poesje mauw","Berend Botje","Slaap kindje slaap"],
+ pt:["Atirei o pau ao gato","A linda rosa juvenil","Ciranda cirandinha","O sapo não lava o pé","Borboletinha","Marcha soldado"],
+ tr:["Daha Dün Annemizin","Portakalı Soydum","Mini Mini Bir Kuş","Ali Baba nın Çiftliği","Kır Çiçekleri","Fiş Fiş Kayıkçı"],
+ ru:["В лесу родилась ёлочка","Пусть бегут неуклюже","Антошка","Голубой вагон","Улыбка","Два весёлых гуся"]
+};
+var LSUF={de:"Kinderlied zum Mitsingen mit Text",en:"nursery rhyme with lyrics",fr:"comptine pour enfants paroles",it:"canzone per bambini con testo",es:"canción infantil con letra",nl:"kinderliedje met tekst",pt:"canção infantil com letra",tr:"çocuk şarkısı sözleriyle",ru:"детская песня караоке текст"};
+var KH={
+ de:[["Gute-Nacht-Geschichten","Gute Nacht Geschichten Hörspiel für Kinder"],["Tier-Abenteuer","Hörspiel für Kinder Tiere"],["Ritter & Burgen","Hörspiel für Kinder Ritter Burg"],["Piraten","Hörspiel für Kinder Piraten"],["Weltraum","Hörspiel für Kinder Weltraum"],["Detektiv-Geschichten","Detektiv Hörspiel für Kinder"],["Dinosaurier","Hörspiel für Kinder Dinosaurier"],["Bauernhof","Hörspiel für Kinder Bauernhof"]],
+ en:[["Bedtime stories","bedtime stories for kids audio"],["Animal adventures","audio story for kids animals"],["Knights & castles","audio story for kids knights castle"],["Pirates","audio story for kids pirates"],["Space","audio story for kids space"],["Detective","detective audio story for kids"],["Dinosaurs","audio story for kids dinosaurs"],["Farm","audio story for kids farm"]],
+ fr:[["Histoires du soir","histoire du soir pour enfants audio"],["Aventures d animaux","histoire audio pour enfants animaux"],["Chevaliers & châteaux","histoire audio pour enfants chevaliers"],["Pirates","histoire audio pour enfants pirates"],["Espace","histoire audio pour enfants espace"],["Détectives","histoire audio policière pour enfants"],["Dinosaures","histoire audio pour enfants dinosaures"],["Ferme","histoire audio pour enfants ferme"]],
+ it:[["Storie della buonanotte","storie della buonanotte per bambini audio"],["Avventure di animali","audio storia per bambini animali"],["Cavalieri e castelli","audio storia per bambini cavalieri"],["Pirati","audio storia per bambini pirati"],["Spazio","audio storia per bambini spazio"],["Detective","audio storia gialla per bambini"],["Dinosauri","audio storia per bambini dinosauri"],["Fattoria","audio storia per bambini fattoria"]],
+ es:[["Cuentos para dormir","cuentos para dormir niños audio"],["Aventuras de animales","audiocuento para niños animales"],["Caballeros y castillos","audiocuento para niños caballeros"],["Piratas","audiocuento para niños piratas"],["Espacio","audiocuento para niños espacio"],["Detectives","audiocuento policial para niños"],["Dinosaurios","audiocuento para niños dinosaurios"],["Granja","audiocuento para niños granja"]],
+ tr:[["Uyku masalları","çocuklar için uyku masalı sesli"],["Hayvan maceraları","çocuklar için sesli masal hayvanlar"],["Şövalyeler","çocuklar için sesli masal şövalye"],["Korsanlar","çocuklar için sesli masal korsan"],["Uzay","çocuklar için sesli masal uzay"],["Dedektif","çocuklar için dedektif sesli masal"],["Dinozorlar","çocuklar için sesli masal dinozor"],["Çiftlik","çocuklar için sesli masal çiftlik"]],
+ ru:[["Сказки на ночь","аудиосказки на ночь для детей"],["Про животных","аудиосказка для детей животные"],["Рыцари и замки","аудиосказка для детей рыцари"],["Пираты","аудиосказка для детей пираты"],["Космос","аудиосказка для детей космос"],["Детективы","детективная аудиосказка для детей"],["Динозавры","аудиосказка для детей динозавры"],["Ферма","аудиосказка для детей ферма"]]
+};
+function _klang(obj){ var l=getLang(); return obj[l]||obj.de; }
+function kidLieder(){ var list=_klang(KL); var suf=LSUF[getLang()]||LSUF.de; var html='<div style="font-weight:800;font-size:18px;margin-bottom:6px">🎵 Kinderlieder</div><div class="muted" style="margin-bottom:10px">Tipp ein Lied an – zum Mitsingen mit Text.</div>'; for(var i=0;i<list.length;i++){ html+='<button class="big" style="margin-bottom:8px" onclick="kidYT(\''+list[i].replace(/\x27/g,"")+' '+suf+'\')">🎵 '+list[i]+'</button>'; } kidPanelShow(html); }
+function kidMaerchen(){ var list=_klang(KM); var suf=MSUF[getLang()]||MSUF.de; var html='<div style="font-weight:800;font-size:18px;margin-bottom:6px">📖 Märchen</div><div class="muted" style="margin-bottom:10px">Tipp ein Märchen an – Vorlese-Version zum Zuhören.</div>'; for(var i=0;i<list.length;i++){ html+='<button class="big" style="margin-bottom:8px" onclick="kidYT(\''+list[i].replace(/\x27/g,"")+' '+suf+'\')">📖 '+list[i]+'</button>'; } kidPanelShow(html); }
+function kidHoer(){ var list=KH[getLang()]||KH.de; var html='<div style="font-weight:800;font-size:18px;margin-bottom:6px">📻 Hörspiele</div><div class="muted" style="margin-bottom:10px">Tipp ein Thema an.</div>'; for(var i=0;i<list.length;i++){ html+='<button class="big" style="margin-bottom:8px" onclick="kidYT(\''+list[i][1].replace(/\x27/g,"")+'\')">📻 '+list[i][0]+'</button>'; } kidPanelShow(html); }
 var _rA=0,_rB=0,_rOp="+",_rRes=0;
 function gameRechnen(){ var ops=["+","-","×"]; _rOp=ops[Math.floor(Math.random()*ops.length)]; if(_rOp==="×"){ _rA=Math.floor(Math.random()*10)+1; _rB=Math.floor(Math.random()*10)+1; _rRes=_rA*_rB; } else if(_rOp==="+"){ _rA=Math.floor(Math.random()*50)+1; _rB=Math.floor(Math.random()*50)+1; _rRes=_rA+_rB; } else { _rA=Math.floor(Math.random()*50)+10; _rB=Math.floor(Math.random()*_rA); _rRes=_rA-_rB; } var q=_rA+" "+_rOp+" "+_rB+" = ?"; kidPanelShow('<div style="font-weight:800;font-size:18px;margin-bottom:8px">➕ Kopfrechnen</div><div style="font-size:26px;font-weight:800;margin-bottom:10px">'+q+'</div><div class="inrow" style="gap:6px"><input id="rIn" inputmode="numeric" placeholder="Ergebnis"><button class="mic" style="width:auto;padding:0 16px;color:#fff;background:var(--accent)" onclick="rCheck()">Prüfen</button></div><div id="rOut" style="font-size:18px;font-weight:700;margin-top:10px;min-height:26px"></div><button class="mic" style="width:auto;padding:0 12px;margin-top:8px" onclick="gameRechnen()">Nächste Aufgabe</button>'); kidSpeak(_rA+" "+(_rOp==="+"?"plus":_rOp==="-"?"minus":"mal")+" "+_rB); }
 function rCheck(){ var v=parseInt((document.getElementById('rIn').value||'').trim(),10); var o=document.getElementById('rOut'); if(isNaN(v)){ o.textContent="Bitte eine Zahl eingeben."; return; } var m=(v===_rRes)?"Richtig! 🎉":"Nicht ganz – richtig ist "+_rRes+"."; o.textContent=m; kidSpeak(m); }
