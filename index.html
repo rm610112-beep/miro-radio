@@ -80,7 +80,7 @@
 </div>
 
 <div class="wrap" id="app" style="display:none;">
-  <h1><span style="display:flex;align-items:center;gap:10px"><span class="logo">📻</span> MIRO Radio</span><span style="display:flex;gap:6px"><button onclick="showJoke()" title="Witz des Tages" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">😄</button><button onclick="openHelp()" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:700">?</button></span></h1>
+  <h1><span style="display:flex;align-items:center;gap:10px"><span class="logo">📻</span> MIRO Radio</span><span style="display:flex;gap:6px"><button onclick="openExtras()" title="Küche & Extras" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">🧰</button><button onclick="showJoke()" title="Witz des Tages" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">😄</button><button onclick="openHelp()" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:700">?</button></span></h1>
   <p class="hello" id="hello"></p>
   <div id="trialBar" style="display:none;background:#1f2a22;border:1px solid #2e6b3e;border-radius:11px;padding:10px 13px;color:#9fe6b4;font-size:13px;line-height:1.45;margin:0 0 12px;">🎁 <b>Kostenloser Testtag</b> – heute läuft alles frei. Danach brauchst du einen Code zum Weiterhören.</div>
   <div class="seg">
@@ -131,6 +131,19 @@
   <button class="big" style="background:var(--accent2)" onclick="speak(document.getElementById('jokeText').textContent)">🔊 Vorlesen</button>
   <button class="big ghost" onclick="showJoke()">Noch einer 😄</button>
   <button class="big ghost" onclick="closeJoke()">Schließen</button>
+</div></div>
+
+<div class="sheet" id="extrasSheet"><div class="panel">
+  <h3>🧰 Küche & Extras</h3>
+  <div style="font-weight:700;margin:4px 0 6px">⏲ Timer / Eieruhr</div>
+  <div class="inrow"><input id="tMin" inputmode="decimal" placeholder="Minuten (z. B. 5)"><button class="mic" onclick="startTimer()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">Start</button></div>
+  <div id="tDisp" style="font-size:30px;font-weight:700;text-align:center;margin:6px 0">—</div>
+  <button class="big ghost" onclick="stopTimer()">Timer stoppen</button>
+  <div style="height:1px;background:var(--line);margin:16px 0"></div>
+  <div style="font-weight:700;margin:0 0 6px">🛒 Einkaufsliste</div>
+  <div class="inrow"><input id="shopIn" placeholder="z. B. Milch"><button class="mic" onclick="addShop()" style="width:auto;padding:0 16px;color:#fff;background:var(--accent2)">+</button></div>
+  <div id="shopList" style="margin:4px 0 12px"></div>
+  <button class="big ghost" onclick="closeExtras()">Schließen</button>
 </div></div>
 
 <audio id="audio" preload="none"></audio>
@@ -400,6 +413,20 @@ async function showJoke(){
 }
 function closeJoke(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('jokeSheet').style.display="none"; }
 function speak(t){ try{ if(!window.speechSynthesis||!t) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
+// ===== Extras: Timer + Einkaufsliste =====
+var LS_SHOP="miroRadio_shop";
+function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; renderShop(); }
+function closeExtras(){ document.getElementById('extrasSheet').style.display="none"; }
+var _timer=null,_left=0;
+function fmtT(s){ var m=Math.floor(s/60), x=s%60; return m+":"+(x<10?"0":"")+x; }
+function startTimer(){ var v=(document.getElementById('tMin').value||"").replace(',','.'); var m=parseFloat(v); if(!m||m<=0){ document.getElementById('tMin').focus(); return; } _left=Math.round(m*60); document.getElementById('tDisp').textContent=fmtT(_left); if(_timer) clearInterval(_timer); _timer=setInterval(function(){ _left--; if(_left<=0){ clearInterval(_timer); _timer=null; document.getElementById('tDisp').textContent="Fertig! ⏰"; beep(); try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} setTimeout(function(){ try{ alert("⏲ Timer ist fertig!"); }catch(e){} },100); } else { document.getElementById('tDisp').textContent=fmtT(_left); } },1000); }
+function stopTimer(){ if(_timer){ clearInterval(_timer); _timer=null; } document.getElementById('tDisp').textContent="—"; }
+function beep(){ try{ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; var a=new A(); for(var i=0;i<3;i++){ var o=a.createOscillator(), g=a.createGain(); o.connect(g); g.connect(a.destination); o.type="sine"; o.frequency.value=880; g.gain.setValueAtTime(0.0001,a.currentTime+i*0.5); g.gain.exponentialRampToValueAtTime(0.25,a.currentTime+i*0.5+0.02); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+i*0.5+0.35); o.start(a.currentTime+i*0.5); o.stop(a.currentTime+i*0.5+0.4); } }catch(e){} }
+function getShop(){ try{ return JSON.parse(localStorage.getItem(LS_SHOP)||"[]"); }catch(e){ return []; } }
+function setShop(a){ try{ localStorage.setItem(LS_SHOP,JSON.stringify(a)); }catch(e){} }
+function addShop(){ var v=document.getElementById('shopIn').value.trim(); if(!v) return; var s=getShop(); s.push(v); setShop(s); document.getElementById('shopIn').value=""; renderShop(); }
+function delShop(i){ var s=getShop(); s.splice(i,1); setShop(s); renderShop(); }
+function renderShop(){ var s=getShop(), el=document.getElementById('shopList'); if(!s.length){ el.innerHTML='<div class="muted">Noch nichts auf der Liste.</div>'; return; } el.innerHTML=s.map(function(x,i){ return '<div class="wish"><b>'+esc(x)+'</b> <small style="color:#9fe6b4;cursor:pointer" onclick="delShop('+i+')">· erledigt ✓</small></div>'; }).join(""); }
 function openWishes(){ document.getElementById('wishSheet').style.display="flex"; renderWishes(); }
 function closeWishes(){ document.getElementById('wishSheet').style.display="none"; }
 function getWishes(){ try{ return JSON.parse(localStorage.getItem(LS_WISH)||"[]"); }catch(e){ return []; } }
