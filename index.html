@@ -533,7 +533,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v6.1 · Stand 29.12.2026";
+var APP_VERSION="v6.2 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -558,6 +558,8 @@ checkUpdate();
 try{ window.addEventListener("pageshow", function(e){ checkUpdate(); }); }catch(e){}
 try{ document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") checkUpdate(); }); }catch(e){}
 var TRIAL_MS=24*60*60*1000;   // 1 Tag kostenlos testen, dann Code noetig
+var _trialInt=null;
+function trialBarUpdate(){ try{ var tb=document.getElementById('trialBar'); if(!tb) return; var start=parseInt(localStorage.getItem(LS_TRIAL)||"0",10); if(!start) return; var left=start+TRIAL_MS-Date.now(); if(left<0) left=0; var hh=Math.floor(left/3600000), mm=Math.floor((left%3600000)/60000); tb.innerHTML='🎁 <b>Kostenloser Testtag</b> – noch <b>'+hh+' Std '+mm+' Min</b> frei. Danach brauchst du einen Code zum Weiterhören.'; }catch(e){} }
 
 // ===== Freischaltung =====
 var CC_BASE="https://miro-code-center.rm610112.workers.dev";
@@ -628,7 +630,7 @@ function showApp(code){
   document.getElementById('tab_fav').textContent = "★ "+(nm||"Meine")+"-Muke";
   try{ refreshDynamicLabels(); }catch(e){}
   var tb=document.getElementById('trialBar');
-  if(trial){ tb.style.display="block"; } else { tb.style.display="none"; }
+  if(trial){ tb.style.display="block"; trialBarUpdate(); if(!_trialInt) _trialInt=setInterval(trialBarUpdate,60000); } else { tb.style.display="none"; if(_trialInt){ clearInterval(_trialInt); _trialInt=null; } }
   try{ setTab('de'); }catch(e){}
   try{ startStatusbar(); }catch(e){}
   try{ applyBig(isBig()); }catch(e){}
