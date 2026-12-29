@@ -201,6 +201,7 @@
   <button id="npBtn" class="navbtn play" onclick="togglePlay()">▌▌</button>
   <button class="navbtn" onclick="navNext()" title="Nächster Sender">⏭</button>
   <div class="nm"><b id="npName">—</b><small id="npState">bereit</small></div>
+  <button class="drive" onclick="songHeart()" title="Lied merken" style="margin-right:4px">🤍</button>
   <button class="drive" onclick="openDrive()" title="Fahr-Ansicht (große Tasten)">🚗</button>
 </div></div>
 
@@ -385,8 +386,9 @@
     <button class="big" onclick="welcomeGo('de')">📻 Radio hören</button>
     <button class="big" style="background:var(--accent2)" onclick="welcomeGo('joke')">😄 Witze</button>
   </div>
+  <button class="big" style="margin-top:9px" onclick="welcomeClose()">Weiter ▶</button>
   <button class="big ghost" style="margin-top:9px" onclick="welcomeSpeak()">🔊 Nochmal vorlesen</button>
-  <button class="wskip" onclick="welcomeClose()">Überspringen und direkt rein</button>
+  <div class="muted" style="font-size:12px;margin-top:8px">Lass dir Zeit – es geht erst weiter, wenn du auf „Weiter" tippst.</div>
 </div></div>
 
 <div class="sheet" id="setSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button><button onclick="closeTopSheet();tutHelp('sprache')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
@@ -465,6 +467,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • ❤️ „Meine Lieder": beim Radiohören oben aufs Herz tippen, Liednamen selbst dazusagen (freiwillig), später per ▶ auf YouTube nachhören. Eigene Kachel „Meine Lieder".<br>    • 👋 Begrüßung bleibt stehen, bis du auf „Weiter" tippst – kein automatisches Wegspringen mehr.<br>
     • ◀▶ Besser zurechtfinden: das Tutorial lässt sich Schritt für Schritt mit „Zurück" und „Vor" durchblättern, und in Extras, Kinder, Navi und Einstellungen führt oben ein kleines „?" direkt zur passenden Erklärung.<br>
     • 👋 Namensabfrage beim ersten Freischalten (Vorname/Spitzname, Ort freiwillig) – nur für den Macher, damit er bei Problemen gezielt helfen kann.<br>
     • 🇦🇱 Albanisch (Shqip) als Sprache: Bedienung, Übersicht, Rückmeldung und eigene Witze auf Albanisch. (Lange Hilfe-Texte folgen noch.)<br>
@@ -616,6 +619,12 @@
   </div>
 </div></div>
 
+<div class="sheet" id="songSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeSongs()">&#10005; Schließen</button></div>
+  <h3>❤️ Meine Lieder</h3>
+  <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Hier merkst du dir, was im Radio lief. Tipp beim Abspielen oben auf das Herz 🤍. Später tippst du hier auf ▶ und hörst es auf YouTube nach.</div>
+  <div id="songList"></div>
+</div></div>
+
 <div id="nameAsk" style="position:fixed;inset:0;z-index:96;background:linear-gradient(160deg,#0e1116,#15202b);display:none;align-items:center;justify-content:center;padding:22px">
   <div style="width:100%;max-width:400px;text-align:center">
     <div style="font-size:46px">👋</div>
@@ -695,7 +704,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.2 · Stand 29.12.2026";
+var APP_VERSION="v9.3 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1029,6 +1038,7 @@ var START_TILES=[
   {id:"favoriten", e:"⭐", t:"Favoriten", go:function(){ setTab('fav'); }},
   {id:"auto", e:"🚗", t:"Auto", go:function(){ openDrive(); }},
   {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
+  {id:"lieder", e:"❤️", t:"Meine Lieder", go:function(){ openSongs(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1567,7 +1577,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1666,6 +1676,14 @@ function addWish(){ var song=document.getElementById('wSong').value.trim(); if(!
   var w=getWishes(); w.unshift({name:document.getElementById('wName').value.trim(),song:song,msg:document.getElementById('wMsg').value.trim(),t:Date.now()}); setWishes(w);
   document.getElementById('wSong').value=""; document.getElementById('wMsg').value=""; renderWishes(); }
 function delWish(i){ var w=getWishes(); w.splice(i,1); setWishes(w); renderWishes(); }
+var LS_SONGS="miroRadio_songs";
+function getSongs(){ try{ return JSON.parse(localStorage.getItem(LS_SONGS)||"[]"); }catch(e){ return []; } }
+function setSongs(a){ try{ localStorage.setItem(LS_SONGS, JSON.stringify(a)); }catch(e){} }
+function songHeart(){ if(!curName){ try{ var s=document.getElementById('npState'); if(s){ var old=s.textContent; s.textContent="Erst einen Sender starten"; setTimeout(function(){ s.textContent=old; },1800); } }catch(e){} return; } var nm=null; try{ nm=prompt("Welches Lied lief gerade? (kannst du auch leer lassen)",""); }catch(e){ nm=""; } if(nm===null) return; nm=(""+nm).trim().slice(0,80); var a=getSongs(); a.unshift({station:curName, name:nm, ts:Date.now()}); a=a.slice(0,80); setSongs(a); try{ var hb=document.querySelector('#np button[onclick="songHeart()"]'); if(hb){ hb.textContent="❤️"; setTimeout(function(){ hb.textContent="🤍"; },1500); } }catch(e){} }
+function openSongs(){ songsRender(); document.getElementById('songSheet').style.display="flex"; }
+function closeSongs(){ document.getElementById('songSheet').style.display="none"; }
+function songsRender(){ var a=getSongs(), el=document.getElementById('songList'); if(!el) return; if(!a.length){ el.innerHTML='<div class="muted">Noch keine Lieder gemerkt. Tipp beim Radiohören oben auf das Herz 🤍.</div>'; return; } var h=""; for(var i=0;i<a.length;i++){ var s=a[i]; var d=new Date(s.ts||Date.now()); var dd=("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."; var titel=s.name?esc(s.name):("♪ bei "+esc(s.station||"")); var sub=(s.name?("bei "+esc(s.station||"")+" · "):"")+dd; var q=s.name?s.name:(s.station||""); h+='<div class="row"><button class="star" onclick="songDel('+i+')" title="entfernen" style="color:#ff8f9a">🗑</button><div class="nm"><b>'+titel+'</b><small>'+sub+'</small></div><button class="play" onclick="playWish('+JSON.stringify(q).replace(/"/g,"&quot;")+')">▶</button></div>'; } el.innerHTML=h; }
+function songDel(i){ var a=getSongs(); a.splice(i,1); setSongs(a); songsRender(); }
 function playWish(q){ if(!q) return; var u='https://www.youtube.com/results?search_query='+encodeURIComponent(q); try{ window.open(u,'_blank'); }catch(e){ location.href=u; } }
 function playWishInput(){ var q=document.getElementById('wSong').value.trim(); if(!q){ document.getElementById('wSong').focus(); return; } playWish(q); }
 function renderWishes(){ var w=getWishes(),el=document.getElementById('wishList');
@@ -1734,9 +1752,7 @@ function maybeWelcome(name, trial){
   var j=''; try{ j=pickBuiltin(); _markSeen(j); }catch(e){}
   document.getElementById('wJoke').textContent = (j ? ('Zum Kennenlernen: '+j) : '');
   el.style.display='flex';
-  welcomeSpeak();
-  if(_welcomeTimer) clearTimeout(_welcomeTimer);
-  _welcomeTimer=setTimeout(function(){ welcomeClose(); }, 8000); }
+  welcomeSpeak(); }
 function welcomeBg(e){ if(e && e.target && e.target.id==="welcome") welcomeClose(); }
 function welcomeText(){ return document.getElementById('wTitle').textContent+'. '+document.getElementById('wSub').textContent+' '+document.getElementById('wJoke').textContent; }
 function welcomeSpeak(){ try{ speak(welcomeText()); }catch(e){} }
