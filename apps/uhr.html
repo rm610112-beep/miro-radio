@@ -120,11 +120,13 @@ function openSet(e){if(e)e.stopPropagation();renderSet();document.getElementById
 function closeSet(){document.getElementById('set').style.display='none';}
 // Wach-Halter: stummes Mini-Video hält den Bildschirm an, auch wo wakeLock nicht reicht
 function keepAwake(){try{var v=document.getElementById('nosleep');if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}wake();}
+// Vollbild: blendet oben die Statusleiste und unten die Chrome-/Adressleiste aus (alles schwarz)
+function tryFullscreen(){try{var el=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){var rq=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen;if(rq){var r=rq.call(el);if(r&&r.catch)r.catch(function(){});}}}catch(e){}}
 // Einstellungen nur per LANG-Drücken (kein Aua-Tipp aus Versehen)
 var _pressT=null,_moved=false,_sx=0,_sy=0;
 (function(){
   var sc=document.getElementById('screen');
-  sc.addEventListener('pointerdown',function(e){_moved=false;_sx=e.clientX;_sy=e.clientY;keepAwake();if(_pressT)clearTimeout(_pressT);_pressT=setTimeout(function(){if(!_moved&&document.getElementById('set').style.display!=='block')openSet();},650);});
+  sc.addEventListener('pointerdown',function(e){_moved=false;_sx=e.clientX;_sy=e.clientY;keepAwake();tryFullscreen();if(_pressT)clearTimeout(_pressT);_pressT=setTimeout(function(){if(!_moved&&document.getElementById('set').style.display!=='block')openSet();},650);});
   sc.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-_sx)>12||Math.abs(e.clientY-_sy)>12)_moved=true;});
   function end(){if(_pressT){clearTimeout(_pressT);_pressT=null;}}
   sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);sc.addEventListener('pointerleave',end);
