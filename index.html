@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🖼️ Katzen-Übersetzer: ein freundliches gezeichnetes Kätzchen oben dazu.<br>
     • 🐱 Spaß-Kachel „Katzen-Übersetzer": hört übers Mikro, wie lang und laut die Katze miaut, und zeigt eine lustige „Übersetzung" – plus Knopf zum Zurück-Miauen. Alles nur auf dem Handy, nichts wird verschickt.<br>
     • 🌍 Die App fragt bestehende Nutzer einmalig, ob sie auf die Handy-Sprache umstellen wollen (z. B. „App auf Français umstellen?") – in der jeweiligen Sprache. So bekommen auch Freunde, die schon länger drauf sind, ihre Sprache.<br>
     • 🧲 Startseite ruhiggestellt: kein seitliches Wischen mehr – „Bereiche" und „Meine Seite" stehen untereinander, nur hoch/runter scrollen und antippen (wie am Laptop).<br>    • ✋ Bearbeiten ohne Ziehen und Wackeln: Kacheln mit ▲ ▼ verschieben, mit ✕ entfernen, mehrere mit ☐ anhaken und „📁 Zusammenlegen" zu einem Ordner; Ordner mit „Auflösen" wieder auseinander.<br>
@@ -676,6 +677,7 @@
 
 <div class="sheet" id="catSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeCat()">&#10005; Schließen</button></div>
   <h3>🐱 Katzen-Übersetzer</h3>
+  <div style="text-align:center;margin:2px 0 8px"><svg width="120" height="120" viewBox="0 0 120 120" style="max-width:40vw"><ellipse cx="60" cy="108" rx="34" ry="7" fill="#000" opacity="0.18"/><path d="M28 44 L22 20 L46 36 Z" fill="#9b7653"/><path d="M92 44 L98 20 L74 36 Z" fill="#9b7653"/><path d="M31 42 L27 27 L43 37 Z" fill="#e8b4a0"/><path d="M89 42 L93 27 L77 37 Z" fill="#e8b4a0"/><ellipse cx="60" cy="62" rx="36" ry="33" fill="#a87d5a"/><ellipse cx="46" cy="56" rx="8" ry="10" fill="#fff"/><ellipse cx="74" cy="56" rx="8" ry="10" fill="#fff"/><circle cx="47" cy="58" r="4.5" fill="#1d2b1a"/><circle cx="73" cy="58" r="4.5" fill="#1d2b1a"/><circle cx="48.5" cy="56" r="1.4" fill="#fff"/><circle cx="74.5" cy="56" r="1.4" fill="#fff"/><path d="M56 70 L64 70 L60 75 Z" fill="#e8859a"/><path d="M60 75 Q60 80 54 80" stroke="#5b4636" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M60 75 Q60 80 66 80" stroke="#5b4636" stroke-width="2" fill="none" stroke-linecap="round"/><g stroke="#5b4636" stroke-width="1.6" stroke-linecap="round"><path d="M38 68 L18 64"/><path d="M38 72 L18 73"/><path d="M82 68 L102 64"/><path d="M82 72 L102 73"/></g></svg></div>
   <div class="muted" style="font-size:13px;margin:0 0 12px;line-height:1.5">Nur zum Spaß! Tipp auf „Zuhören" und lass deine Katze miauen – die App rät dann, was sie dir sagen will. Echt verstehen kann man Katzen natürlich nicht. 😉</div>
   <button class="big" onclick="catListen()">🎙️ Zuhören – jetzt miauen lassen</button>
   <div id="catResult" style="font-size:19px;font-weight:700;line-height:1.5;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;min-height:56px">Tipp auf „Zuhören" und los geht's. 🐾</div>
@@ -817,7 +819,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.4 · Stand 29.12.2026";
+var APP_VERSION="v10.5 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
