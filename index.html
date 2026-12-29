@@ -125,7 +125,7 @@
   .startdots .d{ width:9px; height:9px; border-radius:50%; background:#36414d; }
   .startdots .d.on{ background:var(--accent); }
   @keyframes jig{ 0%{transform:rotate(-2.2deg)} 50%{transform:rotate(2.2deg)} 100%{transform:rotate(-2.2deg)} }
-  .tile2.jiggle{ animation:jig .28s ease-in-out infinite; }
+  .tile2.jiggle, .myrow.jiggle{ animation:jig .28s ease-in-out infinite; transform-origin:center; }
   .tile2.dragging{ opacity:.5; }
   .tile2.dropt{ box-shadow:0 0 0 3px var(--accent2); }
   .tile2 .mini{ display:grid; grid-template-columns:1fr 1fr; gap:2px; font-size:15px; line-height:1; }
@@ -465,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📳 Eigene Seite: im Bearbeiten-Modus wackeln jetzt auch die Zeilen. Verschieben mit ◀▶, Ordner per Ziehen am Griff ≡.<br>
     • 🏷️ Neuer Name oben: „MIRO Radio & Co." – und ein Tipp aufs Logo bringt dich zur Startseite (zweiter Weg nach Hause neben dem 🏠).<br>
     • 📺 Fernsehen neu: ein Tipp öffnet die passende Gratis-App direkt beim Live-TV – Joyn (ProSieben, Sat.1, Kabel Eins & Co.) und RTL+ (RTL, VOX …).<br>
     • 📺 Fernsehen vorerst wieder rausgenommen (ARD/ZDF & Co.) – kommt später mit anderen Sendern zurück.<br>
@@ -679,7 +680,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v8.8 · Stand 29.12.2026";
+var APP_VERSION="v8.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
