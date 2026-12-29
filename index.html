@@ -186,7 +186,7 @@
 
 <button class="fab" id="wishFab" style="display:none;" onclick="openWishes()" title="Musikwunsch">♪</button>
 
-<div class="sheet" id="wishSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+<div class="sheet" id="wishSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>Musikwunsch</h3>
   <input id="wName" placeholder="Dein Name (optional)">
   <div class="inrow"><input id="wSong" placeholder="Wunsch: Titel / Interpret"><button class="mic" id="micBtn" onclick="startDictation()" title="Per Sprache">🎤</button></div>
@@ -197,8 +197,8 @@
   <div id="wishList" style="margin-top:14px;"></div>
 </div></div>
 
-<div class="sheet" id="helpSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>So funktioniert MIRO Radio</h3>
+<div class="sheet" id="helpSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="help_title">So funktioniert MIRO Radio</h3>
   <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px">
     <div style="font-weight:700;margin-bottom:6px">❓ Deine Frage – einfach eintippen</div>
     <div class="inrow"><input id="helpQ" placeholder="z. B. Wie speichere ich einen Sender?" onkeydown="if(event.key==='Enter')askHelp()"><button class="mic" onclick="askHelp()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">Fragen</button></div>
@@ -236,7 +236,7 @@
   <button class="big ghost" style="margin-top:14px" onclick="closeHelp()">Verstanden</button>
 </div></div>
 
-<div class="sheet" id="jokeSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+<div class="sheet" id="jokeSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>😄 Witz des Tages</h3>
   <div id="jokeText" style="font-size:17px;line-height:1.5;margin:6px 0 16px;"></div>
   <button class="big" style="background:var(--accent2)" onclick="speak(document.getElementById('jokeText').textContent)">🔊 Vorlesen</button>
@@ -246,8 +246,8 @@
   <button class="big ghost" onclick="closeJoke()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="extrasSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>🧰 Küche & Extras</h3>
+<div class="sheet" id="extrasSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="extras_title">🧰 Küche & Extras</h3>
   <div style="font-weight:700;margin:4px 0 6px">⏲ Timer / Eieruhr</div>
   <div class="inrow"><input id="tMin" inputmode="decimal" placeholder="Minuten (z. B. 5)"><button class="mic" onclick="startTimer()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">Start</button></div>
   <div id="tDisp" style="font-size:30px;font-weight:700;text-align:center;margin:6px 0">—</div>
@@ -287,8 +287,8 @@
   <button class="big ghost" onclick="closeExtras()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="btSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>📶 Im Auto / mit Box verbinden</h3>
+<div class="sheet" id="btSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="bt_title">📶 Im Auto / mit Box verbinden</h3>
   <div class="muted" style="line-height:1.6">
     So hörst du das Radio über dein <b>Autoradio</b> oder eine <b>externe Bluetooth-Box</b>:<br><br>
     <b style="color:#eef3f8">1.</b> Autoradio bzw. Box einschalten und in den <b>Bluetooth-/Kopplungs-Modus</b> bringen (blinkt meist).<br><br>
@@ -326,7 +326,7 @@
   <button class="wskip" onclick="welcomeClose()">Überspringen und direkt rein</button>
 </div></div>
 
-<div class="sheet" id="setSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+<div class="sheet" id="setSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3 data-i18n="settings">⚙️ Einstellungen</h3>
   <label class="toggle" style="font-size:17px;color:var(--txt);font-weight:600"><input type="checkbox" id="bigChk" onchange="toggleBig()" style="width:22px;height:22px"> 🔎 Alles groß (gut lesbar)</label>
   <div class="muted" style="margin:2px 0 16px">Vergrößert die ganze App – praktisch, wenn die Schrift zu klein ist.</div>
@@ -357,8 +357,8 @@
   <button class="big ghost" style="margin-top:14px" onclick="closeSettings()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="privSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>🛡️ Datenschutz</h3>
+<div class="sheet" id="privSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="priv_title">🛡️ Datenschutz</h3>
   <div class="muted" style="line-height:1.65">
     MIRO Radio ist eine private, kostenlose App für Freunde und Familie. Mit deinen Daten wird sparsam umgegangen.<br><br>
     <b style="color:#eef3f8">Was nur auf deinem Handy bleibt:</b><br>
@@ -375,8 +375,8 @@
   <button class="big ghost" style="margin-top:14px" onclick="closePriv()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="secSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>🔒 Ist das sicher?</h3>
+<div class="sheet" id="secSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="sec_title">🔒 Ist das sicher?</h3>
   <div class="muted" style="line-height:1.65">
     <b style="color:#eef3f8">Ja – ganz beruhigt.</b> Das hier ist eine normale Internet-Seite, die im Browser läuft. Sie ist dort abgeschottet wie jede Webseite.<br><br>
     <b style="color:#eef3f8">Die App kann NICHT:</b><br>
@@ -395,8 +395,8 @@
   <button class="big ghost" style="margin-top:14px" onclick="closeSec()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="newsSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>🆕 Was ist neu</h3>
+<div class="sheet" id="newsSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
     • Wecker mit Weckton zum Aussuchen (Klingelton, dein Radio-Sender oder Piepton) und Testton-Knopf.<br>
@@ -415,8 +415,8 @@
   <button class="big ghost" style="margin-top:14px" onclick="closeNews()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="fbSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>✉️ Rückmeldung an den Macher</h3>
+<div class="sheet" id="fbSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3 data-i18n="fb_title">✉️ Rückmeldung an den Macher</h3>
   <div class="muted" style="margin-bottom:10px;line-height:1.5">Einen <b>Fehler</b> gefunden? Melde ihn hier. Du hast eine <b>gute Idee</b> oder einen Wunsch? Schreib sie einfach rein. Auch, was dir gefällt oder fehlt. <b>Was könntest du noch gebrauchen?</b> Sag's uns – jede Rückmeldung wird gelesen und zur Kenntnis genommen.</div>
   <textarea id="fbText" rows="4" placeholder="Fehler melden oder gute Idee schreiben …"></textarea>
   <input id="fbName" placeholder="Dein Vorname oder Spitzname (freiwillig)" style="margin-top:8px">
@@ -465,7 +465,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.8 · Stand 29.12.2026";
+var APP_VERSION="v4.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -582,6 +582,14 @@ var T={
  es:{ t_search:"🔎 Buscar", t_de:"Alemania", t_world:"Mundo", t_genre:"Géneros", t_lang:"Idioma", t_fav_me:"Mi música", hello_generic:"Emisoras de todo el mundo, en directo", hello_named:"Hola %s – qué bien tenerte aquí." },
  nl:{ t_search:"🔎 Zoeken", t_de:"Duitsland", t_world:"Wereld", t_genre:"Genres", t_lang:"Taal", t_fav_me:"Mijn muziek", hello_generic:"Zenders van over de hele wereld, live", hello_named:"Hallo %s – fijn dat je er bent." },
  pt:{ t_search:"🔎 Procurar", t_de:"Alemanha", t_world:"Mundo", t_genre:"Géneros", t_lang:"Idioma", t_fav_me:"A minha música", hello_generic:"Estações de todo o mundo, ao vivo", hello_named:"Olá %s – que bom ter-te aqui." }
+}; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
+(function(){ var X={
+ en:{ close:"✕ Close", help_title:"How MIRO Radio works", extras_title:"🧰 Kitchen & Extras", bt_title:"📶 Connect in the car / to a speaker", priv_title:"🛡️ Privacy", sec_title:"🔒 Is it safe?", news_title:"🆕 What's new", fb_title:"✉️ Feedback to the maker" },
+ fr:{ close:"✕ Fermer", help_title:"Comment marche MIRO Radio", extras_title:"🧰 Cuisine et extras", bt_title:"📶 Connecter dans la voiture / à une enceinte", priv_title:"🛡️ Confidentialité", sec_title:"🔒 Est-ce sûr ?", news_title:"🆕 Nouveautés", fb_title:"✉️ Message au créateur" },
+ it:{ close:"✕ Chiudi", help_title:"Come funziona MIRO Radio", extras_title:"🧰 Cucina & extra", bt_title:"📶 Collega in auto / a una cassa", priv_title:"🛡️ Privacy", sec_title:"🔒 È sicuro?", news_title:"🆕 Novità", fb_title:"✉️ Feedback al creatore" },
+ es:{ close:"✕ Cerrar", help_title:"Cómo funciona MIRO Radio", extras_title:"🧰 Cocina y extras", bt_title:"📶 Conectar en el coche / a un altavoz", priv_title:"🛡️ Privacidad", sec_title:"🔒 ¿Es seguro?", news_title:"🆕 Novedades", fb_title:"✉️ Comentarios al creador" },
+ nl:{ close:"✕ Sluiten", help_title:"Zo werkt MIRO Radio", extras_title:"🧰 Keuken & extra", bt_title:"📶 In de auto / met box verbinden", priv_title:"🛡️ Privacy", sec_title:"🔒 Is dit veilig?", news_title:"🆕 Wat is nieuw", fb_title:"✉️ Feedback aan de maker" },
+ pt:{ close:"✕ Fechar", help_title:"Como funciona o MIRO Radio", extras_title:"🧰 Cozinha e extras", bt_title:"📶 Ligar no carro / a uma coluna", priv_title:"🛡️ Privacidade", sec_title:"🔒 Isto é seguro?", news_title:"🆕 Novidades", fb_title:"✉️ Comentários ao criador" }
 }; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
 function refreshDynamicLabels(){ try{
   var nm=window.MYNAME||"";
