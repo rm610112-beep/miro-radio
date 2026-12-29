@@ -398,7 +398,8 @@
 
 <div id="welcome" onclick="welcomeBg(event)"><div class="wbox">
   <div class="wlogo">📻</div>
-  <div style="font-weight:900;font-size:23px;letter-spacing:.3px;margin:2px 0 6px">MIRO Radio &amp; Co.</div>
+  <div style="font-weight:900;font-size:23px;letter-spacing:.3px;margin:2px 0 2px">MIRO Radio &amp; Co.</div>
+  <div style="font-size:14px;color:var(--sub);margin:0 0 8px;font-style:italic">… gehört in jede Tasche 📻</div>
   <h2 id="wTitle">Hallo!</h2>
   <div id="wVer" style="display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:16px;border-radius:999px;padding:4px 16px;margin:0 auto 10px"></div>
   <div class="wsub" id="wSub">Schön, dass du da bist. Ich bin dein MIRO Radio – dein neuer Begleiter.</div>
@@ -509,6 +510,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 💬 Neuer Spruch auf der Begrüßung: „MIRO Radio & Co. … gehört in jede Tasche".<br>
     • 🛠️ Wichtiger Fix im Bearbeiten-Modus: Die Kacheln wurden fälschlich in ein 3-Spalten-Raster gequetscht (Knöpfe gestapelt, alles verrutscht). Jetzt stehen sie sauber einzeln untereinander.<br>
     • ✨ Bearbeiten-Reihe aufgeräumt: kompakte, gleich große Symbol-Knöpfe (☐ ▲ ▼ ✕, bei Ordnern ✎ 📂) in einer sauberen Zeile, langer Name wird gekürzt – nichts verrutscht oder sieht mehr unruhig aus.<br>
     • 🧷 Überall aufgeräumt: Nichts rutscht mehr seitlich aus dem Bild. Im Bearbeiten-Modus brechen die Knöpfe (▲ ▼ ✕, Auflösen) sauber um, sodass du jeden erreichst – auch in den anderen Fenstern.<br>
@@ -861,7 +863,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.2 · Stand 29.12.2026";
+var APP_VERSION="v11.3 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
