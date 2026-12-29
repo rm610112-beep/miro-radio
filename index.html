@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📝 Neuer Sprach-Notizzettel (eigene Kachel): einsprechen oder tippen, was du dir merken willst – mit Uhrzeit erinnert dich die App laut daran.<br>
     • 🏷️ Voller Name „MIRO Radio & Co." jetzt auch auf dem Begrüßungs-Bildschirm und oben auf der Startseite.<br>
     • 🔢 Version jetzt auch auf dem Begrüßungs-Bildschirm (Hallo + Witz) deutlich sichtbar.<br>
     • 🗺 Navi: Knopf „Offline-Karte laden" – öffnet Google Maps mit Anleitung, den Bereich herunterzuladen, damit die Navigation auch ohne Netz läuft; plus Hinweis vor längeren Fahrten.<br>
@@ -669,6 +670,26 @@
   </div>
 </div></div>
 
+<div class="sheet" id="noteSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNotes()">&#10005; Schließen</button></div>
+  <h3>📝 Notizzettel</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 10px;line-height:1.5">Sprich oder tippe, was du dir merken willst. Mit einer Uhrzeit erinnert dich die App laut daran.</div>
+  <div class="inrow" style="gap:6px"><input id="noteIn" placeholder="z. B. Mülltonne rausstellen"><button class="mic" onclick="noteVoice()" style="width:auto;padding:0 12px;color:#fff;background:var(--accent2)" title="Einsprechen">🎙️</button></div>
+  <div class="inrow" style="gap:6px;margin-top:6px"><input id="noteTime" type="time" style="flex:0 0 auto"><button class="mic" onclick="addNote()" style="width:auto;padding:0 16px;color:#fff;background:var(--accent)">+ Merken</button></div>
+  <div class="muted" style="font-size:12px;margin:4px 0 0">Uhrzeit ist freiwillig – ohne wird die Notiz nur gespeichert.</div>
+  <div id="noteList" style="margin:10px 0 4px"></div>
+  <div class="muted" style="font-size:12px;line-height:1.4">Hinweis: Erinnert zuverlässig nur, solange die App offen ist (wie beim Wecker). Am iPhone zusätzlich den Handy-Wecker nutzen.</div>
+  <button class="big ghost" onclick="closeNotes()">Schließen</button>
+</div></div>
+
+<div id="noteAlert" style="position:fixed;inset:0;z-index:95;background:rgba(4,8,14,.92);display:none;align-items:center;justify-content:center;padding:22px">
+  <div style="max-width:460px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center">
+    <div style="font-size:46px">📝</div>
+    <div style="font-weight:800;font-size:20px;margin:6px 0 2px">Erinnerung</div>
+    <div id="noteAlertTxt" style="font-size:18px;line-height:1.5;margin:4px 0 16px"></div>
+    <button class="big" onclick="noteOk()">✅ Alles klar</button>
+  </div>
+</div>
+
 <div class="sheet" id="songSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeSongs()">&#10005; Schließen</button></div>
   <h3>❤️ Meine Lieder</h3>
   <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Hier merkst du dir, was im Radio lief. Tipp beim Abspielen oben auf das Herz 🤍. Später tippst du hier auf ▶ und hörst es auf YouTube nach.</div>
@@ -754,7 +775,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.9 · Stand 29.12.2026";
+var APP_VERSION="v10.0 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1090,6 +1111,7 @@ var START_TILES=[
   {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
   {id:"lieder", e:"❤️", t:"Meine Lieder", go:function(){ openSongs(); }},
   {id:"gutenacht", e:"🌙", t:"Gute Nacht", go:function(){ openSleep(); }},
+  {id:"notiz", e:"📝", t:"Notizzettel", go:function(){ openNotes(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1321,7 +1343,7 @@ function renderAlarmInfo(){ var el=document.getElementById('alInfo'); if(!el) re
 function setWecker(){ var tEl=document.getElementById('alTime'), sEl=document.getElementById('alSound'); var t=tEl?tEl.value:""; var s=sEl?sEl.value:"ring"; if(!t){ try{ alert("Bitte zuerst eine Uhrzeit wählen."); }catch(e){} return; } var a={time:t,sound:s,on:true}; if(s==="radio"){ a.url=curUrl||""; a.name=curName||""; } saveAlarm(a); _alFiredMin=""; startAlarmLoop(); renderAlarmInfo(); try{ if(tEl) tEl.blur(); }catch(e){} }
 function stopWecker(){ var a=getAlarm()||{}; a.on=false; saveAlarm(a); stopAlarmSound(); renderAlarmInfo(); }
 function testWecker(){ var sEl=document.getElementById('alSound'); var s=sEl?sEl.value:"ring"; stopAlarmSound(); if(s==="beep"){ beep(); } else if(s==="radio"){ if(curUrl){ try{ audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){}); setTimeout(function(){ try{ audio.pause(); }catch(e){} },5000); }catch(e){} } else { try{ alert("Für die Hörprobe mit Radio bitte zuerst einen Sender starten."); }catch(e){} } } else { startRingtone(); setTimeout(stopAlarmSound,4000); } }
-function startAlarmLoop(){ if(_alTimer) return; _alTimer=setInterval(function(){ alarmTick(); medsTick(); },1000); }
+function startAlarmLoop(){ if(_alTimer) return; _alTimer=setInterval(function(){ alarmTick(); medsTick(); notesTick(); },1000); }
 function alarmTick(){ var a=getAlarm(); if(!a||!a.on) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); if(cur===a.time && _alFiredMin!==cur){ _alFiredMin=cur; fireAlarm(a); } }
 // ===== Tabletten-Erinnerung =====
 var LS_MEDS="miroRadio_meds"; var _medFired={};
@@ -1344,7 +1366,7 @@ function playStationForAlarm(a){ var u=a.url||curUrl; var n=a.name||curName; if(
 function startRingtone(){ stopAlarmSound(); try{ _ringCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ringCtx=null; } if(!_ringCtx){ beep(); return; } var notes=[660,880,660,0,880,990,880,0]; var i=0; function play(){ var f=notes[i%notes.length]; i++; if(f>0){ try{ var o=_ringCtx.createOscillator(), g=_ringCtx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(_ringCtx.destination); var t=_ringCtx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.33); o.start(t); o.stop(t+0.35); }catch(e){} } } play(); _ringInt=setInterval(play, 350); }
 function stopAlarmSound(){ if(_ringInt){ clearInterval(_ringInt); _ringInt=null; } if(_ringCtx){ try{ _ringCtx.close(); }catch(e){} _ringCtx=null; } try{ if(typeof audio!=="undefined" && getAlarm() && getAlarm().sound==="radio") audio.pause(); }catch(e){} }
 
-function _init(){ try{ applyLang(getLang()); }catch(e){} startApp(); try{ resumeReq(); }catch(e){} try{ var a=getAlarm(); if((a&&a.on) || getMeds().length) startAlarmLoop(); renderAlarmInfo(); }catch(e){} }
+function _init(){ try{ applyLang(getLang()); }catch(e){} startApp(); try{ resumeReq(); }catch(e){} try{ var a=getAlarm(); if((a&&a.on) || getMeds().length || getNotes().some(function(n){return n.time&&n.on;})) startAlarmLoop(); renderAlarmInfo(); }catch(e){} }
 if(document.readyState==="complete"){ _init(); } else { window.addEventListener("load", _init); }
 
 // ===== Radio-Verzeichnis (live) =====
@@ -1630,7 +1652,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1736,6 +1758,20 @@ function sleepStart(min){ sleepClear(); try{ audio.volume=1; }catch(e){} _sleepE
 function sleepRender(){ var el=document.getElementById('sleepInfo'); if(!el) return; if(!_sleepEnd){ el.textContent=""; return; } var s=Math.max(0,Math.round((_sleepEnd-Date.now())/1000)); var m=Math.floor(s/60), r=s%60; el.textContent="🌙 Ton geht aus in "+m+":"+(r<10?"0":"")+r+" Min"; }
 function sleepFade(){ if(_sleepTick){ clearInterval(_sleepTick); _sleepTick=null; } var el=document.getElementById('sleepInfo'); if(el) el.textContent="🌙 Gute Nacht … Ton wird leise."; var v=1; try{ v=(audio.volume||1); }catch(e){} _sleepFadeT=setInterval(function(){ v-=0.05; try{ audio.volume=Math.max(0,v); }catch(e){} if(v<=0){ clearInterval(_sleepFadeT); _sleepFadeT=null; try{ audio.pause(); }catch(e){} try{ audio.volume=1; }catch(e){} _sleepEnd=0; if(el) el.textContent="🌙 Gute Nacht."; } },500); }
 function sleepCancel(){ sleepClear(); _sleepEnd=0; try{ audio.volume=1; }catch(e){} var el=document.getElementById('sleepInfo'); if(el) el.textContent="Einschlaf-Timer aus."; }
+// ===== Sprach-Notizzettel =====
+var LS_NOTES="miroRadio_notes"; var _noteFired={};
+function getNotes(){ try{ return JSON.parse(localStorage.getItem(LS_NOTES)||"[]"); }catch(e){ return []; } }
+function saveNotes(a){ try{ localStorage.setItem(LS_NOTES, JSON.stringify(a)); }catch(e){} }
+function openNotes(){ renderNotes(); document.getElementById('noteSheet').style.display="flex"; autoSpeak("Notizzettel. Sprich oder tippe, was du dir merken willst."); }
+function closeNotes(){ document.getElementById('noteSheet').style.display="none"; }
+function noteVoice(){ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; var inp=document.getElementById('noteIn'); if(!SR){ if(inp) inp.focus(); return; } var r=new SR(); r.lang=(getLang()==="de"?"de-DE":(_langFull[getLang()]||"de-DE")); r.interimResults=false; r.maxAlternatives=1; r.onresult=function(ev){ var t=(ev.results[0][0].transcript||"").trim().replace(/[.!?]+$/,""); if(inp){ inp.value=t; } }; try{ r.start(); }catch(e){} }
+function addNote(){ var iEl=document.getElementById('noteIn'), tEl=document.getElementById('noteTime'); var t=(iEl?iEl.value:"").trim(); var tm=tEl?tEl.value:""; if(!t){ if(iEl) iEl.focus(); return; } if(t.length>120) t=t.slice(0,120); var a=getNotes(); a.unshift({id:"n"+Date.now().toString(36), t:t, time:tm||"", on:true}); a=a.slice(0,60); saveNotes(a); if(iEl) iEl.value=""; if(tEl) tEl.value=""; if(tm) startAlarmLoop(); renderNotes(); }
+function delNote(id){ saveNotes(getNotes().filter(function(n){ return n.id!==id; })); renderNotes(); }
+function toggleNote(id){ saveNotes(getNotes().map(function(n){ if(n.id===id) n.on=!n.on; return n; })); renderNotes(); }
+function renderNotes(){ var box=document.getElementById('noteList'); if(!box) return; var a=getNotes(); if(!a.length){ box.innerHTML='<div class="muted" style="font-size:13px">Noch keine Notiz. Sprich oder tippe oben etwas ein.</div>'; return; } box.innerHTML=a.map(function(n){ var tm=n.time?('<span style="font-weight:700;min-width:52px">'+n.time+'</span>'):'<span style="min-width:52px;color:var(--sub)">📝</span>'; var tog=n.time?('<button class="mic" onclick="toggleNote(\''+n.id+'\')" style="width:auto;padding:0 10px;font-size:13px">'+(n.on?"an":"aus")+'</button>'):''; return '<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px">'+tm+'<span style="flex:1;line-height:1.3">'+esc(n.t)+'</span>'+tog+'<button class="mic" onclick="delNote(\''+n.id+'\')" style="width:auto;padding:0 10px;font-size:13px">löschen</button></div>'; }).join(""); }
+function notesTick(){ var a=getNotes(); if(!a.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); a.forEach(function(n){ if(n.on && n.time && n.time===cur && _noteFired[n.id]!==cur){ _noteFired[n.id]=cur; fireNote(n); } }); }
+function fireNote(n){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} beep(); setTimeout(beep,1500); try{ medSpeak("Erinnerung. "+n.t); }catch(e){ try{ speak("Erinnerung. "+n.t); }catch(_){}} var el=document.getElementById('noteAlertTxt'); if(el) el.textContent=n.t; var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="flex"; }
+function noteOk(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="none"; }
 var _timer=null,_left=0;
 function fmtT(s){ var m=Math.floor(s/60), x=s%60; return m+":"+(x<10?"0":"")+x; }
 function startTimer(){ var v=(document.getElementById('tMin').value||"").replace(',','.'); var m=parseFloat(v); if(!m||m<=0){ document.getElementById('tMin').focus(); return; } _left=Math.round(m*60); document.getElementById('tDisp').textContent=fmtT(_left); if(_timer) clearInterval(_timer); _timer=setInterval(function(){ _left--; if(_left<=0){ clearInterval(_timer); _timer=null; document.getElementById('tDisp').textContent="Fertig! ⏰"; beep(); try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} setTimeout(function(){ try{ alert("⏲ Timer ist fertig!"); }catch(e){} },100); } else { document.getElementById('tDisp').textContent=fmtT(_left); } },1000); }
