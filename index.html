@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🐱 Spaß-Kachel „Katzen-Übersetzer": hört übers Mikro, wie lang und laut die Katze miaut, und zeigt eine lustige „Übersetzung" – plus Knopf zum Zurück-Miauen. Alles nur auf dem Handy, nichts wird verschickt.<br>
     • 🌍 Die App fragt bestehende Nutzer einmalig, ob sie auf die Handy-Sprache umstellen wollen (z. B. „App auf Français umstellen?") – in der jeweiligen Sprache. So bekommen auch Freunde, die schon länger drauf sind, ihre Sprache.<br>
     • 🧲 Startseite ruhiggestellt: kein seitliches Wischen mehr – „Bereiche" und „Meine Seite" stehen untereinander, nur hoch/runter scrollen und antippen (wie am Laptop).<br>    • ✋ Bearbeiten ohne Ziehen und Wackeln: Kacheln mit ▲ ▼ verschieben, mit ✕ entfernen, mehrere mit ☐ anhaken und „📁 Zusammenlegen" zu einem Ordner; Ordner mit „Auflösen" wieder auseinander.<br>
     • 📱 Neue Kachel „Eigene App?": Interessenten tragen Name, Kontakt und ihren App-Wunsch ein – die Anfrage landet direkt bei dir (per Code-Center und Sammel-Mail).<br>
@@ -673,6 +674,16 @@
   </div>
 </div></div>
 
+<div class="sheet" id="catSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeCat()">&#10005; Schließen</button></div>
+  <h3>🐱 Katzen-Übersetzer</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 12px;line-height:1.5">Nur zum Spaß! Tipp auf „Zuhören" und lass deine Katze miauen – die App rät dann, was sie dir sagen will. Echt verstehen kann man Katzen natürlich nicht. 😉</div>
+  <button class="big" onclick="catListen()">🎙️ Zuhören – jetzt miauen lassen</button>
+  <div id="catResult" style="font-size:19px;font-weight:700;line-height:1.5;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;min-height:56px">Tipp auf „Zuhören" und los geht's. 🐾</div>
+  <button class="big ghost" onclick="catMeow()">🔊 Zurück-miauen</button>
+  <div class="muted" style="font-size:12px;line-height:1.4">Die App hört nur auf dem Handy zu und misst, wie lang und wie laut das Miau ist. Es wird nichts aufgenommen und nichts verschickt.</div>
+  <button class="big ghost" onclick="closeCat()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="appReqSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeAppReq()">&#10005; Schließen</button></div>
   <h3>📱 Eigene App gewünscht?</h3>
   <div class="muted" style="font-size:13px;margin:0 0 12px;line-height:1.5">Du hättest gern so eine App – für deinen Verein, dein Geschäft oder dich selbst? Schreib kurz, was sie können soll, dann meldet sich der Macher bei dir. Je mehr du ausfüllst, desto besser kann er dir helfen.</div>
@@ -806,7 +817,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.3 · Stand 29.12.2026";
+var APP_VERSION="v10.4 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1163,6 +1174,7 @@ var START_TILES=[
   {id:"gutenacht", e:"🌙", t:"Gute Nacht", go:function(){ openSleep(); }},
   {id:"notiz", e:"📝", t:"Notizzettel", go:function(){ openNotes(); }},
   {id:"appreq", e:"📱", t:"Eigene App?", go:function(){ openAppReq(); }},
+  {id:"katze", e:"🐱", t:"Katzen-Übersetzer", go:function(){ openCat(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1707,7 +1719,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1827,6 +1839,27 @@ function renderNotes(){ var box=document.getElementById('noteList'); if(!box) re
 function notesTick(){ var a=getNotes(); if(!a.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); a.forEach(function(n){ if(n.on && n.time && n.time===cur && _noteFired[n.id]!==cur){ _noteFired[n.id]=cur; fireNote(n); } }); }
 function fireNote(n){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} beep(); setTimeout(beep,1500); try{ medSpeak("Erinnerung. "+n.t); }catch(e){ try{ speak("Erinnerung. "+n.t); }catch(_){}} var el=document.getElementById('noteAlertTxt'); if(el) el.textContent=n.t; var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="flex"; }
 function noteOk(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="none"; }
+// ===== Katzen-Übersetzer (nur Spaß) =====
+function openCat(){ var r=document.getElementById('catResult'); if(r) r.textContent="Tipp auf Zuhören und los geht's. 🐾"; document.getElementById('catSheet').style.display="flex"; autoSpeak("Katzen-Übersetzer. Nur zum Spaß. Tipp auf Zuhören und lass deine Katze miauen."); }
+function closeCat(){ try{ if(_catStream) _catStream.getTracks().forEach(function(t){t.stop();}); }catch(e){} document.getElementById('catSheet').style.display="none"; }
+var CAT_LINES={
+ kl:["Hallo, Mensch. 🐾","Ach, da bist du ja.","Ich sitze hier. Nur so.","Streichel mich mal.","Alles im Griff."],
+ ll:["Wo bleibt mein Futter?? 🍽️","Der Napf ist LEER. Skandal!","Ich. Will. Raus.","Beschäftige dich mit MIR, nicht mit dem Handy!","Sofort aufstehen, bitte."],
+ ll2:["FUTTER! UND ZWAR JETZT! 😾","Ich rufe das Ordnungsamt!","Das ist eine Frechheit, Mensch!","HALLO?! Bediene mich!","Ich bin am Verhungern (seit 20 Minuten)!"],
+ kl2:["Mäh. (beleidigt) 😼","Na gut, ein bisschen Beachtung.","Ich tu nur so streng.","Komm schon, Dosenöffner."]
+};
+function catPick(dur,loud){ var pool; if(loud>=2) pool=dur? CAT_LINES.ll2 : CAT_LINES.kl2; else if(loud===1) pool=dur? CAT_LINES.ll : CAT_LINES.kl2; else pool=dur? CAT_LINES.ll : CAT_LINES.kl; return pool[Math.floor(Math.random()*pool.length)]; }
+function catShow(line){ var r=document.getElementById('catResult'); if(r) r.textContent="„"+line+"\u201c"; try{ speak(line); }catch(e){} }
+var _catStream=null;
+function catListen(){ var res=document.getElementById('catResult'); if(res) res.textContent="… ich höre zu – miau jetzt! 🐱"; if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setTimeout(function(){ catShow(catPick(Math.round(Math.random()),Math.floor(Math.random()*3))); },600); return; }
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){ _catStream=stream; var Ctx=window.AudioContext||window.webkitAudioContext; var ctx=new Ctx(); var src=ctx.createMediaStreamSource(stream); var an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an); var buf=new Uint8Array(an.fftSize); var maxRms=0, loudTime=0, t0=Date.now(), thr=0.045;
+   var iv=setInterval(function(){ an.getByteTimeDomainData(buf); var sum=0; for(var i=0;i<buf.length;i++){ var v=(buf[i]-128)/128; sum+=v*v; } var rms=Math.sqrt(sum/buf.length); if(rms>maxRms) maxRms=rms; if(rms>thr) loudTime+=70;
+     if(Date.now()-t0>3500){ clearInterval(iv); try{ stream.getTracks().forEach(function(t){t.stop();}); }catch(e){} _catStream=null; try{ ctx.close(); }catch(e){}
+       var loud = maxRms>0.22?2:(maxRms>0.09?1:0); var dur = loudTime>850?1:0; if(maxRms<0.05){ if(res) res.textContent="Hmm, ich hab nichts gehört. Näher ans Handy und nochmal miauen lassen! 🐾"; return; } catShow(catPick(dur,loud)); }
+   },70);
+ }).catch(function(){ if(res) res.textContent="Ich darf das Mikrofon nicht hören – erlaube es dem Browser. Ich rate aber trotzdem mal: „"+catPick(Math.round(Math.random()),Math.floor(Math.random()*3))+"\u201c"; });
+}
+function catMeow(){ try{ var Ctx=window.AudioContext||window.webkitAudioContext; var ctx=new Ctx(); var o=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter(); o.type="sawtooth"; var t=ctx.currentTime; o.frequency.setValueAtTime(500,t); o.frequency.exponentialRampToValueAtTime(900,t+0.16); o.frequency.exponentialRampToValueAtTime(430,t+0.5); f.type="bandpass"; f.frequency.value=900; f.Q.value=6; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.28,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+0.6); o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.62); setTimeout(function(){ try{ ctx.close(); }catch(e){} },800); }catch(e){} }
 // ===== App-Anfrage =====
 function openAppReq(){ var m=document.getElementById('arqMsg'); if(m) m.textContent=""; document.getElementById('appReqSheet').style.display="flex"; autoSpeak("Eigene App gewünscht? Schreib, was sie können soll, dann meldet sich der Macher bei dir."); }
 function closeAppReq(){ document.getElementById('appReqSheet').style.display="none"; }
