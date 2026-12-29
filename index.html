@@ -80,6 +80,10 @@
   #welcome .wsub{ color:var(--sub); font-size:15px; line-height:1.5; margin:0 0 13px; }
   #welcome .wjoke{ background:var(--card); border:1px solid var(--line); border-radius:13px; padding:12px 14px; font-size:15px; line-height:1.5; margin:0 0 13px; text-align:left; }
   #welcome .wlist{ text-align:left; color:var(--sub); font-size:14px; line-height:1.7; margin:0 0 16px; }
+  .lever{ position:relative; width:34px; height:104px; display:inline-block; vertical-align:middle; cursor:pointer; }
+  .lever .track{ position:absolute; left:14px; top:6px; width:6px; height:92px; background:#39434f; border-radius:4px; }
+  .lever .ball{ position:absolute; left:3px; top:0; width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 34% 30%,#ff8a94,#cf3341); box-shadow:0 3px 5px rgba(0,0,0,.45); transition:top .22s cubic-bezier(.34,1.56,.64,1); }
+  .lever.down .ball{ top:72px; }
   #welcome .wlist b{ color:var(--txt); }
   #welcome .wbtns{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
   #welcome .wbtns .big{ margin:0; }
@@ -291,7 +295,13 @@
 
 <div class="sheet" id="jokeSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>😄 Witz des Tages</h3>
-  <div id="jokeText" style="font-size:17px;line-height:1.5;margin:6px 0 16px;"></div>
+  <div style="display:flex;align-items:flex-start;gap:12px;margin:6px 0 14px">
+    <div id="jokeText" style="font-size:17px;line-height:1.5;flex:1"></div>
+    <div style="text-align:center;flex:0 0 auto">
+      <div class="lever" id="jokeLeverEl" onclick="jokeLever()" title="Hebel ziehen für einen neuen Witz"><div class="track"></div><div class="ball"></div></div>
+      <div style="font-size:11px;color:var(--sub);margin-top:4px">ziehen&nbsp;😄</div>
+    </div>
+  </div>
   <button class="big" style="background:var(--accent2)" onclick="speak(document.getElementById('jokeText').textContent)">🔊 Vorlesen</button>
   <div class="inrow" style="gap:8px"><button class="big ghost" style="flex:1;margin-top:0" onclick="favJoke()">⭐ Merken</button><button class="big ghost" style="flex:1;margin-top:0" onclick="showJoke()">Noch einer 😄</button></div>
   <button class="big ghost" onclick="toggleJokeFavs()">★ Meine Witze</button>
@@ -397,6 +407,14 @@
   <label class="toggle" style="font-size:17px;color:var(--txt);font-weight:600"><input type="checkbox" id="bigChk" onchange="toggleBig()" style="width:22px;height:22px"> 🔎 Alles groß (gut lesbar)</label>
   <div class="muted" style="margin:2px 0 16px">Vergrößert die ganze App – praktisch, wenn die Schrift zu klein ist.</div>
   <div style="height:1px;background:var(--line);margin:14px 0"></div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="lever" id="arLeverEl" onclick="arLever()" title="Vorlesen an/aus"><div class="track"></div><div class="ball"></div></div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:17px">🔊 Alles vorlesen <span id="arState" style="color:var(--sub)">AUS</span></div>
+      <div class="muted" style="font-size:13px;line-height:1.5;margin-top:3px">Am Hebel ziehen. Ist er unten, liest die App jede Seite von selbst vor, sobald du sie öffnest – gut für alle, die schlecht sehen.</div>
+    </div>
+  </div>
+  <div style="height:1px;background:var(--line);margin:14px 0"></div>
   <div style="font-weight:700;margin:0 0 6px">🌐 Sprache / Language</div>
   <div id="langBtns" class="inrow" style="flex-wrap:wrap;gap:6px">
     <button class="mic" data-l="de" onclick="setLang('de')" style="width:auto;padding:0 12px">Deutsch</button>
@@ -467,6 +485,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🎰 Witz-Hebel: in der Witze-Ansicht am Hebel ziehen wie beim einarmigen Banditen – die Walzen drehen und ein neuer Witz fällt raus.<br>    • 🔊 Hebel „Alles vorlesen" in den Einstellungen: ziehst du ihn runter, liest die App jede Seite beim Öffnen von selbst vor – gut für alle, die schlecht sehen.<br>
     • ❤️ „Meine Lieder": beim Radiohören oben aufs Herz tippen, Liednamen selbst dazusagen (freiwillig), später per ▶ auf YouTube nachhören. Eigene Kachel „Meine Lieder".<br>    • 👋 Begrüßung bleibt stehen, bis du auf „Weiter" tippst – kein automatisches Wegspringen mehr.<br>
     • ◀▶ Besser zurechtfinden: das Tutorial lässt sich Schritt für Schritt mit „Zurück" und „Vor" durchblättern, und in Extras, Kinder, Navi und Einstellungen führt oben ein kleines „?" direkt zur passenden Erklärung.<br>
     • 👋 Namensabfrage beim ersten Freischalten (Vorname/Spitzname, Ort freiwillig) – nur für den Macher, damit er bei Problemen gezielt helfen kann.<br>
@@ -704,7 +723,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.3 · Stand 29.12.2026";
+var APP_VERSION="v9.4 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1164,13 +1183,13 @@ function getOnlyMine(){ try{ return localStorage.getItem(LS_ONLYMINE)==="1"; }ca
 function setOnlyMine(v){ try{ localStorage.setItem(LS_ONLYMINE, v?"1":"0"); }catch(e){} }
 function applyOnlyMine(){ var only=getOnlyMine(); var pages=document.querySelectorAll('.startpage'); if(pages[0]) pages[0].style.display=only?"none":"block"; var vb=document.getElementById('startViewBtn'); if(vb) vb.style.display=only?"none":""; var ob=document.getElementById('startOnlyBtn'); if(ob) ob.textContent=only?"Alle Bereiche":"Nur meine"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function toggleOnlyMine(){ setOnlyMine(!getOnlyMine()); applyOnlyMine(); }
-function openStart(){ _startEdit=false; renderStart(); applyOnlyMine(); applyMyFirst(); document.getElementById('start').style.display="flex"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
+function openStart(){ _startEdit=false; renderStart(); applyOnlyMine(); applyMyFirst(); document.getElementById('start').style.display="flex"; autoSpeak("Startseite. Hier findest du deine Sender, Witze, das Navi und alles andere."); var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function closeStart(){ document.getElementById('start').style.display="none"; }
 function renderStartDots(active){ var d=document.getElementById('startDots'); if(!d) return; if(getOnlyMine()){ d.innerHTML='<span class="d on"></span>'; return; } d.innerHTML='<span class="d'+(active===0?' on':'')+'"></span><span class="d'+(active===1?' on':'')+'"></span>'; }
 (function(){ var sp=document.getElementById('startPages'); if(sp){ sp.addEventListener('scroll', function(){ var p=Math.round(sp.scrollLeft/Math.max(1,sp.clientWidth)); renderStartDots(p); }); } })();
 
 // ===== Kinder-Sparte =====
-function openKids(){ kidBack(); document.getElementById('kidsSheet').style.display="flex"; }
+function openKids(){ kidBack(); document.getElementById('kidsSheet').style.display="flex"; autoSpeak("Kinderecke. Hier gibt es Musik, Geschichten und Spaß für Kinder."); }
 function closeKids(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('kidsSheet').style.display="none"; }
 function kidBack(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var p=document.getElementById('kidPanel'), h=document.getElementById('kidsHome'); if(p) p.style.display="none"; if(h) h.style.display="block"; }
 function kidSpeak(t){ try{ if(typeof spk==="function"){ spk(t,0.98); } else if(window.speechSynthesis){ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.98; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
@@ -1382,7 +1401,7 @@ var GTAGS={
 };
 function viewGenre(){ renderTiles("Sparten – tipp auf eine Richtung.", Object.keys(GTAGS).map(function(k){ return [k, "", "ge:"+k]; })); }
 // ---- Favoriten ----
-function viewFav(){
+function viewFav(){ autoSpeak("Favoriten. Hier sind deine gemerkten Sender, Länder und Witze.");
   var lbl=(window.MYNAME||"Meine")+"-Muke"; var f=getFav(); var lands=getFavLand(); var jokes=(typeof getJF==="function"?getJF():[]);
   var view=document.getElementById('view');
   if(!f.length && !lands.length && !jokes.length){ view.innerHTML=startBarHTML()+'<div class="note"><b>'+esc(lbl)+'</b> – deine eigene Ecke, nach Sparten sortiert. Tipp bei einem Sender auf den <b>Stern</b> (🎵 Musik), bei einem Land auf „Dieses Land merken“ (🌍 Länder) oder bei einem Witz auf „Merken“ (😄 Witze).</div>'; return; }
@@ -1455,7 +1474,7 @@ var TV_APPS=[
   ["📺 RTL, VOX, RTL II, NITRO","über RTL+","https://plus.rtl.de/"]
 ];
 var _tvHls=null;
-function openTV(){ var box=document.getElementById('tvList'); if(box){ var h=""; for(var i=0;i<TV_APPS.length;i++){ h+='<button class="big" style="margin:0 0 8px;text-align:left;line-height:1.3" onclick="tvOpen('+i+')">'+esc(TV_APPS[i][0])+'<br><span style="font-size:12px;color:#cdd7e1;font-weight:400">'+esc(TV_APPS[i][1])+'</span></button>'; } box.innerHTML=h; } document.getElementById('tvSheet').style.display="flex"; }
+function openTV(){ var box=document.getElementById('tvList'); if(box){ var h=""; for(var i=0;i<TV_APPS.length;i++){ h+='<button class="big" style="margin:0 0 8px;text-align:left;line-height:1.3" onclick="tvOpen('+i+')">'+esc(TV_APPS[i][0])+'<br><span style="font-size:12px;color:#cdd7e1;font-weight:400">'+esc(TV_APPS[i][1])+'</span></button>'; } box.innerHTML=h; } document.getElementById('tvSheet').style.display="flex"; autoSpeak("Fernsehen. Hier startest du die Fernseh-Apps."); }
 function tvOpen(i){ var a=TV_APPS[i]; if(!a) return; try{ if(audio) audio.pause(); }catch(e){} try{ var w=window.open(a[2],"_blank"); if(!w) location.href=a[2]; }catch(e){ location.href=a[2]; } }
 function closeTV(){ document.getElementById('tvSheet').style.display="none"; }
 function tvEnsureHls(cb){ if(window.Hls){ cb(); return; } var s=document.createElement('script'); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=cb; s.onerror=cb; document.head.appendChild(s); }
@@ -1466,7 +1485,7 @@ function tvClose(){ var v=document.getElementById('tvVid'); try{ v.pause(); v.re
 var LS_ADDR="miroRadio_addr", LS_NAVHIST="miroRadio_navhist";
 var NAVF=[["land","Land / Staat","Zum Beispiel Deutschland"],["plz","Postleitzahl","Zum Beispiel 66578"],["stadt","Stadt / Ort","Zum Beispiel Schiffweiler"],["strasse","Strasse","Nur den Strassennamen"],["hausnr","Hausnummer","Nur die Nummer"]];
 var _navStep=0, _navData={};
-function openNav(){ _navStep=0; try{ _navData=JSON.parse(localStorage.getItem(LS_ADDR)||"{}"); }catch(e){ _navData={}; } if(!_navData||typeof _navData!=="object") _navData={}; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navRenderQuick(); navRenderHist(); navShowField(); document.getElementById('navSheet').style.display="flex"; }
+function openNav(){ _navStep=0; try{ _navData=JSON.parse(localStorage.getItem(LS_ADDR)||"{}"); }catch(e){ _navData={}; } if(!_navData||typeof _navData!=="object") _navData={}; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navRenderQuick(); navRenderHist(); navShowField(); document.getElementById('navSheet').style.display="flex"; autoSpeak("Navi. Sag mir, wohin du fahren willst."); }
 function closeNav(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('navSheet').style.display="none"; }
 function navShowField(){ var f=NAVF[_navStep]; document.getElementById('navStepNo').textContent=(_navStep+1); document.getElementById('navStepLbl').textContent=f[1]; document.getElementById('navStepHint').textContent=f[2]; var inp=document.getElementById('navField'); inp.value=_navData[f[0]]||""; inp.placeholder=f[2]; document.getElementById('navHeard').textContent=""; try{ inp.focus(); }catch(e){} }
 function navSaveCur(){ var f=NAVF[_navStep]; _navData[f[0]]=(document.getElementById('navField').value||"").trim(); }
@@ -1556,7 +1575,7 @@ function openDrive(){ var d=document.getElementById('drive'); document.getElemen
 function closeDrive(){ document.getElementById('drive').style.display="none"; try{ openStart(); }catch(e){} }
 
 // ===== Hilfe / Wünsche =====
-function openHelp(){ document.getElementById('helpSheet').style.display="flex"; try{ renderTutBtns(); }catch(e){} }
+function openHelp(){ document.getElementById('helpSheet').style.display="flex"; try{ renderTutBtns(); }catch(e){} autoSpeak("Hilfe. Hier findest du die Lernthemen und Anleitungen."); }
 var TUTS=[["radio", "📻 Radio", "Tippe unten auf einen Sender – schon läuft er. Nochmal tippen hält an. Sender findest du unter Deutschland, Welt oder Sparten."], ["fav", "⭐ Sender & Favoriten", "Tippe bei einem Sender auf den Stern, dann liegt er unter deiner Muke. Ganze Länder merkst du über „Dieses Land merken“. Alles ist nach Sparten sortiert: Musik, Länder, Witze."], ["start", "🏠 Startseite einrichten", "Oben das Haus öffnet die Startseite. Mit „Nur meine“ legst du dir nur das hin, was du brauchst – den Rest blendest du aus. So bleibt es übersichtlich."], ["sos", "🆘 SOS-Notruf", "Oben rechts der rote Knopf ruft im Notfall schnell Hilfe – mit Sirene, deinem Standort und dem Notruf."], ["lupe", "🔬 Lupe", "Die Lupe macht Kleingedrucktes groß. Mit Plus und Minus zoomst du näher ran, dazu gibt es Licht und ein Standbild."], ["extras", "⏰ Wecker & Tabletten", "Unter Küche & Extras stellst du Wecker und Tabletten-Erinnerung. Zur Zeit meldet sich die App laut; bei den Tabletten tippst du zur Bestätigung auf „Genommen“."], ["navi", "🧭 Navigation", "Unter Navi sprichst du die Adresse Schritt für Schritt ein. Mit „Losfahren“ öffnet sich dein Navi. „Nach Hause“, Lieblingsziele und der Parkplatz gehen mit einem Tipp."], ["shop", "🛒 Einkaufsliste", "Unter Küche & Extras die Einkaufsliste: einsprechen, nach Abteilungen sortiert, zum Abhaken. Mit „Per QR teilen“ kommt sie aufs nächste Handy."], ["kids", "🧒 Für Kinder", "Eigene Ecke mit Spielen, Liedern, Märchen und Hörspielen – in deiner Sprache, viele auch zum Vorlesen."], ["sprache", "🌍 Sprache ändern", "Unter Einstellungen stellst du die Sprache um. Die ganze App, die Witze und die Kinder-Inhalte passen sich an."]];
 function renderTutBtns(){ var box=document.getElementById("tutBtns"); if(!box) return; var h=""; for(var i=0;i<TUTS.length;i++){ h+='<button class="mic" style="width:auto;padding:0 12px;font-size:14px" onclick="tut('+i+')">'+TUTS[i][1]+'</button>'; } box.innerHTML=h; }
 var _tutI=0;
@@ -1627,8 +1646,17 @@ async function showJoke(){
   if(!j) j=pickBuiltin();
   _markSeen(j);
   el.textContent=j;
+  autoSpeak(j);
 }
 function closeJoke(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('jokeSheet').style.display="none"; }
+var _jokeSpin=null;
+function jokeLever(){ var lv=document.getElementById('jokeLeverEl'); if(lv) lv.classList.add('down'); var el=document.getElementById('jokeText'); var faces=["😄","🤣","😂","😅","😁","🎰","😆","🙃"]; var n=0; if(_jokeSpin) clearInterval(_jokeSpin); _jokeSpin=setInterval(function(){ el.textContent=faces[n%8]+"  "+faces[(n+3)%8]+"  "+faces[(n+5)%8]; n++; },85); setTimeout(function(){ if(lv) lv.classList.remove('down'); },520); setTimeout(function(){ if(_jokeSpin){ clearInterval(_jokeSpin); _jokeSpin=null; } showJoke(); },720); }
+var LS_AUTOREAD="miroRadio_autoread";
+function getAutoRead(){ try{ return localStorage.getItem(LS_AUTOREAD)==="1"; }catch(e){ return false; } }
+function setAutoRead(v){ try{ localStorage.setItem(LS_AUTOREAD, v?"1":"0"); }catch(e){} }
+function autoSpeak(t){ try{ if(getAutoRead() && t) setTimeout(function(){ speak(t); },250); }catch(e){} }
+function arLeverSync(){ var lv=document.getElementById('arLeverEl'); var st=document.getElementById('arState'); var on=getAutoRead(); if(lv){ if(on) lv.classList.add('down'); else lv.classList.remove('down'); } if(st){ st.textContent=on?"AN":"AUS"; st.style.color=on?"#5fd08a":"var(--sub)"; } }
+function arLever(){ var on=!getAutoRead(); setAutoRead(on); arLeverSync(); if(on){ speak("Vorlesen ist an. Ich lese dir jetzt jede Seite vor."); } else { try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} } }
 var LS_JOKEFAV="miroRadio_jokeFav";
 function getJF(){ try{ return JSON.parse(localStorage.getItem(LS_JOKEFAV)||"[]"); }catch(e){ return []; } }
 function setJF(a){ try{ localStorage.setItem(LS_JOKEFAV,JSON.stringify(a)); }catch(e){} }
@@ -1647,7 +1675,7 @@ function speak(t){ spk(t,0.95); }
 try{ if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=function(){}; }catch(e){}
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
-function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
+function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; autoSpeak("Extras. Hier sind Timer, Wecker, Einkaufsliste und die Tabletten-Erinnerung."); renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
 function closeExtras(){ document.getElementById('extrasSheet').style.display="none"; }
 var _timer=null,_left=0;
 function fmtT(s){ var m=Math.floor(s/60), x=s%60; return m+":"+(x<10?"0":"")+x; }
@@ -1680,7 +1708,7 @@ var LS_SONGS="miroRadio_songs";
 function getSongs(){ try{ return JSON.parse(localStorage.getItem(LS_SONGS)||"[]"); }catch(e){ return []; } }
 function setSongs(a){ try{ localStorage.setItem(LS_SONGS, JSON.stringify(a)); }catch(e){} }
 function songHeart(){ if(!curName){ try{ var s=document.getElementById('npState'); if(s){ var old=s.textContent; s.textContent="Erst einen Sender starten"; setTimeout(function(){ s.textContent=old; },1800); } }catch(e){} return; } var nm=null; try{ nm=prompt("Welches Lied lief gerade? (kannst du auch leer lassen)",""); }catch(e){ nm=""; } if(nm===null) return; nm=(""+nm).trim().slice(0,80); var a=getSongs(); a.unshift({station:curName, name:nm, ts:Date.now()}); a=a.slice(0,80); setSongs(a); try{ var hb=document.querySelector('#np button[onclick="songHeart()"]'); if(hb){ hb.textContent="❤️"; setTimeout(function(){ hb.textContent="🤍"; },1500); } }catch(e){} }
-function openSongs(){ songsRender(); document.getElementById('songSheet').style.display="flex"; }
+function openSongs(){ songsRender(); document.getElementById('songSheet').style.display="flex"; autoSpeak("Meine Lieder. Hier sind die Lieder, die du dir gemerkt hast."); }
 function closeSongs(){ document.getElementById('songSheet').style.display="none"; }
 function songsRender(){ var a=getSongs(), el=document.getElementById('songList'); if(!el) return; if(!a.length){ el.innerHTML='<div class="muted">Noch keine Lieder gemerkt. Tipp beim Radiohören oben auf das Herz 🤍.</div>'; return; } var h=""; for(var i=0;i<a.length;i++){ var s=a[i]; var d=new Date(s.ts||Date.now()); var dd=("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."; var titel=s.name?esc(s.name):("♪ bei "+esc(s.station||"")); var sub=(s.name?("bei "+esc(s.station||"")+" · "):"")+dd; var q=s.name?s.name:(s.station||""); h+='<div class="row"><button class="star" onclick="songDel('+i+')" title="entfernen" style="color:#ff8f9a">🗑</button><div class="nm"><b>'+titel+'</b><small>'+sub+'</small></div><button class="play" onclick="playWish('+JSON.stringify(q).replace(/"/g,"&quot;")+')">▶</button></div>'; } el.innerHTML=h; }
 function songDel(i){ var a=getSongs(); a.splice(i,1); setSongs(a); songsRender(); }
@@ -1806,7 +1834,7 @@ function sendFeedback(){
 var LS_BIG="miroRadio_big";
 function isBig(){ try{ return localStorage.getItem(LS_BIG)==="1"; }catch(e){ return false; } }
 function applyBig(on){ try{ document.documentElement.style.zoom = on ? "1.18" : ""; }catch(e){} }
-function openSettings(){ var c=document.getElementById('bigChk'); if(c) c.checked=isBig(); var v=document.getElementById('setVer'); if(v) v.textContent=APP_VERSION; try{ renderSOScList(); }catch(e){} var w=document.getElementById('waNum'); if(w) w.value=getWA(); try{ renderLangButtons(); }catch(e){} document.getElementById('setSheet').style.display="flex"; }
+function openSettings(){ var c=document.getElementById('bigChk'); if(c) c.checked=isBig(); var v=document.getElementById('setVer'); if(v) v.textContent=APP_VERSION; try{ renderSOScList(); }catch(e){} var w=document.getElementById('waNum'); if(w) w.value=getWA(); try{ renderLangButtons(); }catch(e){} try{ arLeverSync(); }catch(e){} document.getElementById('setSheet').style.display="flex"; }
 function closeSettings(){ document.getElementById('setSheet').style.display="none"; }
 function toggleBig(){ var on=document.getElementById('bigChk').checked; try{ localStorage.setItem(LS_BIG, on?"1":"0"); }catch(e){} applyBig(on); }
 
