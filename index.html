@@ -103,6 +103,8 @@
   #sos .siren{ width:100%;max-width:460px;padding:14px;font-size:16px;border:1px solid #6b2a2a;border-radius:12px;background:transparent;color:#ffb3b3;margin-bottom:10px; }
   #sos .close{ width:100%;max-width:460px;padding:14px;font-size:16px;border:1px solid #444;border-radius:12px;background:transparent;color:#eee;margin-top:8px; }
   #sos .note{ color:#c99;font-size:13px;max-width:460px;text-align:center;margin:6px 0;line-height:1.4; }
+  .row.playingrow{ background:#15324b; border-radius:11px; box-shadow:inset 0 0 0 2px var(--accent2); }
+  .row.playingrow .play{ background:var(--accent2); color:#fff; }
 </style>
 </head>
 <body>
@@ -482,7 +484,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v5.0 · Stand 29.12.2026";
+var APP_VERSION="v5.1 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -850,6 +852,7 @@ function renderStations(title, list, back, isFavView){
   var html=(back?'<button class="back" onclick="backFn()">‹ Zurück</button>':'')+'<div class="hd">'+esc(title)+'</div>'+stationsHTML(list,isFavView);
   document.getElementById('view').innerHTML=html;
   setNavList(list);
+  try{ highlightActive(); }catch(e){}
 }
 
 // ===== Favoriten =====
@@ -867,8 +870,11 @@ var audio=document.getElementById('audio'), curUrl="", curName="";
 var _navList=[], _navIdx=-1;
 function setNavList(list){ _navList=(list||[]).slice(); _navIdx=-1; }
 function updateNP(){ var a=document.getElementById('npName'); if(a) a.textContent=curName||"—"; var b=document.getElementById('dName'); if(b) b.textContent=curName||"—"; document.getElementById('np').style.display="block"; }
-function pick(btn){ curUrl=decodeURIComponent(btn.getAttribute('data-u')); curName=decodeURIComponent(btn.getAttribute('data-n'));
+function pick(btn){ var u=decodeURIComponent(btn.getAttribute('data-u')); var n=decodeURIComponent(btn.getAttribute('data-n'));
+  if(u===curUrl && audio && !audio.paused){ audio.pause(); return; }   // gleicher Sender -> Pause
+  curUrl=u; curName=n;
   _navIdx=_navList.findIndex(function(p){return p[1]===curUrl;}); updateNP(); startPlay(); }
+function highlightActive(){ try{ var playing = audio && !audio.paused; var want = curUrl ? encodeURIComponent(curUrl) : null; var btns=document.querySelectorAll('#view button.play[data-u]'); for(var i=0;i<btns.length;i++){ var b=btns[i], row=b.parentNode, on = want && b.getAttribute('data-u')===want; b.textContent = (on&&playing) ? "▌▌" : "▶"; if(row && row.classList){ if(on&&playing) row.classList.add('playingrow'); else row.classList.remove('playingrow'); } } }catch(e){} }
 function navPlay(i){ if(!_navList.length) return; if(i<0) i=_navList.length-1; if(i>=_navList.length) i=0; _navIdx=i; curName=_navList[i][0]; curUrl=_navList[i][1]; updateNP(); startPlay(); }
 function navNext(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx+1); }
 function navPrev(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx-1); }
@@ -876,8 +882,8 @@ function startPlay(){ setState("verbinde …"); audio.src=curUrl; var p=audio.pl
 function togglePlay(){ if(audio.paused){ if(curUrl) startPlay(); } else audio.pause(); }
 function setState(t){ var a=document.getElementById('npState'); if(a) a.textContent=t; var b=document.getElementById('dState'); if(b) b.textContent=t; }
 function _pbtn(sym){ var a=document.getElementById('npBtn'); if(a) a.textContent=sym; var b=document.getElementById('dBtn'); if(b) b.textContent=(sym==="▌▌"?"❚❚":"▶"); }
-audio.addEventListener('playing',function(){ setState("läuft"); _pbtn("▌▌"); });
-audio.addEventListener('pause',function(){ setState("pausiert"); _pbtn("▶"); });
+audio.addEventListener('playing',function(){ setState("läuft"); _pbtn("▌▌"); highlightActive(); });
+audio.addEventListener('pause',function(){ setState("pausiert"); _pbtn("▶"); highlightActive(); });
 audio.addEventListener('waiting',function(){ setState("puffert …"); });
 audio.addEventListener('error',function(){ setState("Sender spielt leider nicht"); });
 function volUp(){ try{ audio.volume=Math.min(1,(audio.volume||1)+0.15); }catch(e){} }
