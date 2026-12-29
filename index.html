@@ -205,6 +205,7 @@
   <button id="npBtn" class="navbtn play" onclick="togglePlay()">▌▌</button>
   <button class="navbtn" onclick="navNext()" title="Nächster Sender">⏭</button>
   <div class="nm"><b id="npName">—</b><small id="npState">bereit</small></div>
+  <button class="drive" onclick="shazam()" title="Lied erkennen (Shazam)" style="margin-right:4px">🎵</button>
   <button class="drive" onclick="songHeart()" title="Lied merken" style="margin-right:4px">🤍</button>
   <button class="drive" onclick="openDrive()" title="Fahr-Ansicht (große Tasten)">🚗</button>
 </div></div>
@@ -510,6 +511,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🎵 Neuer Knopf in der Player-Leiste: „Lied erkennen“ startet Shazam. Danach Titel mit dem Herz 🤍 speichern.<br>
     • ✏️ Albanien-Widmung jetzt richtig geschrieben: „Gjemes Ecke“.<br>
     • 🏝️ Sizilien jetzt mit eigenem Fernsehen (Antenna Sicilia, Telecolor, TGS).<br>
     • 💚 Persönliche Widmung: „Gjemes Ecke“ bei Albanien und „Papa Vincenzos Ecke“ bei Italien.<br>
@@ -902,7 +904,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.8 · Stand 29.12.2026";
+var APP_VERSION="v11.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -2045,6 +2047,18 @@ function delWish(i){ var w=getWishes(); w.splice(i,1); setWishes(w); renderWishe
 var LS_SONGS="miroRadio_songs";
 function getSongs(){ try{ return JSON.parse(localStorage.getItem(LS_SONGS)||"[]"); }catch(e){ return []; } }
 function setSongs(a){ try{ localStorage.setItem(LS_SONGS, JSON.stringify(a)); }catch(e){} }
+function shazam(){ var s=null; try{ s=document.getElementById('npState'); if(s){ var old=s.getAttribute('data-old')||s.textContent; s.setAttribute('data-old',old); s.textContent="Shazam hört gleich zu – Radio laut lassen"; setTimeout(function(){ try{ s.textContent=s.getAttribute('data-old')||"bereit"; }catch(e){} },3000); } }catch(e){}
+  var ua=navigator.userAgent||"";
+  try{
+    if(/Android/i.test(ua)){
+      location.href='intent://#Intent;package=com.shazam.android;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.shazam.android')+';end';
+    } else if(/iPhone|iPad|iPod/i.test(ua)){
+      window.open('https://apps.apple.com/app/shazam/id284993459','_blank');
+    } else {
+      window.open('https://www.shazam.com/','_blank');
+    }
+  }catch(e){ try{ window.open('https://www.shazam.com/','_blank'); }catch(_){ } }
+}
 function songHeart(){ if(!curName){ try{ var s=document.getElementById('npState'); if(s){ var old=s.textContent; s.textContent="Erst einen Sender starten"; setTimeout(function(){ s.textContent=old; },1800); } }catch(e){} return; } var nm=null; try{ nm=prompt("Welches Lied lief gerade? (kannst du auch leer lassen)",""); }catch(e){ nm=""; } if(nm===null) return; nm=(""+nm).trim().slice(0,80); var a=getSongs(); a.unshift({station:curName, name:nm, ts:Date.now()}); a=a.slice(0,80); setSongs(a); try{ var hb=document.querySelector('#np button[onclick="songHeart()"]'); if(hb){ hb.textContent="❤️"; setTimeout(function(){ hb.textContent="🤍"; },1500); } }catch(e){} }
 function openSongs(){ songsRender(); document.getElementById('songSheet').style.display="flex"; autoSpeak("Meine Lieder. Hier sind die Lieder, die du dir gemerkt hast."); }
 function closeSongs(){ document.getElementById('songSheet').style.display="none"; }
