@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handy-Umzug: altes Handy → neues Handy</title>
+<style>
+  :root{--bg:#0f1621;--card:#17212e;--line:#2a3a4d;--accent:#2e8b57;--blue:#2f6fed;--txt:#eef3f8;--muted:#9fb2c6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:600px;margin:0 auto;padding:22px 18px 46px}
+  h1{font-size:25px;margin:12px 0 2px;text-align:center}
+  .sub{color:var(--muted);text-align:center;margin:0 0 20px;font-size:15px}
+  .logo{width:88px;height:88px;margin:8px auto 0;border-radius:22px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:48px}
+  .btn{display:block;width:100%;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-size:21px;font-weight:800;padding:18px 16px;border-radius:16px;margin:4px 0 22px;box-shadow:0 4px 0 #1f6e43}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1f6e43}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px 15px 14px;margin:0 0 13px;font-size:17px;display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 auto;width:34px;height:34px;line-height:34px;text-align:center;background:var(--accent);color:#fff;border-radius:50%;font-weight:800;font-size:17px}
+  .step b{color:#8fe0ad}
+  .tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:7px;margin-right:6px;vertical-align:1px}
+  .alt{background:#143019;color:#8fe0ad}
+  .neu{background:#15233f;color:#9cc0ff}
+  .hint{background:#1a1407;border:1px solid #4a3a16;border-radius:12px;padding:12px 14px;font-size:15px;color:#ead9b0;margin-top:6px}
+  .muted{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+  h2{font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:26px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🔁</div>
+  <h1>Handy-Umzug</h1>
+  <p class="sub">Vom alten Huawei aufs neue Redmi – alles rüber</p>
+
+  <h2>Schritt 1 – App holen</h2>
+  <p style="margin:0 0 10px;font-size:16px">Auf <b style="color:#9cc0ff">beiden</b> Handys die kostenlose App <b>„Phone Clone"</b> installieren. Auf dem Huawei ist sie oft schon drauf.</p>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.hicloud.android.clone" target="_blank" rel="noopener">📥 Phone Clone im Play Store öffnen</a>
+
+  <h2>Schritt 2 – Verbinden</h2>
+  <div class="step"><span class="num">1</span><div><span class="tag neu">NEUES Handy</span> Phone Clone öffnen und auf <b>„Dies ist das neue Telefon"</b> tippen.</div></div>
+  <div class="step"><span class="num">2</span><div><span class="tag alt">ALTES Handy</span> Phone Clone öffnen und auf <b>„Dies ist das alte Telefon"</b> tippen. Es zeigt einen <b>QR-Code</b>.</div></div>
+  <div class="step"><span class="num">3</span><div><span class="tag neu">NEUES Handy</span> Mit dem neuen Handy den <b>QR-Code vom alten</b> scannen. Die beiden verbinden sich.</div></div>
+
+  <h2>Schritt 3 – Rüberschicken</h2>
+  <div class="step"><span class="num">4</span><div><span class="tag alt">ALTES Handy</span> Auswählen, was mit soll: <b>Kontakte, Fotos, Videos, Musik, Nachrichten, Apps</b>. Am einfachsten alles ankreuzen.</div></div>
+  <div class="step"><span class="num">5</span><div>Auf <b>„Senden"</b> tippen und warten, bis <b>„Übertragung abgeschlossen"</b> steht. Beide Handys dabei nah beieinander lassen.</div></div>
+
+  <div class="hint">ℹ️ Fast alles wandert automatisch rüber und sieht danach aus wie auf dem Huawei. Ein paar Huawei-eigene Apps gibt's auf dem Redmi nicht – die lädst du bei Bedarf einfach aus dem Play Store nach.</div>
+
+  <p class="muted">Kein Internet und kein Kabel nötig – die Handys reden direkt miteinander.</p>
+</div>
+</body>
+</html>
