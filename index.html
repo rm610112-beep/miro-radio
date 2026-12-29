@@ -399,6 +399,7 @@
 <div id="welcome" onclick="welcomeBg(event)"><div class="wbox">
   <div class="wlogo">📻</div>
   <h2 id="wTitle">Hallo!</h2>
+  <div id="wVer" style="display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:16px;border-radius:999px;padding:4px 16px;margin:0 auto 10px"></div>
   <div class="wsub" id="wSub">Schön, dass du da bist. Ich bin dein MIRO Radio – dein neuer Begleiter.</div>
   <div class="wjoke" id="wJoke">…</div>
   <div class="wlist">
@@ -507,6 +508,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🔢 Version jetzt auch auf dem Begrüßungs-Bildschirm (Hallo + Witz) deutlich sichtbar.<br>
     • 🗺 Navi: Knopf „Offline-Karte laden" – öffnet Google Maps mit Anleitung, den Bereich herunterzuladen, damit die Navigation auch ohne Netz läuft; plus Hinweis vor längeren Fahrten.<br>
     • 🌙 Neue Startkachel „Gute Nacht": Einschlaf-Hörbücher UND ruhige Einschlaf-Musik (Regen, Clair de Lune, Kanon in D, sanfte Klänge) plus Timer, der den Ton sanft ausmacht. (Aus den Extras hierher umgezogen.)<br>
     • 😴 Einschlaf-Funktion in Extras: ruhige Hörbücher (gemeinfrei, LibriVox) plus Timer, der den Ton nach 15/30/45/60 Min sanft leise ausmacht – auch beim Radio.<br>
@@ -750,7 +752,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.7 · Stand 29.12.2026";
+var APP_VERSION="v9.8 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1831,7 +1833,7 @@ function maybeWelcome(name, trial){
   var el=document.getElementById('welcome'); if(!el) return;
   var who = name ? name : '';
   document.getElementById('wTitle').textContent = who ? ('Hallo '+who+'!') : 'Hallo!';
-  document.getElementById('wSub').textContent = 'Schön, dass du da bist. Ich bin dein MIRO Radio – dein neuer Begleiter.';
+  document.getElementById('wSub').textContent = 'Schön, dass du da bist. Ich bin dein MIRO Radio – dein neuer Begleiter.'; try{ var wv=document.getElementById('wVer'); if(wv) wv.textContent=APP_VERSION; }catch(e){}
   var j=''; try{ j=pickBuiltin(); _markSeen(j); }catch(e){}
   document.getElementById('wJoke').textContent = (j ? ('Zum Kennenlernen: '+j) : '');
   el.style.display='flex';
