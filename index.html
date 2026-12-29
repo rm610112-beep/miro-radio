@@ -510,6 +510,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🇫🇷🇮🇹 Neue Kacheln „Français · Frankreich" und „Italiano · Italien" – wie bei Albanien: Fernsehen (offizielle Seiten) und Märchen & Kinderlieder auf Französisch bzw. Italienisch.<br>
     • 💬 Neuer Spruch auf der Begrüßung: „MIRO Radio & Co. … gehört in jede Tasche".<br>
     • 🛠️ Wichtiger Fix im Bearbeiten-Modus: Die Kacheln wurden fälschlich in ein 3-Spalten-Raster gequetscht (Knöpfe gestapelt, alles verrutscht). Jetzt stehen sie sauber einzeln untereinander.<br>
     • ✨ Bearbeiten-Reihe aufgeräumt: kompakte, gleich große Symbol-Knöpfe (☐ ▲ ▼ ✕, bei Ordnern ✎ 📂) in einer sauberen Zeile, langer Name wird gekürzt – nichts verrutscht oder sieht mehr unruhig aus.<br>
@@ -707,6 +708,28 @@
   <button class="big ghost" onclick="closePreis()">Schließen</button>
 </div></div>
 
+<div class="sheet" id="frSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeFr()">&#10005; Schließen</button></div>
+  <h3>🇫🇷 Français – Frankreich</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 6px;line-height:1.5">Für deine französischen Freunde: Fernsehen und Märchen & Kinderlieder auf Französisch. Radiosender folgen.</div>
+  <div style="font-weight:700;margin:12px 0 6px">📺 Fernsehen (offizielle Seiten)</div>
+  <div id="frTv"></div>
+  <div style="font-weight:700;margin:12px 0 6px">🧚 Märchen & Kinderlieder (YouTube)</div>
+  <div id="frKids"></div>
+  <div class="muted" style="font-size:12px;line-height:1.4">Fernsehen öffnet die offiziellen Sender-Seiten, Märchen und Lieder öffnen YouTube. Inhalte gehören den jeweiligen Anbietern.</div>
+  <button class="big ghost" onclick="closeFr()">Schließen</button>
+</div></div>
+
+<div class="sheet" id="itSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeIt()">&#10005; Schließen</button></div>
+  <h3>🇮🇹 Italiano – Italien</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 6px;line-height:1.5">Für deine italienischen Freunde: Fernsehen und Märchen & Kinderlieder auf Italienisch. Radiosender folgen.</div>
+  <div style="font-weight:700;margin:12px 0 6px">📺 Fernsehen (offizielle Seiten)</div>
+  <div id="itTv"></div>
+  <div style="font-weight:700;margin:12px 0 6px">🧚 Märchen & Kinderlieder (YouTube)</div>
+  <div id="itKids"></div>
+  <div class="muted" style="font-size:12px;line-height:1.4">Fernsehen öffnet die offiziellen Sender-Seiten, Märchen und Lieder öffnen YouTube. Inhalte gehören den jeweiligen Anbietern.</div>
+  <button class="big ghost" onclick="closeIt()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="alSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeAl()">&#10005; Schließen</button></div>
   <h3>🇦🇱 Shqip – Albanien</h3>
   <div class="muted" style="font-size:13px;margin:0 0 6px;line-height:1.5">Für deine albanischen Freunde: Fernsehen und Märchen & Kinderlieder auf Albanisch. Radiosender kommen noch dazu, sobald die Streams geprüft sind.</div>
@@ -863,7 +886,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.3 · Stand 29.12.2026";
+var APP_VERSION="v11.4 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1222,6 +1245,8 @@ var START_TILES=[
   {id:"appreq", e:"📱", t:"Eigene App?", go:function(){ openAppReq(); }},
   {id:"katze", e:"🐱", t:"Katzen-Übersetzer", go:function(){ openCat(); }},
   {id:"albanien", e:"🇦🇱", t:"Shqip · Albanien", go:function(){ openAl(); }},
+  {id:"frankreich", e:"🇫🇷", t:"Français · Frankreich", go:function(){ openFr(); }},
+  {id:"italien", e:"🇮🇹", t:"Italiano · Italien", go:function(){ openIt(); }},
   {id:"preis", e:"📷", t:"Preis & Verfügbarkeit", go:function(){ openPreis(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
@@ -1769,7 +1794,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl,preisSheet:closePreis}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl,preisSheet:closePreis,frSheet:closeFr,itSheet:closeIt}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1912,6 +1937,27 @@ function closeAl(){ document.getElementById('alSheet').style.display="none"; }
 function alOpen(u){ try{ var w=window.open(u,"_blank","noopener"); if(!w) location.href=u; }catch(e){ location.href=u; } }
 function alRow(a){ return '<button class="big ghost" style="text-align:left;margin:0 0 6px;line-height:1.3" onclick="alOpen(\''+a[2]+'\')">'+esc(a[0])+'<br><span style="font-size:12px;color:#cdd7e1;font-weight:400">'+esc(a[1])+'</span></button>'; }
 function alRender(){ var t=document.getElementById('alTv'); if(t) t.innerHTML=AL_TV.map(alRow).join(""); var k=document.getElementById('alKids'); if(k) k.innerHTML=AL_KIDS.map(alRow).join(""); }
+var FR_TV=[
+ ["📺 France.tv","France 2, 3, 5 – Live","https://www.france.tv/"],
+ ["📺 TF1","Großer Privatsender – Live","https://www.tf1.fr/"],
+ ["📺 M6 (6play)","Privatsender – Live","https://www.6play.fr/"]
+];
+var FR_KIDS=[
+ ["🧚 Monde des Titounis","Comptines & contes – Märchen & Lieder","https://www.youtube.com/channel/UC8I-UIlXPNS4luC4iV7dRdQ"],
+ ["📖 Contes pour enfants","Märchen-Suche auf YouTube","https://www.youtube.com/results?search_query=contes+pour+enfants+fran%C3%A7ais"]
+];
+var IT_TV=[
+ ["📺 RaiPlay","Rai 1, 2, 3 – Live","https://www.raiplay.it/"],
+ ["📺 Mediaset Infinity","Canale 5, Italia 1, Rete 4 – Live","https://mediasetinfinity.mediaset.it/"]
+];
+var IT_KIDS=[
+ ["🎵 Coccole Sonore","Canzoni & favole – Lieder & Märchen","https://www.youtube.com/@coccolesonore"],
+ ["📖 Favole per bambini","Märchen-Suche auf YouTube","https://www.youtube.com/results?search_query=favole+per+bambini"]
+];
+function openFr(){ var t=document.getElementById('frTv'); if(t) t.innerHTML=FR_TV.map(alRow).join(""); var k=document.getElementById('frKids'); if(k) k.innerHTML=FR_KIDS.map(alRow).join(""); document.getElementById('frSheet').style.display="flex"; autoSpeak("Frankreich. Fernsehen und Märchen auf Französisch."); }
+function closeFr(){ document.getElementById('frSheet').style.display="none"; }
+function openIt(){ var t=document.getElementById('itTv'); if(t) t.innerHTML=IT_TV.map(alRow).join(""); var k=document.getElementById('itKids'); if(k) k.innerHTML=IT_KIDS.map(alRow).join(""); document.getElementById('itSheet').style.display="flex"; autoSpeak("Italien. Fernsehen und Märchen auf Italienisch."); }
+function closeIt(){ document.getElementById('itSheet').style.display="none"; }
 // ===== Katzen-Übersetzer (nur Spaß) =====
 function openCat(){ var r=document.getElementById('catResult'); if(r) r.textContent="Tipp auf Zuhören und los geht's. 🐾"; document.getElementById('catSheet').style.display="flex"; autoSpeak("Katzen-Übersetzer. Nur zum Spaß. Tipp auf Zuhören und lass deine Katze miauen."); }
 function closeCat(){ try{ if(_catStream) _catStream.getTracks().forEach(function(t){t.stop();}); }catch(e){} document.getElementById('catSheet').style.display="none"; }
