@@ -507,6 +507,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🗺 Navi: Knopf „Offline-Karte laden" – öffnet Google Maps mit Anleitung, den Bereich herunterzuladen, damit die Navigation auch ohne Netz läuft; plus Hinweis vor längeren Fahrten.<br>
     • 🌙 Neue Startkachel „Gute Nacht": Einschlaf-Hörbücher UND ruhige Einschlaf-Musik (Regen, Clair de Lune, Kanon in D, sanfte Klänge) plus Timer, der den Ton sanft ausmacht. (Aus den Extras hierher umgezogen.)<br>
     • 😴 Einschlaf-Funktion in Extras: ruhige Hörbücher (gemeinfrei, LibriVox) plus Timer, der den Ton nach 15/30/45/60 Min sanft leise ausmacht – auch beim Radio.<br>
     • 🎰 Witz-Hebel: in der Witze-Ansicht am Hebel ziehen wie beim einarmigen Banditen – die Walzen drehen und ein neuer Witz fällt raus.<br>    • 🔊 Hebel „Alles vorlesen" in den Einstellungen: ziehst du ihn runter, liest die App jede Seite beim Öffnen von selbst vor – gut für alle, die schlecht sehen.<br>
@@ -634,6 +635,7 @@
 <div class="sheet" id="navSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNav()">✕ Schließen</button><button onclick="closeNav();tutHelp('navi')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
   <h3>🧭 Navigation – Ziel</h3>
   <div id="navQuick" style="margin-bottom:10px"></div>
+  <button class="big ghost" style="margin:0 0 10px;text-align:left;line-height:1.3" onclick="offlineMap()">🗺 Offline-Karte laden <span style="font-size:12px;color:var(--sub)">· für Fahrten ohne Netz</span></button>
   <div id="navHistBox" style="margin-bottom:10px"></div>
   <div id="navWizBox">
     <div class="muted" style="font-size:13px;margin-bottom:4px">Schritt <span id="navStepNo">1</span> von 5</div>
@@ -654,6 +656,7 @@
       <button class="big ghost" style="flex:1;margin:0;min-width:46%" onclick="navSaveHome()">🏠 Als Zuhause speichern</button>
       <button class="big ghost" style="flex:1;margin:0;min-width:46%" onclick="navSaveFav()">⭐ Als Lieblingsziel</button>
     </div>
+    <div class="muted" id="navOfflineTip" style="font-size:12px;margin:0 0 8px;line-height:1.5">🗺 Längere Fahrt ohne Netz? Lade vorher oben die Offline-Karte, dann läuft die Navigation auch ohne Internet.</div>
     <div style="font-weight:700;margin-bottom:6px">🚗 Losfahren mit:</div>
     <button class="big" onclick="navGo('g')">Google Maps</button>
     <button class="big" onclick="navGo('a')">Apple Karten</button>
@@ -747,7 +750,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.6 · Stand 29.12.2026";
+var APP_VERSION="v9.7 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1524,6 +1527,8 @@ var LS_HOME="miroRadio_home", LS_NAVFAV="miroRadio_navfav", LS_PARK="miroRadio_p
 function navAddrStrOf(d){ d=d||{}; var l1=[(d.strasse||""),(d.hausnr||"")].join(" ").trim(); var l2=[(d.plz||""),(d.stadt||"")].join(" ").trim(); var parts=[]; if(l1)parts.push(l1); if(l2)parts.push(l2); if(d.land)parts.push(d.land); return parts.join(", "); }
 function navGoWith(data, app){ var a=navAddrStrOf(data); if(!a){ return; } var tolls=false,hw=false; var tc=document.getElementById('navTolls'), hc=document.getElementById('navHw'); if(tc)tolls=tc.checked; if(hc)hw=hc.checked; var enc=encodeURIComponent(a); var url; if(app==="g"){ url="https://www.google.com/maps/dir/?api=1&destination="+enc+"&travelmode=driving&dir_action=navigate"; } else if(app==="a"){ url="https://maps.apple.com/?daddr="+enc+"&dirflg=d"; } else { url="https://waze.com/ul?q="+enc+"&navigate=yes"+(tolls?"&avoid_tolls=t":"")+(hw?"&avoid_freeways=t":""); } try{ localStorage.setItem(LS_NAVAPP,app); }catch(e){} try{ var w=window.open(url,"_blank"); if(!w) location.href=url; }catch(e){ location.href=url; } }
 function navGo(app){ navSaveHist(); navGoWith(_navData, app); }
+var LS_OFFLINE="miroRadio_offlineAck";
+function offlineMap(){ try{ localStorage.setItem(LS_OFFLINE,"1"); }catch(e){} var t=document.getElementById('navOfflineTip'); if(t) t.textContent="✅ Offline-Karte: In Google Maps den Bereich herunterladen, dann klappt die Navigation auch ohne Netz."; var url="https://www.google.com/maps"; try{ var w=window.open(url,"_blank"); if(!w) location.href=url; }catch(e){ location.href=url; } try{ alert("So lädst du die Karte für unterwegs (ohne Netz):\n\n1) In Google Maps oben rechts auf dein Profilbild tippen.\n2) „Offlinekarten“ wählen.\n3) „Eigene Karte auswählen“, den Bereich einstellen und auf „Herunterladen“.\n\nDanach funktioniert die Navigation in diesem Bereich auch ohne Internet."); }catch(e){} }
 function navQuickGo(data){ _navData=data||{}; try{ localStorage.setItem(LS_ADDR, JSON.stringify(_navData)); }catch(e){} navSaveHist(); var app=null; try{ app=localStorage.getItem(LS_NAVAPP); }catch(e){} if(app){ navGoWith(_navData, app); } else { navShowGo(); } }
 function navGoHome(){ try{ var h=JSON.parse(localStorage.getItem(LS_HOME)||"null"); if(h){ navQuickGo(h); } }catch(e){} }
 function navGoFav(i){ try{ var f=JSON.parse(localStorage.getItem(LS_NAVFAV)||"[]"); if(f[i]) navQuickGo(f[i].data); }catch(e){} }
