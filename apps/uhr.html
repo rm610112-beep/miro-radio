@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>MIRO Uhr</title>
 <link rel="manifest" href="uhr.webmanifest">
+<link rel="icon" href="uhr-icon-192.png">
+<link rel="apple-touch-icon" href="uhr-icon-192.png">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -127,6 +129,7 @@ function renderSet(){
 applyTheme();
 tick();
 setInterval(tick,1000);
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('uhr-sw.js').catch(function(){});}catch(e){}}
 </script>
 </body>
 </html>

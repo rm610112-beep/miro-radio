@@ -1,4 +1,5 @@
 {
+  "id": "/miro-radio/apps/uhr.html",
   "name": "MIRO Uhr",
   "short_name": "Uhr",
   "display": "fullscreen",
@@ -6,5 +7,10 @@
   "background_color": "#000000",
   "theme_color": "#000000",
   "start_url": "./uhr.html",
-  "scope": "./"
+  "scope": "./",
+  "icons": [
+    { "src": "uhr-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "uhr-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "uhr-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
