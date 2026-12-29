@@ -484,7 +484,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v5.4 · Stand 29.12.2026";
+var APP_VERSION="v5.5 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -635,6 +635,15 @@ var T={
   sec_body:`<b style="color:#eef3f8">Sim – fica descansado.</b> Isto é uma página web normal que corre no navegador. Aí está isolada como qualquer site.<br><br><b style="color:#eef3f8">A app NÃO PODE:</b><br>• aceder às tuas fotos, contactos, mensagens ou ficheiros<br>• controlar o telemóvel nem instalar nada<br>• ouvir ou ver às escondidas<br>• enviar algo sem ti<br><br><b style="color:#eef3f8">Só se TU permitires:</b><br>• <b>Localização</b> – só para o tempo e a velocidade<br>• <b>Câmara</b> – só para a lupa<br>• <b>Microfone</b> – só para o controlo por voz<br>O navegador pergunta sempre. Tocas uma vez em Permitir e podes retirar quando quiseres.<br><br><b style="color:#eef3f8">Os teus dados:</b> nada é vendido a terceiros. As tuas estações favoritas e definições ficam só no telemóvel. Um comentário é anónimo. O teu código está seguro e não é guardado na página.<br><br>Em resumo: esta app não pode fazer nada ao teu telemóvel. Ninguém lhe acede por aqui – nem o criador.`,
   priv_body:`MIRO Radio é uma app privada e gratuita para amigos e família. Os teus dados são tratados com cuidado.<br><br><b style="color:#eef3f8">O que fica só no telemóvel:</b><br>Estações favoritas, definições, alarme, lembretes de comprimidos e contactos SOS. Tudo guardado localmente, não na internet.<br><br><b style="color:#eef3f8">Se pedires um código:</b><br>O nome que escreveste e um identificador de dispositivo aleatório ficam com o criador – só para te ativar e ligar o código ao telemóvel. Podes usar uma alcunha.<br><br><b style="color:#eef3f8">Localização, câmara, microfone:</b><br>Só depois do teu Permitir, e só para tempo/velocidade, a lupa e a voz. Nada é guardado ou enviado. Podes retirar o acesso quando quiseres.<br><br><b style="color:#eef3f8">Comentários:</b> anónimos – o teu nome só se o acrescentares.<br><br><b style="color:#eef3f8">Estações:</b> transmissões públicas da internet; a app apenas as reproduz.<br><br><b style="color:#eef3f8">Sem partilha:</b> nada é vendido e não há publicidade.<br><br><b style="color:#eef3f8">Apagar:</b> remove os dados locais no navegador. Para apagar o teu código, avisa o criador por comentário.`
  }
+}; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
+(function(){ var X={
+ de:{ st_connect:"verbinde …", st_live:"läuft", st_pause:"pausiert", st_buffer:"puffert …", st_error:"Sender spielt leider nicht", st_noplay:"spielt nicht" },
+ en:{ st_connect:"connecting …", st_live:"playing", st_pause:"paused", st_buffer:"buffering …", st_error:"station is not playing", st_noplay:"not playing" },
+ fr:{ st_connect:"connexion …", st_live:"en lecture", st_pause:"en pause", st_buffer:"mise en mémoire …", st_error:"la radio ne joue pas", st_noplay:"ne joue pas" },
+ it:{ st_connect:"connessione …", st_live:"in riproduzione", st_pause:"in pausa", st_buffer:"caricamento …", st_error:"la stazione non si sente", st_noplay:"non si sente" },
+ es:{ st_connect:"conectando …", st_live:"reproduciendo", st_pause:"en pausa", st_buffer:"cargando …", st_error:"la emisora no suena", st_noplay:"no suena" },
+ nl:{ st_connect:"verbinden …", st_live:"speelt", st_pause:"gepauzeerd", st_buffer:"bufferen …", st_error:"zender speelt niet", st_noplay:"speelt niet" },
+ pt:{ st_connect:"a ligar …", st_live:"a tocar", st_pause:"em pausa", st_buffer:"a carregar …", st_error:"a estação não toca", st_noplay:"não toca" }
 }; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
 function refreshDynamicLabels(){ try{
   var nm=window.MYNAME||"";
@@ -931,14 +940,14 @@ function highlightActive(){ try{ var playing = audio && !audio.paused; var want 
 function navPlay(i){ if(!_navList.length) return; if(i<0) i=_navList.length-1; if(i>=_navList.length) i=0; _navIdx=i; curName=_navList[i][0]; curUrl=_navList[i][1]; updateNP(); startPlay(); }
 function navNext(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx+1); }
 function navPrev(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx-1); }
-function startPlay(){ setState("verbinde …"); audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){ setState("spielt nicht"); }); }
+function startPlay(){ setState(tr('st_connect')); audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){ setState(tr('st_noplay')); }); }
 function togglePlay(){ if(audio.paused){ if(curUrl) startPlay(); } else audio.pause(); }
 function setState(t){ var a=document.getElementById('npState'); if(a) a.textContent=t; var b=document.getElementById('dState'); if(b) b.textContent=t; }
 function _pbtn(sym){ var a=document.getElementById('npBtn'); if(a) a.textContent=sym; var b=document.getElementById('dBtn'); if(b) b.textContent=(sym==="▌▌"?"❚❚":"▶"); }
-audio.addEventListener('playing',function(){ setState("läuft"); _pbtn("▌▌"); highlightActive(); });
-audio.addEventListener('pause',function(){ setState("pausiert"); _pbtn("▶"); highlightActive(); });
-audio.addEventListener('waiting',function(){ setState("puffert …"); });
-audio.addEventListener('error',function(){ setState("Sender spielt leider nicht"); });
+audio.addEventListener('playing',function(){ setState(tr('st_live')); _pbtn("▌▌"); highlightActive(); });
+audio.addEventListener('pause',function(){ setState(tr('st_pause')); _pbtn("▶"); highlightActive(); });
+audio.addEventListener('waiting',function(){ setState(tr('st_buffer')); });
+audio.addEventListener('error',function(){ setState(tr('st_error')); });
 function volUp(){ try{ audio.volume=Math.min(1,(audio.volume||1)+0.15); }catch(e){} }
 function volDown(){ try{ audio.volume=Math.max(0,(audio.volume||1)-0.15); }catch(e){} }
 function openDrive(){ var d=document.getElementById('drive'); document.getElementById('dName').textContent=curName||"—"; document.getElementById('dState').textContent=(document.getElementById('npState')||{}).textContent||"bereit"; d.style.display="flex"; }
