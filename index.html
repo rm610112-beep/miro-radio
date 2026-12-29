@@ -122,6 +122,14 @@
   .startdots{ display:flex; gap:8px; justify-content:center; padding:10px 0 calc(14px + env(safe-area-inset-bottom)); }
   .startdots .d{ width:9px; height:9px; border-radius:50%; background:#36414d; }
   .startdots .d.on{ background:var(--accent); }
+  .wheelwrap{ display:flex; flex-direction:column; align-items:center; }
+  .wheel{ position:relative; width:300px; height:300px; margin:6px auto 2px; touch-action:pan-y; }
+  .wheeltile{ position:absolute; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:16px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--txt); font-size:11px; font-weight:700; text-align:center; transition:transform .25s ease, box-shadow .25s ease, background .25s ease; }
+  .wheeltile .e{ font-size:26px; line-height:1; }
+  .wheeltile.front{ background:#15324b; box-shadow:0 0 0 2px var(--accent); transform:scale(1.18); z-index:3; }
+  .wheelctrl{ display:flex; align-items:center; gap:16px; margin-top:6px; }
+  .wheelctrl button.turn{ background:var(--card); border:1px solid var(--line); color:var(--txt); width:50px; height:50px; border-radius:50%; font-size:22px; }
+  .wheelctrl button.openc{ background:var(--accent); border:0; color:#fff; border-radius:12px; padding:0 18px; height:50px; font-size:15px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -478,7 +486,7 @@
 <div id="start">
   <div class="startbar">
     <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio</span>
-    <span style="display:flex;gap:6px"><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
+    <span style="display:flex;gap:6px"><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
   <div class="startpages" id="startPages">
     <section class="startpage" data-p="0"><div id="startMain"></div></section>
@@ -513,7 +521,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v5.8 · Stand 29.12.2026";
+var APP_VERSION="v5.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -742,11 +750,28 @@ function tileById(id){ for(var i=0;i<START_TILES.length;i++){ if(START_TILES[i].
 function getMyTiles(){ try{ return JSON.parse(localStorage.getItem(LS_START_MY)||"[]"); }catch(e){ return []; } }
 function setMyTiles(a){ try{ localStorage.setItem(LS_START_MY, JSON.stringify(a)); }catch(e){} }
 function tileHTML(tile, badge){ return '<button class="tile2" onclick="'+(badge?('startToggleMy(\''+tile.id+'\')'):('tileGo(\''+tile.id+'\')'))+'"><span class="e">'+tile.e+'</span><span>'+tile.t+'</span>'+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>'; }
+var LS_START_VIEW="miroRadio_startview", _wheelRot=0;
+function getStartView(){ try{ return localStorage.getItem(LS_START_VIEW)||"grid"; }catch(e){ return "grid"; } }
+function setStartView(v){ try{ localStorage.setItem(LS_START_VIEW,v); }catch(e){} }
+function toggleStartView(){ setStartView(getStartView()==="wheel"?"grid":"wheel"); _wheelRot=0; renderStart(); }
 function renderStart(){
-  var main=document.getElementById('startMain'); if(main){ var h='<div class="tilegrid">'; for(var i=0;i<START_TILES.length;i++){ h+=tileHTML(START_TILES[i], null); } h+='</div>'; main.innerHTML=h; }
+  renderStartMain();
   renderMy();
-  document.getElementById('startEditBtn').textContent=_startEdit?"Fertig":"Bearbeiten";
+  var eb=document.getElementById('startEditBtn'); if(eb) eb.textContent=_startEdit?"Fertig":"Bearbeiten";
 }
+function renderStartMain(){ var main=document.getElementById('startMain'); if(!main) return; var view=getStartView(); var vb=document.getElementById('startViewBtn'); if(vb) vb.textContent=(view==="wheel"?"Kacheln":"Rondell"); if(view==="wheel"){ renderWheel(main); } else { var h='<div class="tilegrid">'; for(var i=0;i<START_TILES.length;i++){ h+=tileHTML(START_TILES[i], null); } h+='</div>'; main.innerHTML=h; } }
+function renderWheel(main){
+  var n=START_TILES.length, h='<div class="wheelwrap"><div class="wheel" id="wheelEl">';
+  for(var i=0;i<n;i++){ h+='<button class="wheeltile" id="wt'+i+'" onclick="wheelTap('+i+')"><span class="e">'+START_TILES[i].e+'</span><span>'+START_TILES[i].t+'</span></button>'; }
+  h+='</div><div class="wheelctrl"><button class="turn" onclick="wheelTurn(-1)">‹</button><button class="openc" onclick="wheelOpenFront()">Öffnen</button><button class="turn" onclick="wheelTurn(1)">›</button></div></div>';
+  main.innerHTML=h; wheelLayout();
+  var w=document.getElementById('wheelEl'); if(w){ var sx=null; w.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true}); w.addEventListener('touchend',function(e){ if(sx==null) return; var dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>30) wheelTurn(dx<0?1:-1); sx=null; },{passive:true}); }
+}
+function wheelFront(){ var step=360/START_TILES.length; return ((Math.round(-_wheelRot/step))%START_TILES.length+START_TILES.length)%START_TILES.length; }
+function wheelLayout(){ var n=START_TILES.length, R=118, cx=150, cy=150, step=360/n, f=wheelFront(); for(var i=0;i<n;i++){ var ang=(i*step+_wheelRot)*Math.PI/180; var x=cx+R*Math.sin(ang), y=cy-R*Math.cos(ang); var el=document.getElementById('wt'+i); if(el){ el.style.left=x+'px'; el.style.top=y+'px'; el.classList.toggle('front', i===f); } } }
+function wheelTurn(d){ _wheelRot-=d*(360/START_TILES.length); wheelLayout(); }
+function wheelOpenFront(){ tileGo(START_TILES[wheelFront()].id); }
+function wheelTap(i){ if(i===wheelFront()){ tileGo(START_TILES[i].id); } else { _wheelRot=-i*(360/START_TILES.length); wheelLayout(); } }
 function renderMy(){
   var box=document.getElementById('startMy'); if(!box) return; var my=getMyTiles();
   if(_startEdit){
