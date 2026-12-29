@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🌍 Die App fragt bestehende Nutzer einmalig, ob sie auf die Handy-Sprache umstellen wollen (z. B. „App auf Français umstellen?") – in der jeweiligen Sprache. So bekommen auch Freunde, die schon länger drauf sind, ihre Sprache.<br>
     • 🧲 Startseite ruhiggestellt: kein seitliches Wischen mehr – „Bereiche" und „Meine Seite" stehen untereinander, nur hoch/runter scrollen und antippen (wie am Laptop).<br>    • ✋ Bearbeiten ohne Ziehen und Wackeln: Kacheln mit ▲ ▼ verschieben, mit ✕ entfernen, mehrere mit ☐ anhaken und „📁 Zusammenlegen" zu einem Ordner; Ordner mit „Auflösen" wieder auseinander.<br>
     • 📱 Neue Kachel „Eigene App?": Interessenten tragen Name, Kontakt und ihren App-Wunsch ein – die Anfrage landet direkt bei dir (per Code-Center und Sammel-Mail).<br>
     • 📝 Neuer Sprach-Notizzettel (eigene Kachel): einsprechen oder tippen, was du dir merken willst – mit Uhrzeit erinnert dich die App laut daran.<br>
@@ -763,6 +764,15 @@
   </div>
 </div>
 
+<div id="langSwitchAsk" style="position:fixed;inset:0;z-index:96;background:rgba(6,10,16,.93);display:none;align-items:center;justify-content:center;padding:22px">
+  <div style="width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center">
+    <div style="font-size:44px">🌍</div>
+    <div id="lsaTxt" style="font-size:18px;font-weight:700;line-height:1.5;margin:10px 0 18px"></div>
+    <button class="big" onclick="langSwitchYes()">✅ <span id="lsaYes">Ja</span></button>
+    <button class="big ghost" onclick="langSwitchNo()" id="lsaNo">Nein</button>
+  </div>
+</div>
+
 <div id="tour" style="position:fixed;inset:0;z-index:90;background:rgba(6,10,15,.82);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)">
   <style>
     @keyframes tourpop{0%{transform:translateY(14px) scale(.96);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
@@ -796,7 +806,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.2 · Stand 29.12.2026";
+var APP_VERSION="v10.3 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -904,7 +914,7 @@ function showApp(code){
   try{ applyBig(isBig()); }catch(e){}
   try{ openStart(); }catch(e){}
   try{ shopImport(); }catch(e){}
-  try{ if(!langChosen()){ langPickShow(); } else if(!tourSeen()){ tourStart(); } else { maybeWelcome(nm, trial); } }catch(e){ try{ maybeWelcome(nm, trial); }catch(_e){} }
+  try{ if(!langChosen()){ langPickShow(); } else if(maybeLangSwitch()){ /* fragt einmalig nach der Handy-Sprache */ } else if(!tourSeen()){ tourStart(); } else { maybeWelcome(nm, trial); } }catch(e){ try{ maybeWelcome(nm, trial); }catch(_e){} }
 }
 function lockNow(expired){
   document.getElementById('app').style.display="none";
@@ -1116,7 +1126,26 @@ var LS_LANGSET="miroRadio_langset";
 var LANG_LIST=[["de","🇩🇪","Deutsch"],["en","🇬🇧","English"],["fr","🇫🇷","Français"],["it","🇮🇹","Italiano"],["es","🇪🇸","Español"],["nl","🇳🇱","Nederlands"],["pt","🇵🇹","Português"],["tr","🇹🇷","Türkçe"],["ru","🇷🇺","Русский"],["sq","🇦🇱","Shqip"]];
 function langChosen(){ try{ return localStorage.getItem(LS_LANGSET)==="1"; }catch(e){ return false; } }
 function langPickShow(){ var vv=document.getElementById('langPickVer'); if(vv) vv.textContent=APP_VERSION; var g=document.getElementById('langPickGrid'); if(g){ var h=""; for(var i=0;i<LANG_LIST.length;i++){ var L=LANG_LIST[i]; h+='<button class="big" style="margin:0;font-size:17px;padding:16px" onclick="langPickChoose(\''+L[0]+'\')">'+L[1]+' '+L[2]+'</button>'; } g.innerHTML=h; } document.getElementById('langPick').style.display="flex"; }
-function langPickChoose(code){ try{ setLang(code); }catch(e){} try{ localStorage.setItem(LS_LANGSET,"1"); }catch(e){} document.getElementById('langPick').style.display="none"; try{ if(!tourSeen()) tourStart(); }catch(e){} }
+function langPickChoose(code){ try{ setLang(code); }catch(e){} try{ localStorage.setItem(LS_LANGSET,"1"); }catch(e){} try{ localStorage.setItem('miroRadio_langAsk','1'); }catch(e){} document.getElementById('langPick').style.display="none"; try{ if(!tourSeen()) tourStart(); }catch(e){} }
+function langName(c){ for(var i=0;i<LANG_LIST.length;i++){ if(LANG_LIST[i][0]===c) return LANG_LIST[i][2]; } return c; }
+var _lsTarget="";
+function maybeLangSwitch(){ try{
+  if(localStorage.getItem('miroRadio_langAsk')==='1') return false;
+  var dev=((navigator.language||navigator.userLanguage||'').slice(0,2)).toLowerCase();
+  if(!dev || !supLang(dev)) return false;
+  var cur=getLang();
+  if(dev===cur) return false;
+  _lsTarget=dev;
+  var LSQ={de:["Dein Handy ist auf %s eingestellt. App auf %s umstellen?","Ja, umstellen","Nein, so lassen"],en:["Your phone is set to %s. Switch the app to %s?","Yes, switch","No, keep it"],fr:["Ton téléphone est en %s. Passer l'application en %s ?","Oui, changer","Non, garder"],it:["Il telefono è impostato su %s. Impostare l'app su %s?","Sì, cambia","No, lascia"],es:["Tu teléfono está en %s. ¿Cambiar la app a %s?","Sí, cambiar","No, dejar"],nl:["Je telefoon staat op %s. De app op %s zetten?","Ja, omzetten","Nee, zo laten"],pt:["O teu telemóvel está em %s. Mudar a app para %s?","Sim, mudar","Não, manter"],tr:["Telefonun %s dilinde. Uygulama %s diline geçirilsin mi?","Evet, geçir","Hayır, kalsın"],ru:["Телефон на языке %s. Переключить приложение на %s?","Да, переключить","Нет, оставить"],sq:["Telefoni është në %s. Ta kalojmë aplikacionin në %s?","Po, ndrysho","Jo, lëre"]};
+  var q=LSQ[dev]||LSQ.en; var nm=langName(dev);
+  var el=document.getElementById('lsaTxt'); if(el) el.textContent=q[0].replace(/%s/g,nm);
+  var y=document.getElementById('lsaYes'); if(y) y.textContent=q[1];
+  var n=document.getElementById('lsaNo'); if(n) n.textContent=q[2];
+  document.getElementById('langSwitchAsk').style.display='flex';
+  return true;
+}catch(e){ return false; } }
+function langSwitchYes(){ try{ localStorage.setItem('miroRadio_langAsk','1'); }catch(e){} try{ localStorage.setItem(LS_LANGSET,'1'); }catch(e){} try{ setLang(_lsTarget); }catch(e){} var o=document.getElementById('langSwitchAsk'); if(o) o.style.display='none'; }
+function langSwitchNo(){ try{ localStorage.setItem('miroRadio_langAsk','1'); }catch(e){} var o=document.getElementById('langSwitchAsk'); if(o) o.style.display='none'; }
 (function(){ var X={en:{tour_start:"🧭 Start the quick tour"},fr:{tour_start:"🧭 Lancer la visite"},it:{tour_start:"🧭 Avvia la visita"},es:{tour_start:"🧭 Iniciar la visita"},nl:{tour_start:"🧭 Start de rondleiding"},pt:{tour_start:"🧭 Iniciar a visita"},tr:{tour_start:"🧭 Tanıtım turunu başlat"},ru:{tour_start:"🧭 Начать тур"},sq:{tour_start:"🧭 Nis turin e njohjes"}}; if(typeof T!=="undefined"){ for(var l in X){ if(!T[l])T[l]={}; for(var k in X[l])T[l][k]=X[l][k]; } } })();
 (function(){ var X={en:{fb_rate:"Your rating:"},fr:{fb_rate:"Ta note :"},it:{fb_rate:"Il tuo voto:"},es:{fb_rate:"Tu valoración:"},nl:{fb_rate:"Jouw beoordeling:"},pt:{fb_rate:"A tua avaliação:"},tr:{fb_rate:"Puanın:"},ru:{fb_rate:"Ваша оценка:"},sq:{fb_rate:"Vlerësimi yt:"}}; if(typeof T!=="undefined"){ for(var l in X){ if(!T[l])T[l]={}; for(var k in X[l])T[l][k]=X[l][k]; } } })();
 function lupeFreeze(){ var v=document.getElementById('lupeVid'); _lupeFrozen=!_lupeFrozen; var fz=document.getElementById('lupeFz'); if(_lupeFrozen){ try{ v.pause(); }catch(e){} if(fz) fz.textContent="Weiter"; } else { try{ var p=v.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} if(fz) fz.textContent="Standbild"; } }
