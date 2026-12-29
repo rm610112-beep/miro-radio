@@ -257,6 +257,13 @@
   <div id="alInfo" class="muted" style="margin:6px 0 4px;min-height:18px"></div>
   <div class="muted" style="font-size:12px;line-height:1.4">Hinweis: Der Wecker klingelt zuverlässig nur bei <b>Android</b> und solange die App offen und der Bildschirm an ist. Am iPhone bitte zusätzlich den normalen Handy-Wecker stellen.</div>
   <div style="height:1px;background:var(--line);margin:16px 0"></div>
+  <div style="font-weight:700;margin:0 0 6px">💊 Tabletten-Erinnerung</div>
+  <div class="muted" style="font-size:12px;margin:0 0 6px">Uhrzeit und Name eingeben, dann „Hinzufügen". Die App sagt es zur Zeit laut an.</div>
+  <div class="inrow" style="gap:6px"><input id="medTime" type="time" style="flex:0 0 auto"><input id="medName" placeholder="z. B. Blutdruck-Tablette"></div>
+  <button class="mic" onclick="addMed()" style="width:auto;padding:0 16px;margin-top:6px;color:#fff;background:var(--accent2)">+ Hinzufügen</button>
+  <div id="medList" style="margin:8px 0 4px"></div>
+  <div class="muted" style="font-size:12px;line-height:1.4">Hinweis: Erinnert zuverlässig nur bei <b>Android</b> und solange die App offen ist. Ersetzt keinen Rat vom Arzt.</div>
+  <div style="height:1px;background:var(--line);margin:16px 0"></div>
   <div style="font-weight:700;margin:0 0 6px">🛒 Einkaufsliste</div>
   <div class="inrow"><input id="shopIn" placeholder="z. B. Milch"><button class="mic" onclick="addShop()" style="width:auto;padding:0 16px;color:#fff;background:var(--accent2)">+</button></div>
   <div id="shopList" style="margin:4px 0 12px"></div>
@@ -383,7 +390,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.1 · Stand 29.12.2026";
+var APP_VERSION="v4.2 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -502,14 +509,25 @@ function renderAlarmInfo(){ var el=document.getElementById('alInfo'); if(!el) re
 function setWecker(){ var tEl=document.getElementById('alTime'), sEl=document.getElementById('alSound'); var t=tEl?tEl.value:""; var s=sEl?sEl.value:"ring"; if(!t){ try{ alert("Bitte zuerst eine Uhrzeit wählen."); }catch(e){} return; } var a={time:t,sound:s,on:true}; if(s==="radio"){ a.url=curUrl||""; a.name=curName||""; } saveAlarm(a); _alFiredMin=""; startAlarmLoop(); renderAlarmInfo(); try{ if(tEl) tEl.blur(); }catch(e){} }
 function stopWecker(){ var a=getAlarm()||{}; a.on=false; saveAlarm(a); stopAlarmSound(); renderAlarmInfo(); }
 function testWecker(){ var sEl=document.getElementById('alSound'); var s=sEl?sEl.value:"ring"; stopAlarmSound(); if(s==="beep"){ beep(); } else if(s==="radio"){ if(curUrl){ try{ audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){}); setTimeout(function(){ try{ audio.pause(); }catch(e){} },5000); }catch(e){} } else { try{ alert("Für die Hörprobe mit Radio bitte zuerst einen Sender starten."); }catch(e){} } } else { startRingtone(); setTimeout(stopAlarmSound,4000); } }
-function startAlarmLoop(){ if(_alTimer) return; _alTimer=setInterval(alarmTick,1000); }
+function startAlarmLoop(){ if(_alTimer) return; _alTimer=setInterval(function(){ alarmTick(); medsTick(); },1000); }
 function alarmTick(){ var a=getAlarm(); if(!a||!a.on) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); if(cur===a.time && _alFiredMin!==cur){ _alFiredMin=cur; fireAlarm(a); } }
+// ===== Tabletten-Erinnerung =====
+var LS_MEDS="miroRadio_meds"; var _medFired={};
+function getMeds(){ try{ return JSON.parse(localStorage.getItem(LS_MEDS)||"[]"); }catch(e){ return []; } }
+function saveMeds(l){ try{ localStorage.setItem(LS_MEDS, JSON.stringify(l)); }catch(e){} }
+function addMed(){ var tEl=document.getElementById('medTime'), nEl=document.getElementById('medName'); var t=tEl?tEl.value:""; var n=(nEl?nEl.value:"").trim(); if(!t){ try{ alert("Bitte zuerst eine Uhrzeit wählen."); }catch(e){} return; } if(n.length>50) n=n.slice(0,50); var l=getMeds(); l.push({id:"m"+Date.now().toString(36), time:t, label:n, on:true}); saveMeds(l); if(nEl) nEl.value=""; startAlarmLoop(); renderMeds(); }
+function delMed(id){ saveMeds(getMeds().filter(function(m){ return m.id!==id; })); renderMeds(); }
+function toggleMed(id){ var l=getMeds().map(function(m){ if(m.id===id) m.on=!m.on; return m; }); saveMeds(l); renderMeds(); }
+function renderMeds(){ var box=document.getElementById('medList'); if(!box) return; var l=getMeds(); if(!l.length){ box.innerHTML='<div class="muted" style="font-size:13px">Noch keine Erinnerung.</div>'; return; } l.sort(function(a,b){ return a.time<b.time?-1:1; }); box.innerHTML=l.map(function(m){ return '<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><span style="font-weight:700;min-width:52px">'+m.time+'</span><span style="flex:1">'+(m.label?esc(m.label):"Tablette")+'</span><button class="mic" onclick="toggleMed(\''+m.id+'\')" style="width:auto;padding:0 10px;font-size:13px">'+(m.on?"an":"aus")+'</button><button class="mic" onclick="delMed(\''+m.id+'\')" style="width:auto;padding:0 10px;font-size:13px">löschen</button></div>'; }).join(""); }
+function medsTick(){ var l=getMeds(); if(!l.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); l.forEach(function(m){ if(m.on && m.time===cur && _medFired[m.id]!==cur){ _medFired[m.id]=cur; fireMed(m); } }); }
+function medSpeak(t){ try{ if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.95; speechSynthesis.speak(u); } }catch(e){} }
+function fireMed(m){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){} beep(); setTimeout(beep,1700); medSpeak("Erinnerung. Zeit für deine Tablette"+(m.label?(", "+m.label):"")+"."); setTimeout(function(){ try{ alert("💊 Zeit für deine Tablette"+(m.label?(": "+m.label):"")+"."); }catch(e){} },200); }
 function fireAlarm(a){ try{ if(navigator.vibrate) navigator.vibrate([500,250,500,250,500]); }catch(e){} if(a.sound==="radio"){ playStationForAlarm(a); } else if(a.sound==="beep"){ beep(); setTimeout(beep,1600); } else { startRingtone(); } setTimeout(function(){ try{ alert("⏰ Wecker! Guten Morgen."); }catch(e){} }, 150); }
 function playStationForAlarm(a){ var u=a.url||curUrl; var n=a.name||curName; if(u){ curUrl=u; curName=n||"Radio"; try{ updateNP(); }catch(e){} try{ audio.src=u; var p=audio.play(); if(p&&p.catch) p.catch(function(){ startRingtone(); }); }catch(e){ startRingtone(); } } else { startRingtone(); } }
 function startRingtone(){ stopAlarmSound(); try{ _ringCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ringCtx=null; } if(!_ringCtx){ beep(); return; } var notes=[660,880,660,0,880,990,880,0]; var i=0; function play(){ var f=notes[i%notes.length]; i++; if(f>0){ try{ var o=_ringCtx.createOscillator(), g=_ringCtx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(_ringCtx.destination); var t=_ringCtx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.33); o.start(t); o.stop(t+0.35); }catch(e){} } } play(); _ringInt=setInterval(play, 350); }
 function stopAlarmSound(){ if(_ringInt){ clearInterval(_ringInt); _ringInt=null; } if(_ringCtx){ try{ _ringCtx.close(); }catch(e){} _ringCtx=null; } try{ if(typeof audio!=="undefined" && getAlarm() && getAlarm().sound==="radio") audio.pause(); }catch(e){} }
 
-function _init(){ startApp(); try{ resumeReq(); }catch(e){} try{ var a=getAlarm(); if(a&&a.on) startAlarmLoop(); renderAlarmInfo(); }catch(e){} }
+function _init(){ startApp(); try{ resumeReq(); }catch(e){} try{ var a=getAlarm(); if((a&&a.on) || getMeds().length) startAlarmLoop(); renderAlarmInfo(); }catch(e){} }
 if(document.readyState==="complete"){ _init(); } else { window.addEventListener("load", _init); }
 
 // ===== Radio-Verzeichnis (live) =====
@@ -764,7 +782,7 @@ function openBtSettings(){ var ua=navigator.userAgent||""; try{ if(/Android/i.te
 function speak(t){ try{ if(!window.speechSynthesis||!t) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
-function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); }catch(e){} }
+function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
 function closeExtras(){ document.getElementById('extrasSheet').style.display="none"; }
 var _timer=null,_left=0;
 function fmtT(s){ var m=Math.floor(s/60), x=s%60; return m+":"+(x<10?"0":"")+x; }
