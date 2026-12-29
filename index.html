@@ -445,6 +445,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 😄 Witze pro Sprache: in jeder Sprache eigene, echte Witze (nicht übersetzt).<br>
     • ⭐ Favoriten jetzt nach Sparten: 🎵 Musik, 🌍 Länder und 😄 Witze getrennt. Länder lassen sich mit „Dieses Land merken" speichern.<br>
     • 💊 Tabletten-Erinnerung mit Bestätigung: großer Knopf „✅ Genommen" – und wenn keiner drückt, meldet sich die App nach 5 Minuten nochmal.<br>
     • ✉️ Rückmeldung: Sterne zum Bewerten und ein Hinweis, dass ehrliche Kritik und Lob gleichermaßen willkommen sind.<br>
@@ -635,7 +636,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v7.9 · Stand 29.12.2026";
+var APP_VERSION="v8.0 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1499,7 +1500,7 @@ var WITZE=[
 async function fetchJoke(){
   try{
     var c=new AbortController(); var tm=setTimeout(function(){c.abort();},6000);
-    var u="https://v2.jokeapi.dev/joke/Miscellaneous,Pun,Spooky,Christmas?lang=de&safe-mode&blacklistFlags=nsfw,religious,political,racist,sexist,explicit&type=single,twopart&format=json";
+    var _jl=(typeof getLang==="function"?getLang():"de"); var _sup={de:1,en:1,es:1,fr:1,pt:1,cs:1}; if(!_sup[_jl]) return null; var u="https://v2.jokeapi.dev/joke/Miscellaneous,Pun,Spooky,Christmas?lang="+_jl+"&safe-mode&blacklistFlags=nsfw,religious,political,racist,sexist,explicit&type=single,twopart&format=json";
     var r=await fetch(u,{signal:c.signal}); clearTimeout(tm);
     var d=await r.json();
     if(d.error) return null;
@@ -1510,7 +1511,9 @@ async function fetchJoke(){
 }
 var _seenJokes=[];
 function _markSeen(j){ _seenJokes.push(j); if(_seenJokes.length>60) _seenJokes.shift(); }
-function pickBuiltin(){ var pool=WITZE.filter(function(w){ return _seenJokes.indexOf(w)<0; }); if(!pool.length){ _seenJokes=[]; pool=WITZE.slice(); } return pool[Math.floor(Math.random()*pool.length)]; }
+var JOKESL={"en": ["Why don't scientists trust atoms? Because they make up everything.", "Why did the scarecrow win an award? Because he was outstanding in his field.", "What do you call fake spaghetti? An impasta.", "Why don't skeletons fight each other? They don't have the guts.", "I'm reading a book about anti-gravity. It's impossible to put down.", "What do you call cheese that isn't yours? Nacho cheese.", "Why did the bicycle fall over? Because it was two-tired.", "What do you call a bear with no teeth? A gummy bear."], "fr": ["Que fait une fraise sur un cheval ? Tagada, tagada.", "Quel est le comble pour un électricien ? De ne pas être au courant.", "Que dit un oignon quand il se cogne ? Aïe.", "Pourquoi le livre de maths est-il triste ? Parce qu'il a trop de problèmes.", "Que fait un crocodile quand il voit une gazelle ? Un croque-gazelle.", "Pourquoi les poissons détestent l'ordinateur ? À cause du Net.", "Quel est l'animal le plus heureux ? Le hibou, parce que sa femme est chouette."], "it": ["Qual è il colmo per un elettricista? Non avere le idee chiare.", "Perché il pomodoro non riusciva a dormire? Perché aspettava la salsa.", "Qual è il colmo per un giardiniere? Avere un carattere spinoso.", "Cosa dice un muro a un altro muro? Ci vediamo all'angolo.", "Perché gli scheletri non litigano? Perché non hanno fegato.", "Qual è il colmo per un panettiere? Avere sempre le mani in pasta.", "Cosa fa un pesce? Niente, sta solo a mollo."], "es": ["¿Qué hace una abeja en el gimnasio? Zumba.", "¿Qué le dice un jardinero a otro? Disfrutemos mientras podamos.", "¿Por qué el libro de matemáticas estaba triste? Porque tenía muchos problemas.", "¿Qué hace un pez? Nada.", "¿Qué le dice un semáforo a otro? No me mires que me pongo rojo.", "¿Cómo se despiden los químicos? Ácido un placer.", "¿Cuál es el café más peligroso? El exprés, porque atropella."], "nl": ["Waarom kunnen skeletten niet liegen? Je kijkt zo door ze heen.", "Wat doet een koe in de wei? Niets, ze staat gewoon te loeien.", "Waarom nemen bijen zo veel honing mee? Omdat ze te weinig verdienen.", "Wat zei de muur tegen de andere muur? Ik zie je op de hoek.", "Waarom viel de fiets om? Hij was moe-gestreden."], "pt": ["O que o tomate foi fazer no banco? Virar molho.", "Por que o livro de matemática está triste? Porque tem muitos problemas.", "O que faz um peixe? Nada.", "Por que os esqueletos não brigam? Porque não têm estômago.", "O que o zero disse para o oito? Belo cinto!", "Qual é o café mais perigoso? O expresso, porque atropela."], "tr": ["Öğretmen: Bir cümle kur. Öğrenci: Kurdum.", "Karınca neden spor yapar? Formda kalmak için.", "Adamın biri saatine bakmış, zaman geçmiş.", "İki balık konuşurken biri susmuş, çünkü ağzı suyla dolmuş.", "Sıfır sekize ne demiş? Kemerin çok güzel!", "Neden bisiklet düştü? Çünkü çok yorgundu."], "ru": ["— Почему пингвины не летают? — Потому что они стеснительные птицы.", "Математику приснился кошмар: он делил на ноль.", "— Что сказал один помидор другому? — Ну ты и красный!", "— Почему скелет не пошёл на вечеринку? — Не с кем было.", "Улитка залезла на черепаху и кричит: «Ура, скорость!»", "— Что делает рыба? — Ничего, она же в воде."]};
+function jokePool(){ var l=(typeof getLang==="function"?getLang():"de"); if(l==="de") return WITZE; return (JOKESL[l]&&JOKESL[l].length)?JOKESL[l]:(JOKESL["en"]||WITZE); }
+function pickBuiltin(){ var W=jokePool(); var pool=W.filter(function(w){ return _seenJokes.indexOf(w)<0; }); if(!pool.length){ _seenJokes=[]; pool=W.slice(); } return pool[Math.floor(Math.random()*pool.length)]; }
 async function showJoke(){
   var el=document.getElementById('jokeText');
   document.getElementById('jokeSheet').style.display="flex";
