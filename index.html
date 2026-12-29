@@ -129,7 +129,9 @@
   <h3>😄 Witz des Tages</h3>
   <div id="jokeText" style="font-size:17px;line-height:1.5;margin:6px 0 16px;"></div>
   <button class="big" style="background:var(--accent2)" onclick="speak(document.getElementById('jokeText').textContent)">🔊 Vorlesen</button>
-  <button class="big ghost" onclick="showJoke()">Noch einer 😄</button>
+  <div class="inrow" style="gap:8px"><button class="big ghost" style="flex:1;margin-top:0" onclick="favJoke()">⭐ Merken</button><button class="big ghost" style="flex:1;margin-top:0" onclick="showJoke()">Noch einer 😄</button></div>
+  <button class="big ghost" onclick="toggleJokeFavs()">★ Meine Witze</button>
+  <div id="jokeFavs" style="display:none;margin-top:10px"></div>
   <button class="big ghost" onclick="closeJoke()">Schließen</button>
 </div></div>
 
@@ -417,6 +419,13 @@ async function showJoke(){
   el.textContent=j;
 }
 function closeJoke(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('jokeSheet').style.display="none"; }
+var LS_JOKEFAV="miroRadio_jokeFav";
+function getJF(){ try{ return JSON.parse(localStorage.getItem(LS_JOKEFAV)||"[]"); }catch(e){ return []; } }
+function setJF(a){ try{ localStorage.setItem(LS_JOKEFAV,JSON.stringify(a)); }catch(e){} }
+function favJoke(){ var t=document.getElementById('jokeText').textContent; if(!t||t==="…"||t.indexOf("Fertig")===0) return; var a=getJF(); if(a.indexOf(t)<0) a.unshift(t); setJF(a); renderJF(); document.getElementById('jokeFavs').style.display="block"; }
+function delJF(i){ var a=getJF(); a.splice(i,1); setJF(a); renderJF(); }
+function renderJF(){ var a=getJF(), el=document.getElementById('jokeFavs'); if(!a.length){ el.innerHTML='<div class="muted">Noch keine gemerkten Witze. Tippe bei einem Witz auf „⭐ Merken".</div>'; return; } el.innerHTML=a.map(function(x,i){ return '<div class="wish"><b>'+esc(x)+'</b> <small style="color:#ff8f9a;cursor:pointer" onclick="delJF('+i+')">· löschen</small></div>'; }).join(""); }
+function toggleJokeFavs(){ var el=document.getElementById('jokeFavs'); if(el.style.display==="none"){ renderJF(); el.style.display="block"; } else { el.style.display="none"; } }
 function speak(t){ try{ if(!window.speechSynthesis||!t) return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
