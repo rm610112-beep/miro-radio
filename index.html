@@ -145,6 +145,12 @@
   <div style="font-weight:700;margin:0 0 6px">🛒 Einkaufsliste</div>
   <div class="inrow"><input id="shopIn" placeholder="z. B. Milch"><button class="mic" onclick="addShop()" style="width:auto;padding:0 16px;color:#fff;background:var(--accent2)">+</button></div>
   <div id="shopList" style="margin:4px 0 12px"></div>
+  <div style="height:1px;background:var(--line);margin:16px 0"></div>
+  <div style="font-weight:700;margin:0 0 6px">📐 Umrechner</div>
+  <div class="inrow" style="gap:6px"><input id="cTemp" inputmode="decimal" placeholder="Temperatur"><button class="mic" style="width:auto;padding:0 10px;font-size:14px" onclick="convT('CF')">°C→°F</button><button class="mic" style="width:auto;padding:0 10px;font-size:14px" onclick="convT('FC')">°F→°C</button></div>
+  <div id="cTempOut" class="muted" style="margin:0 0 10px;min-height:18px"></div>
+  <div class="inrow" style="gap:6px"><input id="cMl" inputmode="decimal" placeholder="Milliliter (ml)"><button class="mic" style="width:auto;padding:0 14px" onclick="convMl()">umrechnen</button></div>
+  <div id="cMlOut" class="muted" style="margin:0 0 12px;min-height:18px"></div>
   <button class="big ghost" onclick="closeExtras()">Schließen</button>
 </div></div>
 
@@ -457,6 +463,8 @@ function getShop(){ try{ return JSON.parse(localStorage.getItem(LS_SHOP)||"[]");
 function setShop(a){ try{ localStorage.setItem(LS_SHOP,JSON.stringify(a)); }catch(e){} }
 function addShop(){ var v=document.getElementById('shopIn').value.trim(); if(!v) return; var s=getShop(); s.push(v); setShop(s); document.getElementById('shopIn').value=""; renderShop(); }
 function delShop(i){ var s=getShop(); s.splice(i,1); setShop(s); renderShop(); }
+function convT(d){ var v=parseFloat((document.getElementById('cTemp').value||'').replace(',','.')); var o=document.getElementById('cTempOut'); if(isNaN(v)){ o.textContent='Bitte eine Zahl eingeben.'; return; } if(d==='CF') o.textContent=v+' °C = '+(v*9/5+32).toFixed(1)+' °F'; else o.textContent=v+' °F = '+((v-32)*5/9).toFixed(1)+' °C'; }
+function convMl(){ var v=parseFloat((document.getElementById('cMl').value||'').replace(',','.')); var o=document.getElementById('cMlOut'); if(isNaN(v)){ o.textContent='Bitte eine Zahl eingeben.'; return; } o.textContent=v+' ml = '+(v/15).toFixed(1)+' EL  ·  '+Math.round(v/5)+' TL  ·  '+(v/250).toFixed(2)+' Tassen'; }
 function renderShop(){ var s=getShop(), el=document.getElementById('shopList'); if(!s.length){ el.innerHTML='<div class="muted">Noch nichts auf der Liste.</div>'; return; } el.innerHTML=s.map(function(x,i){ return '<div class="wish"><b>'+esc(x)+'</b> <small style="color:#9fe6b4;cursor:pointer" onclick="delShop('+i+')">· erledigt ✓</small></div>'; }).join(""); }
 function openWishes(){ document.getElementById('wishSheet').style.display="flex"; renderWishes(); }
 function closeWishes(){ document.getElementById('wishSheet').style.display="none"; }
