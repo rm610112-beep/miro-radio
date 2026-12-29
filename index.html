@@ -301,9 +301,9 @@
   <div id="medList" style="margin:8px 0 4px"></div>
   <div class="muted" style="font-size:12px;line-height:1.4">Hinweis: Erinnert zuverlässig nur bei <b>Android</b> und solange die App offen ist. Ersetzt keinen Rat vom Arzt.</div>
   <div style="height:1px;background:var(--line);margin:16px 0"></div>
-  <div style="font-weight:700;margin:0 0 6px">🔍 Lupe</div>
+  <div style="font-weight:700;margin:0 0 6px">🔬 Lupe – ranzoomen</div>
   <div class="muted" style="font-size:12px;margin:0 0 6px">Kleingedrucktes groß sehen – zeigt das Kamerabild vergrößert (z. B. Beipackzettel).</div>
-  <button class="big" onclick="openLupe()">🔍 Lupe öffnen</button>
+  <button class="big" onclick="openLupe()">🔬 Lupe öffnen – näher ranzoomen</button>
   <div style="height:1px;background:var(--line);margin:16px 0"></div>
   <div style="font-weight:700;margin:0 0 6px">🛒 Einkaufsliste</div>
   <div class="inrow"><input id="shopIn" placeholder="z. B. Milch"><button class="mic" onclick="addShop()" style="width:auto;padding:0 16px;color:#fff;background:var(--accent2)">+</button></div>
@@ -436,6 +436,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🔬 Lupe klarer: Mikroskop-Symbol, große Zoom-Anzeige (z.B. 2.0×) und Hinweis zum Ranzoomen.<br>
     • 🧒 Kinder-Sparte jetzt in der eingestellten Sprache: eigene Lieder, Märchen und Hörspiele je Sprache (nicht übersetzt, sondern echte aus dem Land).<br>
     • Wecker mit Weckton zum Aussuchen (Klingelton, dein Radio-Sender oder Piepton) und Testton-Knopf.<br>
     • Umrechner: Zieleinheit wählbar (Esslöffel, Teelöffel, Tassen, Liter) – und zurück in Milliliter.<br>
@@ -515,6 +516,10 @@
 <div id="lupe" style="position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column;overflow:hidden">
   <video id="lupeVid" autoplay playsinline muted style="flex:1;width:100%;object-fit:cover;transform-origin:center center"></video>
   <div id="lupeErr" style="color:#fff;text-align:center;padding:24px;display:none;font-size:16px;line-height:1.5"></div>
+  <div style="position:absolute;top:64px;left:0;right:0;text-align:center;pointer-events:none">
+    <div id="lupeFac" style="display:inline-block;background:rgba(0,0,0,.6);color:#fff;border-radius:20px;padding:6px 16px;font-size:22px;font-weight:800">🔬 1.5×</div>
+    <div style="color:#fff;font-size:14px;margin-top:8px;text-shadow:0 1px 3px #000">Mit + / − oder dem Regler näher ranzoomen</div>
+  </div>
   <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px;gap:8px">
     <button onclick="lupeLight()" style="background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700">💡 Licht</button>
     <button onclick="closeLupe()" style="background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700">✕ Schließen</button>
@@ -536,7 +541,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v6.7 · Stand 29.12.2026";
+var APP_VERSION="v6.8 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -762,7 +767,7 @@ function openLupe(){ var o=document.getElementById('lupe'); o.style.display="fle
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ err.textContent="Kamera wird hier nicht unterstützt."; err.style.display="block"; return; }
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}}).then(function(s){ _lupeStream=s; var v=document.getElementById('lupeVid'); v.srcObject=s; try{ var p=v.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} try{ _lupeTrack=s.getVideoTracks()[0]; }catch(e){} }).catch(function(){ err.textContent="Kamera nicht verfügbar. Bitte beim Öffnen den Kamera-Zugriff erlauben."; err.style.display="block"; }); }
 function closeLupe(){ try{ if(_lupeStream) _lupeStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} _lupeStream=null; _lupeTrack=null; var v=document.getElementById('lupeVid'); try{ v.srcObject=null; }catch(e){} document.getElementById('lupe').style.display="none"; }
-function lupeApply(){ var v=document.getElementById('lupeVid'); if(v) v.style.transform="scale("+_lupeZoom+")"; var r=document.getElementById('lupeRange'); if(r) r.value=_lupeZoom; }
+function lupeApply(){ var v=document.getElementById('lupeVid'); if(v) v.style.transform="scale("+_lupeZoom+")"; var r=document.getElementById('lupeRange'); if(r) r.value=_lupeZoom; var f=document.getElementById('lupeFac'); if(f) f.textContent="🔬 "+(Math.round(_lupeZoom*10)/10)+"×"; }
 function lupeSet(x){ _lupeZoom=parseFloat(x)||1; lupeApply(); }
 function lupeZoom(d){ _lupeZoom=Math.min(5,Math.max(1,Math.round((_lupeZoom+d*0.5)*10)/10)); lupeApply(); }
 function lupeFreeze(){ var v=document.getElementById('lupeVid'); _lupeFrozen=!_lupeFrozen; var fz=document.getElementById('lupeFz'); if(_lupeFrozen){ try{ v.pause(); }catch(e){} if(fz) fz.textContent="Weiter"; } else { try{ var p=v.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} if(fz) fz.textContent="Standbild"; } }
