@@ -445,6 +445,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • ⭐ Favoriten jetzt nach Sparten: 🎵 Musik, 🌍 Länder und 😄 Witze getrennt. Länder lassen sich mit „Dieses Land merken" speichern.<br>
     • 💊 Tabletten-Erinnerung mit Bestätigung: großer Knopf „✅ Genommen" – und wenn keiner drückt, meldet sich die App nach 5 Minuten nochmal.<br>
     • ✉️ Rückmeldung: Sterne zum Bewerten und ein Hinweis, dass ehrliche Kritik und Lob gleichermaßen willkommen sind.<br>
     • 🏠 Navi-Schnellziele: „Nach Hause" (einmal tippen), Lieblingsziele (Mama, Arzt …) und „🅿️ Parkplatz merken / Zum Parkplatz".<br>
@@ -634,7 +635,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v7.8 · Stand 29.12.2026";
+var APP_VERSION="v7.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1304,9 +1305,14 @@ var GTAGS={
 function viewGenre(){ renderTiles("Sparten – tipp auf eine Richtung.", Object.keys(GTAGS).map(function(k){ return [k, "", "ge:"+k]; })); }
 // ---- Favoriten ----
 function viewFav(){
-  var lbl=(window.MYNAME||"Meine")+"-Muke", f=getFav();
-  if(!f.length){ document.getElementById('view').innerHTML='<div class="note"><b>'+esc(lbl)+'</b> – deine eigene Ecke. Tipp bei einem Sender rechts auf den <b>Stern</b>, dann liegt er hier. Was dir nicht gefällt, nimmst du über den Stern wieder raus.</div>'; return; }
-  renderStations("★ "+lbl, f, null, true);
+  var lbl=(window.MYNAME||"Meine")+"-Muke"; var f=getFav(); var lands=getFavLand(); var jokes=(typeof getJF==="function"?getJF():[]);
+  var view=document.getElementById('view');
+  if(!f.length && !lands.length && !jokes.length){ view.innerHTML=startBarHTML()+'<div class="note"><b>'+esc(lbl)+'</b> – deine eigene Ecke, nach Sparten sortiert. Tipp bei einem Sender auf den <b>Stern</b> (🎵 Musik), bei einem Land auf „Dieses Land merken“ (🌍 Länder) oder bei einem Witz auf „Merken“ (😄 Witze).</div>'; return; }
+  var html=startBarHTML()+'<div class="hd">★ '+esc(lbl)+'</div>';
+  if(f.length){ html+='<div style="font-weight:800;font-size:16px;margin:10px 0 4px">🎵 Musik</div>'+stationsHTML(f,true); }
+  if(lands.length){ html+='<div style="font-weight:800;font-size:16px;margin:14px 0 4px">🌍 Länder</div>'; for(var i=0;i<lands.length;i++){ html+='<div class="row"><button class="star on" onclick="delFavLand('+i+')" title="entfernen">★</button><div class="nm"><b>'+esc(lands[i].name)+'</b></div><button class="play" onclick="openTile(&quot;'+(""+lands[i].key).replace(/'/g,"").replace(/"/g,"")+'&quot;)">▶</button></div>'; } }
+  if(jokes.length){ html+='<div style="font-weight:800;font-size:16px;margin:14px 0 4px">😄 Witze</div>'; for(var j=0;j<jokes.length;j++){ html+='<div class="wish"><b>'+esc(jokes[j])+'</b> <small style="color:#ff8f9a;cursor:pointer" onclick="delJF('+j+');viewFav()">· löschen</small></div>'; } }
+  view.innerHTML=html; try{ setNavList(f); }catch(e){}
 }
 
 function renderTiles(note, items){
@@ -1328,13 +1334,13 @@ async function openTile(key){
     if(!ok && FB_DE[rest]) dout=FB_DE[rest];
     renderStations(rest+(ok?"":" (Offline)"), dout, function(){setTab('de');});
   }
-  else if(kind==="wf"){ var c=FB_WORLD.find(function(x){return x.code===rest;}); renderStations(c?c.name:rest, c?c.st:[], function(){setTab('world');}); }
+  else if(kind==="wf"){ var c=FB_WORLD.find(function(x){return x.code===rest;}); renderStations(c?c.name:rest, c?c.st:[], function(){setTab('world');}, false, "wf:"+rest); }
   else if(kind==="wc"){
     var parts=rest.split("|"), code=parts[0], name=parts[1]||code;
     loading("Lade Sender …");
     try{ var list=await rbGet("/json/stations/bycountrycodeexact/"+encodeURIComponent(code)+"?hidebroken=true&order=votes&reverse=true&limit=250");
-      renderStations(name, list.filter(function(st){return playable(stUrl(st));}).map(function(st){return [stName(st),stUrl(st)];}), function(){setTab('world');});
-    }catch(e){ renderStations(name, [], function(){setTab('world');}); }
+      renderStations(name, list.filter(function(st){return playable(stUrl(st));}).map(function(st){return [stName(st),stUrl(st)];}), function(){setTab('world');}, false, "wc:"+code+"|"+name);
+    }catch(e){ renderStations(name, [], function(){setTab('world');}, false, "wc:"+code+"|"+name); }
   }
   else if(kind==="lg"){
     loading("Lade Sender …");
@@ -1403,9 +1409,11 @@ function navRenderHist(){ var box=document.getElementById('navHistBox'); if(!box
 function navUseHist(i){ try{ var h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); if(h[i]){ _navData=h[i]; navShowGo(); } }catch(e){} }
 function navMapPreview(addr){ var box=document.getElementById('navMap'); if(!box) return; box.style.display="none"; box.innerHTML=""; try{ fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(addr)).then(function(r){return r.json();}).then(function(j){ if(j&&j[0]){ var la=parseFloat(j[0].lat), lo=parseFloat(j[0].lon); var bb=(lo-0.01)+","+(la-0.008)+","+(lo+0.01)+","+(la+0.008); box.innerHTML='<iframe title="Karte" style="width:100%;height:100%;border:0" src="https://www.openstreetmap.org/export/embed.html?bbox='+bb+'&layer=mapnik&marker='+la+','+lo+'"></iframe>'; box.style.display="block"; } }).catch(function(){}); }catch(e){} }
 
-function renderStations(title, list, back, isFavView){
+function renderStations(title, list, back, isFavView, landKey){
   backFn=back;
-  var html=(back?'<div class="listtop"><button class="back" onclick="backFn()">‹ '+tr2("Zurück","Back","Retour","Indietro","Atrás","Terug","Voltar")+'</button><button class="back" onclick="goTop()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>':'')+'<div class="hd">'+esc(title)+'</div>'+stationsHTML(list,isFavView);
+  var landBtn="";
+  if(landKey){ _landBtnKey=landKey; _landBtnName=title; var on=isFavLand(landKey); landBtn='<button class="big '+(on?"":"ghost")+'" style="margin:0 0 10px" onclick="landBtnTap(this)">'+(on?"⭐ Land gemerkt – tippen zum Entfernen":"⭐ Dieses Land merken")+'</button>'; } else { _landBtnKey=null; }
+  var html=(back?'<div class="listtop"><button class="back" onclick="backFn()">‹ '+tr2("Zurück","Back","Retour","Indietro","Atrás","Terug","Voltar")+'</button><button class="back" onclick="goTop()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>':'')+'<div class="hd">'+esc(title)+'</div>'+landBtn+stationsHTML(list,isFavView);
   document.getElementById('view').innerHTML=html;
   setNavList(list);
   try{ highlightActive(); }catch(e){}
@@ -1418,6 +1426,15 @@ function isFav(u){ return getFav().some(function(x){ return x[1]===u; }); }
 function toggleFav(n,u){ var f=getFav(),i=f.findIndex(function(x){return x[1]===u;}); if(i>=0) f.splice(i,1); else f.unshift([n,u]); setFav(f); }
 function favTap(btn,inFav){ var u=decodeURIComponent(btn.getAttribute('data-u')),n=decodeURIComponent(btn.getAttribute('data-n')); toggleFav(n,u);
   if(inFav) viewFav(); else { var on=isFav(u); btn.className="star "+(on?"on":""); btn.textContent=on?"★":"☆"; } }
+var LS_FAVLAND="miroRadio_favland";
+function getFavLand(){ try{ return JSON.parse(localStorage.getItem(LS_FAVLAND)||"[]"); }catch(e){ return []; } }
+function setFavLand(a){ try{ localStorage.setItem(LS_FAVLAND, JSON.stringify(a)); }catch(e){} }
+function isFavLand(key){ return getFavLand().some(function(x){ return x.key===key; }); }
+function toggleFavLand(name,key){ var a=getFavLand(), i=-1; for(var j=0;j<a.length;j++){ if(a[j].key===key){ i=j; break; } } if(i>=0) a.splice(i,1); else a.unshift({name:name,key:key}); setFavLand(a); }
+var _landBtnKey=null,_landBtnName=null;
+function landBtnTap(btn){ if(!_landBtnKey) return; toggleFavLand(_landBtnName,_landBtnKey); var on=isFavLand(_landBtnKey); btn.className="big "+(on?"":"ghost"); btn.textContent=on?"⭐ Land gemerkt – tippen zum Entfernen":"⭐ Dieses Land merken"; }
+function delFavLand(i){ var a=getFavLand(); a.splice(i,1); setFavLand(a); viewFav(); }
+
 
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
