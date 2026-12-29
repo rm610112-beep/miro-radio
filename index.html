@@ -465,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 👋 Namensabfrage beim ersten Freischalten (Vorname/Spitzname, Ort freiwillig) – nur für den Macher, damit er bei Problemen gezielt helfen kann.<br>
     • 🇦🇱 Albanisch (Shqip) als Sprache: Bedienung, Übersicht, Rückmeldung und eigene Witze auf Albanisch. (Lange Hilfe-Texte folgen noch.)<br>
     • 📳 Eigene Seite: im Bearbeiten-Modus wackeln jetzt auch die Zeilen. Verschieben mit ◀▶, Ordner per Ziehen am Griff ≡.<br>
     • 🏷️ Neuer Name oben: „MIRO Radio & Co." – und ein Tipp aufs Logo bringt dich zur Startseite (zweiter Weg nach Hause neben dem 🏠).<br>
@@ -614,6 +615,18 @@
   </div>
 </div></div>
 
+<div id="nameAsk" style="position:fixed;inset:0;z-index:96;background:linear-gradient(160deg,#0e1116,#15202b);display:none;align-items:center;justify-content:center;padding:22px">
+  <div style="width:100%;max-width:400px;text-align:center">
+    <div style="font-size:46px">👋</div>
+    <div style="font-size:21px;font-weight:800;margin:6px 0 4px">Wie heißt du?</div>
+    <div class="muted" style="font-size:14px;margin-bottom:14px;line-height:1.5">Ein Vorname oder Spitzname reicht. So weiß der Macher, wer du bist, und kann dir bei Problemen gezielt helfen. Das sieht nur er.</div>
+    <input id="nameAskName" placeholder="Vorname oder Spitzname" style="width:100%;font-size:17px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);margin-bottom:8px">
+    <input id="nameAskOrt" placeholder="Ort (freiwillig)" style="width:100%;font-size:16px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);margin-bottom:12px">
+    <button class="big" onclick="nameSave()">Weiter</button>
+    <button class="big ghost" onclick="nameSkip()">Überspringen</button>
+  </div>
+</div>
+
 <div class="sheet" id="tvSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>📺 Fernsehen</h3>
   <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Tipp an, dann öffnet sich die passende Fernseh-App direkt beim Live-TV. Dort suchst du den Sender aus.</div>
@@ -681,7 +694,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.0 · Stand 29.12.2026";
+var APP_VERSION="v9.1 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -713,6 +726,11 @@ function trialBarUpdate(){ try{ var tb=document.getElementById('trialBar'); if(!
 var CC_BASE="https://miro-code-center.rm610112.workers.dev";
 function deviceId(){ try{ var d=localStorage.getItem("miroRadio_device"); if(!d){ d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); localStorage.setItem("miroRadio_device",d); } return d; }catch(e){ return "d0"; } }
 function connErr(err){ if(err) err.textContent="Gerade keine Verbindung zum Server. Bitte kurz später nochmal."; }
+function askName(code){ try{ if(localStorage.getItem('miroNameAsked')==='1') return; }catch(e){} _nameCode=code; var el=document.getElementById('nameAsk'); if(el){ var n=document.getElementById('nameAskName'); if(n) n.value=""; var o=document.getElementById('nameAskOrt'); if(o) o.value=""; el.style.display="flex"; try{ n.focus(); }catch(e){} } }
+var _nameCode="";
+function nameApply(nm){ nm=(nm||"").trim().slice(0,40); if(nm){ setStoredName(nm); window.MYNAME=nm; try{ var h=document.getElementById('hello'); if(h) h.innerHTML="Hallo <b>"+esc(nm)+"</b> – schön, dass du da bist. <span style=\"opacity:.55;white-space:nowrap\">· "+APP_VERSION+"</span>"; var fv=document.getElementById('tab_fav'); if(fv) fv.textContent="★ "+nm+"-Muke"; }catch(e){} } }
+function nameSave(){ var nm=(document.getElementById('nameAskName').value||"").trim(); var ort=(document.getElementById('nameAskOrt').value||"").trim().slice(0,60); try{ localStorage.setItem('miroNameAsked','1'); }catch(e){} document.getElementById('nameAsk').style.display="none"; if(!nm){ return; } nameApply(nm); try{ var body="🔑 Zugang freigeschaltet — Name: "+nm+(ort?(", Ort: "+ort):"")+" — Code: "+(_nameCode||"?"); fetch(CC_BASE+"/feedback",{method:"POST",headers:{"content-type":"text/plain"},body:body}).catch(function(){}); }catch(e){} }
+function nameSkip(){ try{ localStorage.setItem('miroNameAsked','1'); }catch(e){} document.getElementById('nameAsk').style.display="none"; }
 function tryUnlock(){
   var v=(document.getElementById('codeIn').value||"").trim();
   var err=document.getElementById('lockErr');
@@ -723,7 +741,7 @@ function tryUnlock(){
   fetch(CC_BASE+"/check?code="+encodeURIComponent(v)+"&device="+encodeURIComponent(deviceId()), {cache:"no-store"})
     .then(function(r){ return r.json(); })
     .then(function(d){ if(done) return; done=true; clearTimeout(to);
-      if(d && d.ok){ try{localStorage.setItem(LS_UNLOCK,v);}catch(e){} setStoredName(d.name||""); window.MYNAME=d.name||""; showApp(v); }
+      if(d && d.ok){ try{localStorage.setItem(LS_UNLOCK,v);}catch(e){} setStoredName(d.name||""); window.MYNAME=d.name||""; showApp(v); if(!d.name && !d.owner){ setTimeout(function(){ try{ askName(v); }catch(e){} }, 500); } }
       else {
         err.textContent = (d&&d.reason==="anderes Handy") ? "Dieser Code wird schon auf einem anderen Handy benutzt." :
                           (d&&d.reason==="gesperrt") ? "Dieser Code ist gesperrt. Bitte beim Macher melden." :
@@ -764,7 +782,7 @@ function reqApproved(code,msg){ try{localStorage.setItem(LS_UNLOCK,code);localSt
   setTimeout(function(){
     // Gerät binden und Namen holen (sicher über das Code-Center), dann App zeigen
     fetch(CC_BASE+"/check?code="+encodeURIComponent(code)+"&device="+encodeURIComponent(deviceId()),{cache:"no-store"})
-      .then(function(r){return r.json();}).then(function(d){ if(d&&d.ok){ setStoredName(d.name||""); window.MYNAME=d.name||""; } showApp(code); })
+      .then(function(r){return r.json();}).then(function(d){ if(d&&d.ok){ setStoredName(d.name||""); window.MYNAME=d.name||""; } showApp(code); if(d&&d.ok&&!d.name&&!d.owner){ setTimeout(function(){ try{ askName(code); }catch(e){} }, 500); } })
       .catch(function(){ showApp(code); });
   }, msg?2800:1300); }
 function resumeReq(){ var id=""; try{ id=localStorage.getItem(LS_REQ)||""; }catch(e){} if(!id) return; var app=document.getElementById('app'); if(app && getComputedStyle(app).display!=="none") return; var st=document.getElementById('reqStatus'); if(st){ st.style.display="block"; st.innerHTML="Deine Anfrage läuft. Warte auf die Freigabe vom Macher …"; } startReqPoll(); }
