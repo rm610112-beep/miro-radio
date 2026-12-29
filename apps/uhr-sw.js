@@ -1,4 +1,4 @@
-var C='miro-uhr-v4';
+var C='miro-uhr-v5';
 var ASSETS=['./uhr.html','./uhr.webmanifest','./uhr-icon-192.png','./uhr-icon-512.png','./keepawake.mp4','./keepawake.webm'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(ASSETS);}).catch(function(){}));self.skipWaiting();});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){if(k!==C)return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
