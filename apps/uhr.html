@@ -12,11 +12,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-  :root{--g1:#5ab0ff;--g2:#b58bff;--g3:#ff93c4;--date:#5ab0ff}
+  :root{--g1:#5ab0ff;--g2:#b58bff;--g3:#ff93c4;--date:#5ab0ff;--cs:1}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
   html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   #screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:20vh;transition:opacity .5s}
-  #clock{font-weight:200;line-height:1;letter-spacing:2px;font-size:23vw;
+  #clock{font-weight:200;line-height:1;letter-spacing:2px;font-size:calc(23vw * var(--cs,1));
     background:linear-gradient(100deg,var(--g1),var(--g2),var(--g3));
     -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
   #date{margin-top:2vh;font-size:6.5vw;font-weight:400;color:var(--date);letter-spacing:1px}
@@ -59,6 +59,8 @@
     <button class="tgl" data-k="batt">Akku</button>
     <button class="tgl" data-k="sec">Sekunden</button>
   </div>
+  <h2>Größe der Uhr</h2>
+  <div class="row" id="sizes"></div>
   <h2>Farbe der Uhr</h2>
   <div class="row" id="themes"></div>
   <h2>Helligkeit</h2>
@@ -82,12 +84,14 @@ var THEMES=[
  {n:'Grün',g:['#52e0a0','#52e0a0','#52e0a0'],d:'#52e0a0'},
  {n:'Gold',g:['#ffd98a','#ffbf5a','#ff9f5a'],d:'#ffd98a'}
 ];
-var DEF={date:true,batt:true,sec:false,theme:0,hell:85,von:8,bis:20};
+var DEF={date:true,batt:true,sec:false,theme:0,hell:85,von:8,bis:20,groesse:1};
+var SIZES=[{n:'Klein',v:0.72},{n:'Mittel',v:1},{n:'Groß',v:1.28}];
 function load(){try{var s=JSON.parse(localStorage.getItem('miroUhr')||'null');if(s)return Object.assign({},DEF,s);}catch(e){}return Object.assign({},DEF);}
 function save(s){try{localStorage.setItem('miroUhr',JSON.stringify(s));}catch(e){}}
 var cfg=load(), battPct=null, lock=null;
 
 function applyTheme(){var t=THEMES[cfg.theme]||THEMES[0];var r=document.documentElement.style;r.setProperty('--g1',t.g[0]);r.setProperty('--g2',t.g[1]);r.setProperty('--g3',t.g[2]);r.setProperty('--date',t.d);}
+function applySize(){document.documentElement.style.setProperty('--cs', cfg.groesse||1);}
 function two(n){return (n<10?'0':'')+n;}
 function inWindow(){var h=new Date().getHours(),v=cfg.von,b=cfg.bis;return b>v?(h>=v&&h<b):(v===b?true:(h>=v||h<b));}
 
@@ -133,6 +137,7 @@ var _pressT=null,_moved=false,_sx=0,_sy=0;
 })();
 function renderSet(){
   ['date','batt','sec'].forEach(function(k){var b=document.querySelector('.tgl[data-k="'+k+'"]');b.className='tgl'+(cfg[k]?' on':'');b.onclick=function(){cfg[k]=!cfg[k];save(cfg);renderSet();tick();};});
+  var szb=document.getElementById('sizes');szb.innerHTML='';SIZES.forEach(function(sz){var b=document.createElement('button');b.className='tgl'+(Math.abs((cfg.groesse||1)-sz.v)<0.01?' on':'');b.textContent=sz.n;b.onclick=function(){cfg.groesse=sz.v;save(cfg);applySize();renderSet();};szb.appendChild(b);});
   var tb=document.getElementById('themes');tb.innerHTML='';THEMES.forEach(function(t,i){var b=document.createElement('button');b.className='sw';b.style.background='linear-gradient(100deg,'+t.g[0]+','+t.g[2]+')';if(i===cfg.theme)b.style.outline='3px solid #fff';b.onclick=function(){cfg.theme=i;save(cfg);applyTheme();renderSet();};tb.appendChild(b);});
   var h=document.getElementById('hell');h.value=cfg.hell;h.oninput=function(){cfg.hell=+this.value;save(cfg);tick();};
   var v=document.getElementById('von'),bb=document.getElementById('bis');
@@ -141,6 +146,7 @@ function renderSet(){
 }
 
 applyTheme();
+applySize();
 tick();
 setInterval(tick,1000);
 try{keepAwake();}catch(e){}
