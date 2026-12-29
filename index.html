@@ -111,17 +111,17 @@
   <div class="box">
     <div class="biglogo">📻</div>
     <h2>MIRO Radio</h2>
-    <p>Bitte freischalten. Gib deinen persönlichen Code ein,<br>dann wird die App auf diesem Gerät freigeschaltet.</p>
+    <p data-i18n-html="lock_sub">Bitte freischalten. Gib deinen persönlichen Code ein,<br>dann wird die App auf diesem Gerät freigeschaltet.</p>
     <div id="trialNote" style="display:none;background:#2a2320;border:1px solid #6b4a1e;border-radius:11px;padding:11px 13px;color:#f0c98a;font-size:14px;line-height:1.5;margin:0 0 16px;">Dein <b>kostenloser Testtag</b> ist vorbei. 🎵<br>Ab jetzt brauchst du einen Code, um MIRO Radio weiter zu hören.</div>
     <input id="codeIn" inputmode="numeric" maxlength="6" placeholder="––––––" autocomplete="off">
     <div id="lockErr"></div>
-    <button id="unlockBtn" class="big" style="margin-top:14px;">Jetzt freischalten</button>
+    <button id="unlockBtn" class="big" style="margin-top:14px;" data-i18n="unlock">Jetzt freischalten</button>
     <div id="reqBox" style="margin-top:18px;">
-      <div style="color:#9db0c2;font-size:13px;margin-bottom:6px">Noch keinen Code?</div>
-      <button class="big ghost" onclick="openRequest()">Code anfragen</button>
+      <div style="color:#9db0c2;font-size:13px;margin-bottom:6px" data-i18n="nocode">Noch keinen Code?</div>
+      <button class="big ghost" onclick="openRequest()" data-i18n="reqcode">Code anfragen</button>
       <div id="reqForm" style="display:none;margin-top:10px;text-align:left;">
-        <input id="reqName" placeholder="Dein Name" style="width:100%;font-size:17px;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--txt);margin-bottom:8px">
-        <button class="big" onclick="sendRequest()">Anfrage senden</button>
+        <input id="reqName" placeholder="Dein Name" data-i18n-ph="yourname" style="width:100%;font-size:17px;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--txt);margin-bottom:8px">
+        <button class="big" onclick="sendRequest()" data-i18n="sendreq">Anfrage senden</button>
         <div style="color:#9db0c2;font-size:12px;margin-top:6px">Du gibst nur deinen Namen ein. Der Macher gibt dich frei – die App schaltet sich dann von selbst frei.</div>
       </div>
       <div id="reqStatus" style="display:none;margin-top:10px;color:#9db0c2;font-size:14px;line-height:1.5"></div>
@@ -326,9 +326,21 @@
 </div></div>
 
 <div class="sheet" id="setSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
-  <h3>⚙️ Einstellungen</h3>
+  <h3 data-i18n="settings">⚙️ Einstellungen</h3>
   <label class="toggle" style="font-size:17px;color:var(--txt);font-weight:600"><input type="checkbox" id="bigChk" onchange="toggleBig()" style="width:22px;height:22px"> 🔎 Alles groß (gut lesbar)</label>
   <div class="muted" style="margin:2px 0 16px">Vergrößert die ganze App – praktisch, wenn die Schrift zu klein ist.</div>
+  <div style="height:1px;background:var(--line);margin:14px 0"></div>
+  <div style="font-weight:700;margin:0 0 6px">🌐 Sprache / Language</div>
+  <div id="langBtns" class="inrow" style="flex-wrap:wrap;gap:6px">
+    <button class="mic" data-l="de" onclick="setLang('de')" style="width:auto;padding:0 12px">Deutsch</button>
+    <button class="mic" data-l="en" onclick="setLang('en')" style="width:auto;padding:0 12px">English</button>
+    <button class="mic" data-l="fr" onclick="setLang('fr')" style="width:auto;padding:0 12px">Français</button>
+    <button class="mic" data-l="it" onclick="setLang('it')" style="width:auto;padding:0 12px">Italiano</button>
+    <button class="mic" data-l="es" onclick="setLang('es')" style="width:auto;padding:0 12px">Español</button>
+    <button class="mic" data-l="nl" onclick="setLang('nl')" style="width:auto;padding:0 12px">Nederlands</button>
+    <button class="mic" data-l="pt" onclick="setLang('pt')" style="width:auto;padding:0 12px">Português</button>
+  </div>
+  <div class="muted" style="font-size:12px;margin:6px 0 0">Beim ersten Öffnen stellt sich die App auf die Sprache des Handys ein – hier kannst du sie jederzeit ändern. Die wichtigsten Texte sind übersetzt, weitere folgen.</div>
   <div style="height:1px;background:var(--line);margin:14px 0"></div>
   <div style="font-weight:700;margin:0 0 4px">🆘 SOS · Notfall</div>
   <div class="muted" style="margin-bottom:8px">Für den roten SOS-Knopf. Trag so viele Notfall-Kontakte ein, wie du willst.</div>
@@ -430,7 +442,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.4 · Stand 29.12.2026";
+var APP_VERSION="v4.5 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -527,6 +539,29 @@ function lockNow(expired){
   var n=document.getElementById('trialNote');
   if(expired && n){ n.style.display="block"; }
 }
+// ===== Sprachen / Languages (Deutsch = Grundlage) =====
+var LS_LANG="miroRadio_lang";
+var T={
+ de:{},
+ en:{ lock_sub:"Please unlock. Enter your personal code,<br>then the app is unlocked on this device.", unlock:"Unlock now", nocode:"No code yet?", reqcode:"Request a code", yourname:"Your name", sendreq:"Send request", settings:"⚙️ Settings" },
+ fr:{ lock_sub:"Veuillez déverrouiller. Saisissez votre code personnel,<br>l'application sera activée sur cet appareil.", unlock:"Déverrouiller", nocode:"Pas encore de code ?", reqcode:"Demander un code", yourname:"Votre nom", sendreq:"Envoyer la demande", settings:"⚙️ Réglages" },
+ it:{ lock_sub:"Sblocca l'app. Inserisci il tuo codice personale,<br>l'app verrà attivata su questo dispositivo.", unlock:"Sblocca ora", nocode:"Non hai un codice?", reqcode:"Richiedi un codice", yourname:"Il tuo nome", sendreq:"Invia richiesta", settings:"⚙️ Impostazioni" },
+ es:{ lock_sub:"Desbloquea la app. Introduce tu código personal,<br>y la app se activará en este dispositivo.", unlock:"Desbloquear", nocode:"¿Aún sin código?", reqcode:"Solicitar un código", yourname:"Tu nombre", sendreq:"Enviar solicitud", settings:"⚙️ Ajustes" },
+ nl:{ lock_sub:"Ontgrendel de app. Voer je persoonlijke code in,<br>dan wordt de app op dit apparaat vrijgeschakeld.", unlock:"Nu ontgrendelen", nocode:"Nog geen code?", reqcode:"Code aanvragen", yourname:"Je naam", sendreq:"Verzoek versturen", settings:"⚙️ Instellingen" },
+ pt:{ lock_sub:"Desbloqueia a app. Introduz o teu código pessoal,<br>e a app é ativada neste dispositivo.", unlock:"Desbloquear", nocode:"Ainda sem código?", reqcode:"Pedir um código", yourname:"O teu nome", sendreq:"Enviar pedido", settings:"⚙️ Definições" }
+};
+function supLang(c){ return T.hasOwnProperty(c); }
+function getLang(){ try{ var s=localStorage.getItem(LS_LANG); if(s&&supLang(s)) return s; }catch(e){} var n=((navigator.language||navigator.userLanguage||"de").slice(0,2)).toLowerCase(); return supLang(n)?n:"de"; }
+function tr(k,lang){ lang=lang||getLang(); var d=T[lang]||{}; return (k in d)?d[k]:(T.de[k]||""); }
+function applyLang(lang){ lang=lang||getLang(); try{
+  var a=document.querySelectorAll('[data-i18n]'); for(var i=0;i<a.length;i++){ var k=a[i].getAttribute('data-i18n'); var v=tr(k,lang); if(v) a[i].textContent=v; }
+  var b=document.querySelectorAll('[data-i18n-html]'); for(var j=0;j<b.length;j++){ var k2=b[j].getAttribute('data-i18n-html'); var v2=tr(k2,lang); if(v2) b[j].innerHTML=v2; }
+  var c=document.querySelectorAll('[data-i18n-ph]'); for(var m=0;m<c.length;m++){ var k3=c[m].getAttribute('data-i18n-ph'); var v3=tr(k3,lang); if(v3) c[m].setAttribute('placeholder',v3); }
+  try{ document.documentElement.lang=lang; }catch(e){}
+}catch(e){} }
+function renderLangButtons(){ try{ var cur=getLang(); var box=document.getElementById('langBtns'); if(!box) return; var bs=box.querySelectorAll('button'); for(var i=0;i<bs.length;i++){ var on=bs[i].getAttribute('data-l')===cur; bs[i].style.outline=on?'2px solid var(--accent)':'none'; bs[i].style.outlineOffset='1px'; } }catch(e){} }
+function setLang(code){ if(!supLang(code)) code="de"; try{ localStorage.setItem(LS_LANG,code); }catch(e){} applyLang(code); renderLangButtons(); }
+
 // ===== Lupe (Kamera-Vergrößerung) =====
 var _lupeStream=null, _lupeTrack=null, _lupeZoom=1.5, _lupeFrozen=false, _lupeTorchOn=false;
 function openLupe(){ var o=document.getElementById('lupe'); o.style.display="flex"; var err=document.getElementById('lupeErr'); err.style.display="none"; _lupeFrozen=false; _lupeTorchOn=false; _lupeZoom=1.5; lupeApply(); var fz=document.getElementById('lupeFz'); if(fz) fz.textContent="Standbild";
@@ -578,7 +613,7 @@ function playStationForAlarm(a){ var u=a.url||curUrl; var n=a.name||curName; if(
 function startRingtone(){ stopAlarmSound(); try{ _ringCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ringCtx=null; } if(!_ringCtx){ beep(); return; } var notes=[660,880,660,0,880,990,880,0]; var i=0; function play(){ var f=notes[i%notes.length]; i++; if(f>0){ try{ var o=_ringCtx.createOscillator(), g=_ringCtx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(_ringCtx.destination); var t=_ringCtx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.33); o.start(t); o.stop(t+0.35); }catch(e){} } } play(); _ringInt=setInterval(play, 350); }
 function stopAlarmSound(){ if(_ringInt){ clearInterval(_ringInt); _ringInt=null; } if(_ringCtx){ try{ _ringCtx.close(); }catch(e){} _ringCtx=null; } try{ if(typeof audio!=="undefined" && getAlarm() && getAlarm().sound==="radio") audio.pause(); }catch(e){} }
 
-function _init(){ startApp(); try{ resumeReq(); }catch(e){} try{ var a=getAlarm(); if((a&&a.on) || getMeds().length) startAlarmLoop(); renderAlarmInfo(); }catch(e){} }
+function _init(){ try{ applyLang(getLang()); }catch(e){} startApp(); try{ resumeReq(); }catch(e){} try{ var a=getAlarm(); if((a&&a.on) || getMeds().length) startAlarmLoop(); renderAlarmInfo(); }catch(e){} }
 if(document.readyState==="complete"){ _init(); } else { window.addEventListener("load", _init); }
 
 // ===== Radio-Verzeichnis (live) =====
@@ -963,7 +998,7 @@ function sendFeedback(){
 var LS_BIG="miroRadio_big";
 function isBig(){ try{ return localStorage.getItem(LS_BIG)==="1"; }catch(e){ return false; } }
 function applyBig(on){ try{ document.documentElement.style.zoom = on ? "1.18" : ""; }catch(e){} }
-function openSettings(){ var c=document.getElementById('bigChk'); if(c) c.checked=isBig(); var v=document.getElementById('setVer'); if(v) v.textContent=APP_VERSION; try{ renderSOScList(); }catch(e){} var w=document.getElementById('waNum'); if(w) w.value=getWA(); document.getElementById('setSheet').style.display="flex"; }
+function openSettings(){ var c=document.getElementById('bigChk'); if(c) c.checked=isBig(); var v=document.getElementById('setVer'); if(v) v.textContent=APP_VERSION; try{ renderSOScList(); }catch(e){} var w=document.getElementById('waNum'); if(w) w.value=getWA(); try{ renderLangButtons(); }catch(e){} document.getElementById('setSheet').style.display="flex"; }
 function closeSettings(){ document.getElementById('setSheet').style.display="none"; }
 function toggleBig(){ var on=document.getElementById('bigChk').checked; try{ localStorage.setItem(LS_BIG, on?"1":"0"); }catch(e){} applyBig(on); }
 
