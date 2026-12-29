@@ -122,6 +122,13 @@
   .startdots{ display:flex; gap:8px; justify-content:center; padding:10px 0 calc(14px + env(safe-area-inset-bottom)); }
   .startdots .d{ width:9px; height:9px; border-radius:50%; background:#36414d; }
   .startdots .d.on{ background:var(--accent); }
+  @keyframes jig{ 0%{transform:rotate(-2.2deg)} 50%{transform:rotate(2.2deg)} 100%{transform:rotate(-2.2deg)} }
+  .tile2.jiggle{ animation:jig .28s ease-in-out infinite; }
+  .tile2.dragging{ opacity:.5; }
+  .tile2.dropt{ box-shadow:0 0 0 3px var(--accent2); }
+  .tile2 .mini{ display:grid; grid-template-columns:1fr 1fr; gap:2px; font-size:15px; line-height:1; }
+  #folderOv{ position:fixed; inset:0; z-index:42; background:rgba(0,0,0,.6); display:none; align-items:flex-end; }
+  #folderOv .fp{ background:var(--bg2); width:100%; max-width:620px; margin:0 auto; border-radius:18px 18px 0 0; padding:16px 16px calc(20px + env(safe-area-inset-bottom)); max-height:80vh; overflow:auto; }
   .wheelwrap{ display:flex; flex-direction:column; align-items:center; }
   .wheel{ position:relative; width:300px; height:300px; margin:6px auto 2px; touch-action:pan-y; }
   .wheeltile{ position:absolute; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:16px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--txt); font-size:11px; font-weight:700; text-align:center; transition:transform .25s ease, box-shadow .25s ease, background .25s ease; }
@@ -486,7 +493,7 @@
 <div id="start">
   <div class="startbar">
     <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio</span>
-    <span style="display:flex;gap:6px"><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
   <div class="startpages" id="startPages">
     <section class="startpage" data-p="0"><div id="startMain"></div></section>
@@ -494,6 +501,11 @@
   </div>
   <div class="startdots" id="startDots"></div>
 </div>
+
+<div id="folderOv"><div class="fp">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b id="folderName" style="font-size:18px"></b><button class="sbtn" onclick="closeFolder()">✕</button></div>
+  <div id="folderBody" class="tilegrid"></div>
+</div></div>
 
 <audio id="audio" preload="none"></audio>
 
@@ -521,7 +533,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v6.0 · Stand 29.12.2026";
+var APP_VERSION="v6.1 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -772,29 +784,73 @@ function wheelLayout(){ var n=START_TILES.length, R=118, cx=150, cy=150, step=36
 function wheelTurn(d){ _wheelRot-=d*(360/START_TILES.length); wheelLayout(); }
 function wheelOpenFront(){ tileGo(START_TILES[wheelFront()].id); }
 function wheelTap(i){ if(i===wheelFront()){ tileGo(START_TILES[i].id); } else { _wheelRot=-i*(360/START_TILES.length); wheelLayout(); } }
+var LS_MY2="miroRadio_my2";
+function getMy2(){ try{ var a=JSON.parse(localStorage.getItem(LS_MY2)||"null"); if(a&&a.length!==undefined) return a; }catch(e){} var ids=getMyTiles(); return ids.map(function(id){ return {type:"tile",id:id}; }); }
+function setMy2(a){ try{ localStorage.setItem(LS_MY2, JSON.stringify(a)); }catch(e){} }
+function myHasTile(id){ var a=getMy2(); for(var i=0;i<a.length;i++){ if(a[i].type==="tile"&&a[i].id===id) return true; if(a[i].type==="folder"&&a[i].ids.indexOf(id)>=0) return true; } return false; }
+function folderMiniHTML(it){ var h='<div class="mini">'; for(var i=0;i<Math.min(4,it.ids.length);i++){ var t=tileById(it.ids[i]); h+='<span>'+(t?t.e:"·")+'</span>'; } h+='</div>'; return h; }
 function renderMy(){
-  var box=document.getElementById('startMy'); if(!box) return; var my=getMyTiles();
+  var box=document.getElementById('startMy'); if(!box) return; var my=getMy2();
   if(_startEdit){
-    var h='<div style="font-weight:700;margin:4px 0 6px">Deine Reihenfolge (mit ◀ ▶ verschieben)</div>';
+    var h='<div class="ph">Alles wackelt. Mit ◀ ▶ verschieben, mit ✕ entfernen. Eine Kachel am Griff ≡ auf eine andere ziehen = Ordner.</div>';
     if(!my.length){ h+='<div class="ph">Noch leer – unten etwas hinzufügen.</div>'; }
-    for(var i=0;i<my.length;i++){ var tt=tileById(my[i]); if(!tt) continue; h+='<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px"><span style="font-size:22px">'+tt.e+'</span><span style="flex:1;font-weight:700">'+tt.t+'</span><button class="sbtn" onclick="myMove('+i+',-1)">◀</button><button class="sbtn" onclick="myMove('+i+',1)">▶</button><button class="sbtn" onclick="myRemove(\''+tt.id+'\')">✕</button></div>'; }
+    for(var i=0;i<my.length;i++){ var it=my[i];
+      var label = it.type==="folder" ? ("📁 "+esc(it.name||"Ordner")+" ("+it.ids.length+")") : (function(){ var t=tileById(it.id); return t?(t.e+"  "+t.t):"?"; })();
+      h+='<div class="myrow jiggle" data-i="'+i+'" style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px">'+
+         '<span class="drag" data-i="'+i+'" style="font-size:20px;cursor:grab;touch-action:none;padding:0 4px">≡</span>'+
+         '<span style="flex:1;font-weight:700">'+label+'</span>'+
+         (it.type==="folder"?'<button class="sbtn" onclick="renameFolder('+i+')">✎</button><button class="sbtn" onclick="dissolveFolder('+i+')">Auflösen</button>':'')+
+         '<button class="sbtn" onclick="myMove('+i+',-1)">◀</button><button class="sbtn" onclick="myMove('+i+',1)">▶</button>'+
+         '<button class="sbtn" onclick="myRemoveAt('+i+')">✕</button></div>'; }
     h+='<div style="font-weight:700;margin:14px 0 6px">Hinzufügen (mit ☆)</div><div class="tilegrid">';
-    for(var j=0;j<START_TILES.length;j++){ if(my.indexOf(START_TILES[j].id)<0){ h+=tileHTML(START_TILES[j], "☆"); } }
+    for(var j=0;j<START_TILES.length;j++){ if(!myHasTile(START_TILES[j].id)){ h+=tileHTML(START_TILES[j], "☆"); } }
     h+='</div>';
-    box.innerHTML=h;
+    box.innerHTML=h; setupMyDrag();
   } else {
     if(!my.length){ box.innerHTML='<div class="ph">Noch leer. Tippe oben auf „Bearbeiten" und füge mit ☆ deine Kacheln hinzu.</div>'; return; }
-    var h2='<div class="tilegrid">'; for(var k=0;k<my.length;k++){ var t2=tileById(my[k]); if(t2) h2+=tileHTML(t2, null); } h2+='</div>'; box.innerHTML=h2;
+    var h2='<div class="tilegrid">';
+    for(var k=0;k<my.length;k++){ var it2=my[k];
+      if(it2.type==="folder"){ h2+='<button class="tile2" onclick="openFolder('+k+')"><span class="mini">'+folderMiniHTML(it2).replace('<div class="mini">','').replace('</div>','')+'</span><span>'+esc(it2.name||"Ordner")+'</span></button>'; }
+      else { var t3=tileById(it2.id); if(t3) h2+=tileHTML(t3, null); } }
+    h2+='</div>'; box.innerHTML=h2;
   }
 }
-function myMove(i,d){ var my=getMyTiles(); var j=i+d; if(j<0||j>=my.length) return; var tmp=my[i]; my[i]=my[j]; my[j]=tmp; setMyTiles(my); renderMy(); }
-function myRemove(id){ var my=getMyTiles(); var k=my.indexOf(id); if(k>=0){ my.splice(k,1); setMyTiles(my); renderMy(); } }
+function myMove(i,d){ var my=getMy2(); var j=i+d; if(j<0||j>=my.length) return; var tmp=my[i]; my[i]=my[j]; my[j]=tmp; setMy2(my); renderMy(); }
+function myRemoveAt(i){ var my=getMy2(); if(i<0||i>=my.length) return; my.splice(i,1); setMy2(my); renderMy(); }
+function renameFolder(i){ var my=getMy2(); if(!my[i]||my[i].type!=="folder") return; var n=prompt("Name für den Ordner:", my[i].name||"Ordner"); if(n!=null){ my[i].name=(n.trim()||"Ordner"); setMy2(my); renderMy(); } }
+function dissolveFolder(i){ var my=getMy2(); if(!my[i]||my[i].type!=="folder") return; var ids=my[i].ids||[]; var ins=ids.map(function(id){ return {type:"tile",id:id}; }); my.splice.apply(my,[i,1].concat(ins)); setMy2(my); renderMy(); }
+function dropMerge(src,tgt){ if(src===tgt) return; var my=getMy2(); var s=my[src], t=my[tgt]; if(!s||!t) return;
+  if(t.type==="folder"){ var add = s.type==="folder" ? s.ids : [s.id]; for(var i=0;i<add.length;i++){ if(t.ids.indexOf(add[i])<0) t.ids.push(add[i]); } my.splice(src,1); setMy2(my); renderMy(); return; }
+  if(s.type==="folder"){ dropMerge(tgt,src); return; }
+  // zwei Kacheln -> neuer Ordner
+  var name=prompt("Name für den neuen Ordner:", "Mein Ordner"); if(name==null) return; name=name.trim()||"Ordner";
+  var folder={type:"folder",name:name,ids:[t.id,s.id]};
+  // entferne beide, setze Ordner an Zielposition
+  var keep=[]; for(var k=0;k<my.length;k++){ if(k===src||k===tgt) continue; keep.push(my[k]); }
+  var pos=tgt - (src<tgt?1:0); keep.splice(Math.max(0,pos),0,folder); setMy2(keep); renderMy();
+}
+var _dragSrc=null;
+function setupMyDrag(){ var box=document.getElementById('startMy'); if(!box) return;
+  var handles=box.querySelectorAll('.drag');
+  for(var i=0;i<handles.length;i++){ (function(h){
+    h.addEventListener('pointerdown', function(ev){ _dragSrc=parseInt(h.getAttribute('data-i'),10); try{ h.setPointerCapture(ev.pointerId); }catch(e){} ev.preventDefault(); }, {passive:false});
+    h.addEventListener('pointermove', function(ev){ if(_dragSrc==null) return; var el=document.elementFromPoint(ev.clientX, ev.clientY); var row=el&&el.closest?el.closest('.myrow'):null; var rows=box.querySelectorAll('.myrow'); for(var r=0;r<rows.length;r++) rows[r].classList.remove('dropt'); if(row){ row.classList.add('dropt'); } });
+    h.addEventListener('pointerup', function(ev){ if(_dragSrc==null) return; var el=document.elementFromPoint(ev.clientX, ev.clientY); var row=el&&el.closest?el.closest('.myrow'):null; var src=_dragSrc; _dragSrc=null; if(row){ var tgt=parseInt(row.getAttribute('data-i'),10); if(!isNaN(tgt)&&tgt!==src){ dropMerge(src,tgt); return; } } var rows=box.querySelectorAll('.myrow'); for(var r=0;r<rows.length;r++) rows[r].classList.remove('dropt'); });
+  })(handles[i]); }
+}
+function openFolder(i){ var my=getMy2(); var it=my[i]; if(!it||it.type!=="folder") return; document.getElementById('folderName').textContent=it.name||"Ordner"; var b=document.getElementById('folderBody'); var h=''; for(var k=0;k<it.ids.length;k++){ var t=tileById(it.ids[k]); if(t) h+='<button class="tile2" onclick="closeFolder();tileGo(\''+t.id+'\')"><span class="e">'+t.e+'</span><span>'+t.t+'</span></button>'; } b.innerHTML=h; document.getElementById('folderOv').style.display="flex"; }
+function closeFolder(){ document.getElementById('folderOv').style.display="none"; }
 function toggleStartEdit(){ _startEdit=!_startEdit; renderStart(); }
-function startToggleMy(id){ var my=getMyTiles(); var k=my.indexOf(id); if(k>=0) my.splice(k,1); else my.push(id); setMyTiles(my); renderMy(); }
+function startToggleMy(id){ var my=getMy2(); if(myHasTile(id)){ for(var i=my.length-1;i>=0;i--){ if(my[i].type==="tile"&&my[i].id===id) my.splice(i,1); else if(my[i].type==="folder"){ var p=my[i].ids.indexOf(id); if(p>=0) my[i].ids.splice(p,1); } } } else { my.push({type:"tile",id:id}); } setMy2(my); renderMy(); }
 function tileGo(id){ var t=tileById(id); if(!t) return; closeStart(); try{ t.go(); }catch(e){} }
-function openStart(){ _startEdit=false; renderStart(); document.getElementById('start').style.display="flex"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
+var LS_ONLYMINE="miroRadio_onlymine";
+function getOnlyMine(){ try{ return localStorage.getItem(LS_ONLYMINE)==="1"; }catch(e){ return false; } }
+function setOnlyMine(v){ try{ localStorage.setItem(LS_ONLYMINE, v?"1":"0"); }catch(e){} }
+function applyOnlyMine(){ var only=getOnlyMine(); var pages=document.querySelectorAll('.startpage'); if(pages[0]) pages[0].style.display=only?"none":"block"; var vb=document.getElementById('startViewBtn'); if(vb) vb.style.display=only?"none":""; var ob=document.getElementById('startOnlyBtn'); if(ob) ob.textContent=only?"Alle Bereiche":"Nur meine"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
+function toggleOnlyMine(){ setOnlyMine(!getOnlyMine()); applyOnlyMine(); }
+function openStart(){ _startEdit=false; renderStart(); applyOnlyMine(); document.getElementById('start').style.display="flex"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function closeStart(){ document.getElementById('start').style.display="none"; }
-function renderStartDots(active){ var d=document.getElementById('startDots'); if(!d) return; d.innerHTML='<span class="d'+(active===0?' on':'')+'"></span><span class="d'+(active===1?' on':'')+'"></span>'; }
+function renderStartDots(active){ var d=document.getElementById('startDots'); if(!d) return; if(getOnlyMine()){ d.innerHTML='<span class="d on"></span>'; return; } d.innerHTML='<span class="d'+(active===0?' on':'')+'"></span><span class="d'+(active===1?' on':'')+'"></span>'; }
 (function(){ var sp=document.getElementById('startPages'); if(sp){ sp.addEventListener('scroll', function(){ var p=Math.round(sp.scrollLeft/Math.max(1,sp.clientWidth)); renderStartDots(p); }); } })();
 
 // ===== Kinder-Sparte =====
