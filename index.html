@@ -309,12 +309,15 @@
   <button class="big ghost" onclick="closeJoke()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="extrasSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button><button onclick="closeTopSheet();tutHelp('extras')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
-  <h3 data-i18n="extras_title">🧰 Küche & Extras</h3>
-  <div style="font-weight:700;margin:4px 0 6px">😴 Einschlafen</div>
-  <div class="muted" style="font-size:12px;margin:0 0 6px">Ein ruhiges Hörbuch zum Einschlafen – und der Timer macht den Ton danach von selbst leise aus.</div>
+<div class="sheet" id="sleepSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeSleep()">&#10005; Schließen</button></div>
+  <h3>🌙 Gute Nacht</h3>
+  <div class="muted" style="font-size:12px;margin:0 0 8px">Wähle ein Hörbuch oder eine ruhige Melodie – der Timer macht den Ton danach von selbst leise aus.</div>
+  <div style="font-weight:700;margin:4px 0 6px">📖 Hörbücher</div>
   <div id="hbList"></div>
-  <div class="muted" style="font-size:12px;margin:8px 0 6px">Ton ausgehen lassen nach:</div>
+  <div style="font-weight:700;margin:12px 0 6px">🎵 Einschlaf-Musik</div>
+  <div id="hbmList"></div>
+  <div class="muted" style="font-size:11px;margin:4px 0 0">Klänge & Hörbücher: Internet Archive / LibriVox, frei nutzbar.</div>
+  <div class="muted" style="font-size:12px;margin:12px 0 6px">Ton ausgehen lassen nach:</div>
   <div class="inrow" style="flex-wrap:wrap;gap:6px">
     <button class="mic" onclick="sleepStart(15)" style="width:auto;padding:0 14px">15 Min</button>
     <button class="mic" onclick="sleepStart(30)" style="width:auto;padding:0 14px">30 Min</button>
@@ -324,6 +327,11 @@
   </div>
   <div id="sleepInfo" class="muted" style="margin:8px 0 2px;min-height:18px"></div>
   <div class="muted" style="font-size:12px;line-height:1.4">Die Hörbücher sind gemeinfrei (von LibriVox) und werden gestreamt – fürs Hören unterwegs geht also etwas Datenvolumen drauf. Ein festes Herunterladen in einen Ordner kann so eine Web-App leider nicht zuverlässig.</div>
+  <button class="big ghost" onclick="closeSleep()">Schließen</button>
+</div></div>
+
+<div class="sheet" id="extrasSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button><button onclick="closeTopSheet();tutHelp('extras')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
+  <h3 data-i18n="extras_title">🧰 Küche & Extras</h3>
   <div style="height:1px;background:var(--line);margin:16px 0"></div>
   <div style="font-weight:700;margin:4px 0 6px">⏲ Timer / Eieruhr</div>
   <div class="inrow"><input id="tMin" inputmode="decimal" placeholder="Minuten (z. B. 5)"><button class="mic" onclick="startTimer()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">Start</button></div>
@@ -499,6 +507,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🌙 Neue Startkachel „Gute Nacht": Einschlaf-Hörbücher UND ruhige Einschlaf-Musik (Regen, Clair de Lune, Kanon in D, sanfte Klänge) plus Timer, der den Ton sanft ausmacht. (Aus den Extras hierher umgezogen.)<br>
     • 😴 Einschlaf-Funktion in Extras: ruhige Hörbücher (gemeinfrei, LibriVox) plus Timer, der den Ton nach 15/30/45/60 Min sanft leise ausmacht – auch beim Radio.<br>
     • 🎰 Witz-Hebel: in der Witze-Ansicht am Hebel ziehen wie beim einarmigen Banditen – die Walzen drehen und ein neuer Witz fällt raus.<br>    • 🔊 Hebel „Alles vorlesen" in den Einstellungen: ziehst du ihn runter, liest die App jede Seite beim Öffnen von selbst vor – gut für alle, die schlecht sehen.<br>
     • ❤️ „Meine Lieder": beim Radiohören oben aufs Herz tippen, Liednamen selbst dazusagen (freiwillig), später per ▶ auf YouTube nachhören. Eigene Kachel „Meine Lieder".<br>    • 👋 Begrüßung bleibt stehen, bis du auf „Weiter" tippst – kein automatisches Wegspringen mehr.<br>
@@ -738,7 +747,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.5 · Stand 29.12.2026";
+var APP_VERSION="v9.6 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1073,6 +1082,7 @@ var START_TILES=[
   {id:"auto", e:"🚗", t:"Auto", go:function(){ openDrive(); }},
   {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
   {id:"lieder", e:"❤️", t:"Meine Lieder", go:function(){ openSongs(); }},
+  {id:"gutenacht", e:"🌙", t:"Gute Nacht", go:function(){ openSleep(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1611,7 +1621,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1690,8 +1700,10 @@ function speak(t){ spk(t,0.95); }
 try{ if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=function(){}; }catch(e){}
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
-function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; autoSpeak("Extras. Hier sind Einschlafen, Timer, Wecker, Einkaufsliste und die Tabletten-Erinnerung."); try{ renderHB(); }catch(e){} try{ sleepRender(); }catch(e){} renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
+function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; autoSpeak("Extras. Hier sind Einschlafen, Timer, Wecker, Einkaufsliste und die Tabletten-Erinnerung."); renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
 function closeExtras(){ document.getElementById('extrasSheet').style.display="none"; }
+function openSleep(){ try{ renderHB(); }catch(e){} try{ renderHBM(); }catch(e){} try{ sleepRender(); }catch(e){} document.getElementById('sleepSheet').style.display="flex"; autoSpeak("Gute Nacht. Wähle ein Hörbuch und stelle den Einschlaf-Timer."); }
+function closeSleep(){ document.getElementById('sleepSheet').style.display="none"; }
 var HB=[
  ["🧚 Grimms Märchen","https://archive.org/download/grimm_maerchen_1_librivox/grimm_114_erbsenprobe.mp3"],
  ["🌟 Andersens Märchen","https://archive.org/download/maerchen_andersen_1004_librivox/andersen_01_dertannenbaum.mp3"],
@@ -1700,6 +1712,14 @@ var HB=[
  ["🌙 Märchen zur Nacht","https://archive.org/download/maerchen_1309_librivox/maerchen_01_wilde.mp3"]
 ];
 function renderHB(){ var el=document.getElementById('hbList'); if(!el) return; var h=""; for(var i=0;i<HB.length;i++){ h+='<button class="big ghost" style="text-align:left;margin:0 0 6px;line-height:1.3" onclick="playHoerbuch('+i+')">▶ '+esc(HB[i][0])+'</button>'; } el.innerHTML=h; }
+var HBM=[
+ ["🌧 Sanfter Regen","https://archive.org/download/relaxingrainsounds/A%20Tropical%20Rain%20Forest%201.mp3"],
+ ["🎹 Clair de Lune (Debussy)","https://archive.org/download/ClairDeLunedebussy/2009-03-30-clairdelune.mp3"],
+ ["🎻 Kanon in D (Pachelbel)","https://archive.org/download/PachelbelsCanoninD/Canon_in_D_Piano.mp3"],
+ ["✨ Ruhige Klänge","https://archive.org/download/CalmPills/Uplifting_Pills_-_Calm_Pill_19_20_-_Ascension_Guest_Mix_on_AmbientMusicGuide.com.mp3"]
+];
+function renderHBM(){ var el=document.getElementById('hbmList'); if(!el) return; var h=""; for(var i=0;i<HBM.length;i++){ h+='<button class="big ghost" style="text-align:left;margin:0 0 6px;line-height:1.3" onclick="playMusik('+i+')">▶ '+esc(HBM[i][0])+'</button>'; } el.innerHTML=h; }
+function playMusik(i){ var b=HBM[i]; if(!b) return; try{ audio.volume=1; }catch(e){} curUrl=b[1]; curName="🎵 "+b[0].replace(/^[^ ]+ /,""); try{ updateNP(); }catch(e){} try{ startPlay(); }catch(e){ try{ audio.src=curUrl; audio.play(); }catch(_){} } try{ setState("Einschlaf-Musik läuft …"); }catch(e){} }
 function playHoerbuch(i){ var b=HB[i]; if(!b) return; try{ audio.volume=1; }catch(e){} curUrl=b[1]; curName="📖 "+b[0].replace(/^[^ ]+ /,""); try{ updateNP(); }catch(e){} try{ startPlay(); }catch(e){ try{ audio.src=curUrl; audio.play(); }catch(_){} } try{ setState("Hörbuch läuft …"); }catch(e){} }
 var _sleepT=null,_sleepTick=null,_sleepEnd=0,_sleepFadeT=null;
 function sleepClear(){ if(_sleepT){ clearTimeout(_sleepT); _sleepT=null; } if(_sleepTick){ clearInterval(_sleepTick); _sleepTick=null; } if(_sleepFadeT){ clearInterval(_sleepFadeT); _sleepFadeT=null; } }
