@@ -150,6 +150,7 @@
     <button id="tab_world" onclick="setTab('world')" data-i18n="t_world">Welt</button>
     <button id="tab_genre" onclick="setTab('genre')" data-i18n="t_genre">Sparten</button>
     <button id="tab_lang" onclick="setTab('lang')" data-i18n="t_lang">Sprache</button>
+    <button id="tab_kids" onclick="openKids()" data-i18n="t_kids">👶 Kinder</button>
     <button id="tab_fav" onclick="setTab('fav')">★ Meine Muke</button>
   </div>
   <div style="display:flex;gap:8px;margin:0 0 10px">
@@ -439,6 +440,22 @@
   <button class="close" onclick="closeSOS()">Schließen</button>
 </div>
 
+<div class="sheet" id="kidsSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3>👶 Kinder</h3>
+  <div id="kidsHome">
+    <div class="muted" style="margin-bottom:10px">Für kleine und große Kinder – vor allem für lange Autofahrten.</div>
+    <button class="big" style="margin-bottom:8px" onclick="kidShow('spiele')">🎮 Reise-Spiele</button>
+    <button class="big" style="margin-bottom:8px" onclick="kidShow('witze')">😄 Kinderwitze</button>
+    <button class="big" style="margin-bottom:8px" onclick="kidYT('Kinderlieder zum Mitsingen mit Text')">🎵 Kinderlieder zum Mitsingen</button>
+    <button class="big" style="margin-bottom:8px" onclick="kidYT('Hörspiele für Kinder')">📻 Hörspiele</button>
+    <button class="big" style="margin-bottom:8px" onclick="kidYT('Märchen zum Einschlafen für Kinder')">📖 Märchen</button>
+  </div>
+  <div id="kidPanel" style="display:none">
+    <button class="mic" onclick="kidBack()" style="width:auto;padding:0 14px;margin-bottom:10px">‹ Zurück</button>
+    <div id="kidInner"></div>
+  </div>
+</div></div>
+
 <audio id="audio" preload="none"></audio>
 
 <div id="lupe" style="position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column;overflow:hidden">
@@ -465,7 +482,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.9 · Stand 29.12.2026";
+var APP_VERSION="v5.0 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -576,12 +593,12 @@ var T={
 };
 (function(){ var X={
  de:{ t_fav_me:"Meine Muke", hello_generic:"Weltweite Sender, live geladen", hello_named:"Hallo %s – schön, dass du da bist." },
- en:{ t_search:"🔎 Search", t_de:"Germany", t_world:"World", t_genre:"Genres", t_lang:"Language", t_fav_me:"My music", hello_generic:"Stations from around the world, live", hello_named:"Hello %s – nice to have you here." },
- fr:{ t_search:"🔎 Recherche", t_de:"Allemagne", t_world:"Monde", t_genre:"Genres", t_lang:"Langue", t_fav_me:"Ma musique", hello_generic:"Des radios du monde entier, en direct", hello_named:"Bonjour %s – ravi de t'avoir ici." },
- it:{ t_search:"🔎 Cerca", t_de:"Germania", t_world:"Mondo", t_genre:"Generi", t_lang:"Lingua", t_fav_me:"La mia musica", hello_generic:"Stazioni da tutto il mondo, in diretta", hello_named:"Ciao %s – che bello averti qui." },
- es:{ t_search:"🔎 Buscar", t_de:"Alemania", t_world:"Mundo", t_genre:"Géneros", t_lang:"Idioma", t_fav_me:"Mi música", hello_generic:"Emisoras de todo el mundo, en directo", hello_named:"Hola %s – qué bien tenerte aquí." },
- nl:{ t_search:"🔎 Zoeken", t_de:"Duitsland", t_world:"Wereld", t_genre:"Genres", t_lang:"Taal", t_fav_me:"Mijn muziek", hello_generic:"Zenders van over de hele wereld, live", hello_named:"Hallo %s – fijn dat je er bent." },
- pt:{ t_search:"🔎 Procurar", t_de:"Alemanha", t_world:"Mundo", t_genre:"Géneros", t_lang:"Idioma", t_fav_me:"A minha música", hello_generic:"Estações de todo o mundo, ao vivo", hello_named:"Olá %s – que bom ter-te aqui." }
+ en:{ t_search:"🔎 Search", t_kids:"👶 Kids", t_de:"Germany", t_world:"World", t_genre:"Genres", t_lang:"Language", t_fav_me:"My music", hello_generic:"Stations from around the world, live", hello_named:"Hello %s – nice to have you here." },
+ fr:{ t_search:"🔎 Recherche", t_kids:"👶 Enfants", t_de:"Allemagne", t_world:"Monde", t_genre:"Genres", t_lang:"Langue", t_fav_me:"Ma musique", hello_generic:"Des radios du monde entier, en direct", hello_named:"Bonjour %s – ravi de t'avoir ici." },
+ it:{ t_search:"🔎 Cerca", t_kids:"👶 Bambini", t_de:"Germania", t_world:"Mondo", t_genre:"Generi", t_lang:"Lingua", t_fav_me:"La mia musica", hello_generic:"Stazioni da tutto il mondo, in diretta", hello_named:"Ciao %s – che bello averti qui." },
+ es:{ t_search:"🔎 Buscar", t_kids:"👶 Niños", t_de:"Alemania", t_world:"Mundo", t_genre:"Géneros", t_lang:"Idioma", t_fav_me:"Mi música", hello_generic:"Emisoras de todo el mundo, en directo", hello_named:"Hola %s – qué bien tenerte aquí." },
+ nl:{ t_search:"🔎 Zoeken", t_kids:"👶 Kinderen", t_de:"Duitsland", t_world:"Wereld", t_genre:"Genres", t_lang:"Taal", t_fav_me:"Mijn muziek", hello_generic:"Zenders van over de hele wereld, live", hello_named:"Hallo %s – fijn dat je er bent." },
+ pt:{ t_search:"🔎 Procurar", t_kids:"👶 Crianças", t_de:"Alemanha", t_world:"Mundo", t_genre:"Géneros", t_lang:"Idioma", t_fav_me:"A minha música", hello_generic:"Estações de todo o mundo, ao vivo", hello_named:"Olá %s – que bom ter-te aqui." }
 }; for(var l in X){ if(!T[l]) T[l]={}; for(var k in X[l]) T[l][k]=X[l][k]; } })();
 (function(){ var X={
  en:{ close:"✕ Close", help_title:"How MIRO Radio works", extras_title:"🧰 Kitchen & Extras", bt_title:"📶 Connect in the car / to a speaker", priv_title:"🛡️ Privacy", sec_title:"🔒 Is it safe?", news_title:"🆕 What's new", fb_title:"✉️ Feedback to the maker" },
@@ -620,6 +637,27 @@ function lupeSet(x){ _lupeZoom=parseFloat(x)||1; lupeApply(); }
 function lupeZoom(d){ _lupeZoom=Math.min(5,Math.max(1,Math.round((_lupeZoom+d*0.5)*10)/10)); lupeApply(); }
 function lupeFreeze(){ var v=document.getElementById('lupeVid'); _lupeFrozen=!_lupeFrozen; var fz=document.getElementById('lupeFz'); if(_lupeFrozen){ try{ v.pause(); }catch(e){} if(fz) fz.textContent="Weiter"; } else { try{ var p=v.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} if(fz) fz.textContent="Standbild"; } }
 function lupeLight(){ try{ if(_lupeTrack && _lupeTrack.getCapabilities && _lupeTrack.getCapabilities().torch){ _lupeTorchOn=!_lupeTorchOn; _lupeTrack.applyConstraints({advanced:[{torch:_lupeTorchOn}]}); } else { try{ alert("Licht wird auf diesem Gerät leider nicht unterstützt."); }catch(e){} } }catch(e){ try{ alert("Licht wird auf diesem Gerät leider nicht unterstützt."); }catch(_){} } }
+// ===== Kinder-Sparte =====
+function openKids(){ kidBack(); document.getElementById('kidsSheet').style.display="flex"; }
+function closeKids(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('kidsSheet').style.display="none"; }
+function kidBack(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var p=document.getElementById('kidPanel'), h=document.getElementById('kidsHome'); if(p) p.style.display="none"; if(h) h.style.display="block"; }
+function kidSpeak(t){ try{ if(window.speechSynthesis){ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.98; speechSynthesis.speak(u); } }catch(e){} }
+function kidYT(q){ try{ window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank","noopener"); }catch(e){} }
+function kidPanelShow(html){ document.getElementById('kidInner').innerHTML=html; document.getElementById('kidsHome').style.display="none"; document.getElementById('kidPanel').style.display="block"; }
+function kidShow(what){ if(what==='spiele'){ kidPanelShow('<div style="font-weight:800;font-size:18px;margin-bottom:10px">🎮 Reise-Spiele</div><button class="big" style="margin-bottom:8px" onclick="gameZahlen()">🔢 Zahlen raten</button><button class="big" style="margin-bottom:8px" onclick="gameBingo()">🚗 Reise-Bingo</button><button class="big" style="margin-bottom:8px" onclick="gameTier()">🐾 Tier-Quiz</button><button class="big" style="margin-bottom:8px" onclick="gameSehen()">👀 Ich sehe was</button>'); } else if(what==='witze'){ kidWitz(); } }
+var _zz=0,_zt=0;
+function gameZahlen(){ _zz=Math.floor(Math.random()*100)+1; _zt=0; kidPanelShow('<div style="font-weight:800;font-size:18px;margin-bottom:8px">🔢 Zahlen raten</div><div class="muted" style="margin-bottom:10px">Ich denke an eine Zahl von 1 bis 100. Rate mal!</div><div class="inrow" style="gap:6px"><input id="zzIn" inputmode="numeric" placeholder="deine Zahl"><button class="mic" style="width:auto;padding:0 16px;color:#fff;background:var(--accent)" onclick="zzGuess()">Raten</button></div><div id="zzOut" style="font-size:18px;font-weight:700;margin-top:10px;min-height:26px"></div><button class="mic" style="width:auto;padding:0 12px;margin-top:8px" onclick="gameZahlen()">Neues Spiel</button>'); }
+function zzGuess(){ var v=parseInt((document.getElementById('zzIn').value||'').trim(),10); var o=document.getElementById('zzOut'); if(isNaN(v)){ o.textContent="Bitte eine Zahl eingeben."; return; } _zt++; var m; if(v===_zz){ m="Richtig! 🎉 Mit "+_zt+" Versuchen."; } else if(v<_zz){ m="Höher ⬆️"; } else { m="Tiefer ⬇️"; } o.textContent=m; kidSpeak(m); }
+var _bgN=6,_bgDone=0,_bingoItems=["rotes Auto","Kuh","Brücke","Traktor","Tankstelle","gelbes Schild","Fahrrad","Lastwagen","Baustelle","Kirche","Fluss","Bus","Wald","Windrad","Pferd","Tunnel"];
+function gameBingo(){ var pool=_bingoItems.slice(), pick=[]; for(var i=0;i<6;i++){ pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); } var html='<div style="font-weight:800;font-size:18px;margin-bottom:8px">🚗 Reise-Bingo</div><div class="muted" style="margin-bottom:10px">Tipp an, was du draußen siehst. Alle sechs = BINGO!</div>'; for(var j=0;j<pick.length;j++){ html+='<button class="big" style="margin-bottom:8px" id="bg'+j+'" data-l="'+pick[j]+'" onclick="bgTick('+j+')">⬜ '+pick[j]+'</button>'; } html+='<div id="bgOut" style="font-size:20px;font-weight:800;margin-top:6px;min-height:26px"></div><button class="mic" style="width:auto;padding:0 12px;margin-top:4px" onclick="gameBingo()">Neue Karte</button>'; kidPanelShow(html); _bgN=6; _bgDone=0; }
+function bgTick(i){ var b=document.getElementById('bg'+i); if(!b||b.getAttribute('data-x')==='1') return; b.setAttribute('data-x','1'); b.innerHTML='✅ '+b.getAttribute('data-l'); b.style.opacity=.6; _bgDone++; if(_bgDone>=_bgN){ document.getElementById('bgOut').textContent="BINGO! 🎉"; kidSpeak("Bingo! Super gemacht."); } }
+var _tier=[["Ich bin groß und grau und habe einen Rüssel.","Elefant"],["Ich hüpfe und habe einen Beutel.","Känguru"],["Ich sage Muh und gebe Milch.","Kuh"],["Ich bin der König der Tiere.","Löwe"],["Ich kann fliegen und sage Piep.","Vogel"],["Ich bin rot, schlau und habe einen buschigen Schwanz.","Fuchs"],["Ich lebe im Wasser und habe Flossen.","Fisch"],["Ich habe einen sehr langen Hals.","Giraffe"]],_ti=0;
+function gameTier(){ _ti=Math.floor(Math.random()*_tier.length); var q=_tier[_ti][0]; kidPanelShow('<div style="font-weight:800;font-size:18px;margin-bottom:8px">🐾 Tier-Quiz</div><div id="tiQ" style="font-size:17px;line-height:1.5;margin-bottom:12px">'+q+'</div><button class="big" style="margin-bottom:8px" onclick="tiReveal()">Auflösen</button><div id="tiA" style="font-size:18px;font-weight:700;min-height:24px;color:var(--accent)"></div><button class="mic" style="width:auto;padding:0 12px;margin-top:8px" onclick="gameTier()">Nächstes Tier</button>'); kidSpeak(q); }
+function tiReveal(){ var a=document.getElementById('tiA'); a.textContent="Das ist ein "+_tier[_ti][1]+"!"; kidSpeak(a.textContent); }
+var _farben=["rot","blau","grün","gelb","weiß","schwarz","orange","braun"];
+function gameSehen(){ var f=_farben[Math.floor(Math.random()*_farben.length)]; var t="Ich sehe was, was du nicht siehst, und das ist "+f+"."; kidPanelShow('<div style="font-weight:800;font-size:18px;margin-bottom:10px">👀 Ich sehe was</div><div style="font-size:18px;line-height:1.5;margin-bottom:12px">'+t+'</div><button class="big" onclick="gameSehen()">Nächste Farbe</button>'); kidSpeak(t); }
+var _kwitze=["Was macht ein Pirat am Computer? Er drückt die Enter-Taste!","Was ist grün und klopft an die Tür? Ein Klopfsalat!","Warum können Bienen so gut rechnen? Weil sie Summen bilden!","Was sagt ein Schneemann zum anderen? Riechst du auch Karotten?","Warum nehmen Elefanten keine Handys mit in den Urlaub? Weil sie Angst vor der Maus haben!","Wie nennt man einen Bären ohne Ohren? B.","Was ist weiß und stört beim Frühstück? Eine Lawine.","Treffen sich zwei Kerzen. Fragt die eine: Ist Feuer gefährlich? Sagt die andere: Keine Ahnung, ich bin erst zwei Tage alt."],_kwi=-1;
+function kidWitz(){ _kwi=Math.floor(Math.random()*_kwitze.length); var w=_kwitze[_kwi]; kidPanelShow('<div style="font-weight:800;font-size:18px;margin-bottom:10px">😄 Kinderwitze</div><div id="kwT" style="font-size:17px;line-height:1.5;margin-bottom:12px">'+w+'</div><div class="inrow" style="gap:6px"><button class="mic" style="width:auto;padding:0 14px" onclick="kidSpeak(document.getElementById(\'kwT\').textContent)">🔊 Vorlesen</button><button class="mic" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)" onclick="kidWitz()">Nächster</button></div>'); }
 document.getElementById('unlockBtn').onclick=tryUnlock;
 document.getElementById('codeIn').addEventListener('keydown',function(e){ if(e.key==='Enter') tryUnlock(); });
 // Start: fester Code? -> dauerhaft frei. Sonst 1 Tag Gratis-Test, danach Code noetig.
@@ -856,7 +894,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
