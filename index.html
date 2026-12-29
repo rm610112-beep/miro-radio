@@ -465,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📺 Fernsehen neu: ein Tipp öffnet die passende Gratis-App direkt beim Live-TV – Joyn (ProSieben, Sat.1, Kabel Eins & Co.) und RTL+ (RTL, VOX …).<br>
     • 📺 Fernsehen vorerst wieder rausgenommen (ARD/ZDF & Co.) – kommt später mit anderen Sendern zurück.<br>
     • 📺 Fernsehen: neue Sparte mit kostenlosen, legalen Livestreams (Das Erste, ZDF, 3sat, ZDFneo, ZDFinfo) – Sender antippen und direkt schauen. Mehr Sender folgen.<br>
     • 🔧 Kleinigkeiten: „Alle Bereiche"/„Nur meine" deutlicher und größer, das Rondell etwas größer, und „Schließen" in der Auto-Ansicht bringt dich zurück zur Startseite statt ganz raus.<br>
@@ -612,9 +613,9 @@
 
 <div class="sheet" id="tvSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>📺 Fernsehen</h3>
-  <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Kostenlose, legale Livestreams der öffentlich-rechtlichen Sender. Tipp einen Sender an – er läuft direkt.</div>
+  <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Tipp an, dann öffnet sich die passende Fernseh-App direkt beim Live-TV. Dort suchst du den Sender aus.</div>
   <div id="tvList"></div>
-  <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.4">Hinweis: Die Sender-Adressen können sich ab und zu ändern; falls einer mal nicht läuft, sag Bescheid. Mehr Sender (arte, SR & Co.) kommen dazu.</div>
+  <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.4">Hinweis: Joyn ist gratis (mit Werbung). RTL+ braucht für Live oft ein Konto. Wird in der jeweiligen App bzw. Seite geöffnet.</div>
 </div></div>
 
 <div id="tvPlayer" style="position:fixed;inset:0;z-index:93;background:#000;display:none;flex-direction:column">
@@ -677,7 +678,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v8.6 · Stand 29.12.2026";
+var APP_VERSION="v8.7 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1005,6 +1006,7 @@ var START_TILES=[
   {id:"favoriten", e:"⭐", t:"Favoriten", go:function(){ setTab('fav'); }},
   {id:"auto", e:"🚗", t:"Auto", go:function(){ openDrive(); }},
   {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
+  {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
   {id:"witze", e:"😄", t:"Witze", go:function(){ showJoke(); }},
@@ -1415,15 +1417,13 @@ function goTop(){ try{ window.scrollTo(0,0); }catch(e){} try{ openStart(); }catc
 function startBarHTML(){ return '<div class="listtop"><button class="back" onclick="openStart()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>'; }
 
 // ===== Fernsehen (öffentlich-rechtliche Livestreams) =====
-var TV_CH=[
-  ["Das Erste","https://mcdn.daserste.de/daserste/de/master.m3u8"],
-  ["ZDF","https://zdf-hls-15.akamaized.net/hls/live/2016498/de/veryhigh/master.m3u8"],
-  ["3sat","https://zdf-hls-18.akamaized.net/hls/live/2016501/dach/veryhigh/master.m3u8"],
-  ["ZDFneo","https://zdf-hls-16.akamaized.net/hls/live/2016499/de/high/master.m3u8"],
-  ["ZDFinfo","https://zdf-hls-17.akamaized.net/hls/live/2016500/de/high/master.m3u8"]
+var TV_APPS=[
+  ["📺 ProSieben, Sat.1, Kabel Eins & Co.","über Joyn – gratis, meist ohne Anmeldung","https://www.joyn.de/live-tv"],
+  ["📺 RTL, VOX, RTL II, NITRO","über RTL+","https://plus.rtl.de/"]
 ];
 var _tvHls=null;
-function openTV(){ var box=document.getElementById('tvList'); if(box){ var h=""; for(var i=0;i<TV_CH.length;i++){ h+='<button class="big" style="margin:0 0 8px;text-align:left" onclick="tvPlay('+i+')">📺 '+esc(TV_CH[i][0])+'</button>'; } box.innerHTML=h; } document.getElementById('tvSheet').style.display="flex"; }
+function openTV(){ var box=document.getElementById('tvList'); if(box){ var h=""; for(var i=0;i<TV_APPS.length;i++){ h+='<button class="big" style="margin:0 0 8px;text-align:left;line-height:1.3" onclick="tvOpen('+i+')">'+esc(TV_APPS[i][0])+'<br><span style="font-size:12px;color:#cdd7e1;font-weight:400">'+esc(TV_APPS[i][1])+'</span></button>'; } box.innerHTML=h; } document.getElementById('tvSheet').style.display="flex"; }
+function tvOpen(i){ var a=TV_APPS[i]; if(!a) return; try{ if(audio) audio.pause(); }catch(e){} try{ var w=window.open(a[2],"_blank"); if(!w) location.href=a[2]; }catch(e){ location.href=a[2]; } }
 function closeTV(){ document.getElementById('tvSheet').style.display="none"; }
 function tvEnsureHls(cb){ if(window.Hls){ cb(); return; } var s=document.createElement('script'); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=cb; s.onerror=cb; document.head.appendChild(s); }
 function tvPlay(i){ var ch=TV_CH[i]; if(!ch) return; try{ if(audio) audio.pause(); }catch(e){} document.getElementById('tvName').textContent=ch[0]; var v=document.getElementById('tvVid'); document.getElementById('tvPlayer').style.display="flex"; if(_tvHls){ try{ _tvHls.destroy(); }catch(e){} _tvHls=null; } var url=ch[1]; if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; var p=v.play(); if(p&&p.catch) p.catch(function(){}); } else { tvEnsureHls(function(){ try{ if(window.Hls && Hls.isSupported()){ _tvHls=new Hls(); _tvHls.loadSource(url); _tvHls.attachMedia(v); var p2=v.play(); if(p2&&p2.catch) p2.catch(function(){}); } else { v.src=url; v.play().catch(function(){}); } }catch(e){ v.src=url; } }); } }
