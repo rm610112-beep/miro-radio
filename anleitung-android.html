@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIRO Radio auf Android legen</title>
+<style>
+  :root{ --bg:#0e1217; --card:#161c23; --line:#2a333d; --txt:#eef3f8; --sub:#9fb0c0; --accent:#e8491d; --blue:#2e86de; --green:#1a9d4b; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:radial-gradient(130% 100% at 50% 0,#12181f,#0a0e12); color:var(--txt); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:22px 14px 34px; }
+  h1{ font-size:21px; margin-bottom:2px; text-align:center; }
+  .sub{ color:var(--sub); font-size:13px; margin-bottom:16px; text-align:center; }
+  .phone{ width:300px; height:610px; border-radius:38px; background:#000; border:11px solid #1b1f25; box-shadow:0 18px 50px rgba(0,0,0,.55); position:relative; overflow:hidden; }
+  .screen{ position:absolute; inset:0; background:linear-gradient(160deg,#1a2a4a,#0e1626); overflow:hidden; }
+  /* Chrome-Rahmen: Adressleiste oben mit drei Punkten rechts */
+  .urlbar{ position:absolute; top:10px; left:10px; right:10px; height:38px; background:#2b3440; border-radius:19px; display:flex; align-items:center; gap:8px; padding:0 8px 0 14px; font-size:12px; color:#cdd7e1; z-index:12; }
+  .urlbar .u{ flex:1; overflow:hidden; white-space:nowrap; }
+  .menuIc{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; color:#eaf0f6; }
+  .page{ position:absolute; top:62px; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:0 18px; text-align:center; }
+  .logo{ width:84px; height:84px; border-radius:22px; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:44px; box-shadow:0 8px 22px rgba(232,73,29,.4); }
+  .ptitle{ font-size:20px; font-weight:800; }
+  .psub{ font-size:13px; color:#b9c6d3; }
+  .tap{ position:absolute; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.35); border:2px solid #fff; z-index:40; opacity:0; transform:translate(-50%,-50%) scale(.6); }
+  .tap.show{ animation:tap 1s ease; }
+  @keyframes tap{ 0%{opacity:0;transform:translate(-50%,-50%) scale(.3)} 40%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)} }
+  /* Chrome-Menü (oben rechts) */
+  .menu{ position:absolute; top:54px; right:10px; width:212px; background:#2b3440; border-radius:12px; padding:6px; z-index:20; transform-origin:top right; transform:scale(0); opacity:0; transition:all .3s cubic-bezier(.2,.8,.2,1); box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .menu.up{ transform:scale(1); opacity:1; }
+  .menu .row{ display:flex; align-items:center; gap:10px; padding:11px 10px; border-radius:9px; font-size:14px; }
+  .menu .row .ic{ width:26px; text-align:center; font-size:16px; }
+  .menu .row.hi{ background:#1b3a5c; outline:2px solid #4aa3ff; }
+  /* Installieren-Dialog */
+  .addbox{ position:absolute; left:18px; right:18px; top:150px; background:#2b3440; border-radius:16px; padding:16px; z-index:25; opacity:0; transform:scale(.9); transition:all .35s ease; }
+  .addbox.show{ opacity:1; transform:scale(1); }
+  .addbox .ar{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .addbox .nm{ flex:1; background:#1c242d; border:1px solid #3a4553; border-radius:9px; padding:8px 10px; font-size:14px; color:#fff; }
+  .addbtn{ width:100%; background:var(--green); color:#fff; border:0; border-radius:10px; padding:10px; font-weight:700; font-size:15px; }
+  /* Startbildschirm */
+  .home{ position:absolute; inset:0; background:linear-gradient(160deg,#355a8c,#16233a); z-index:28; opacity:0; transition:opacity .4s ease; display:flex; flex-direction:column; align-items:center; }
+  .home.show{ opacity:1; }
+  .grid{ margin-top:70px; display:grid; grid-template-columns:repeat(4,1fr); gap:18px 16px; padding:0 22px; width:100%; }
+  .appicon{ display:flex; flex-direction:column; align-items:center; gap:5px; font-size:10px; color:#eaf0f6; }
+  .appicon .box{ width:52px; height:52px; border-radius:50%; background:#3a4553; }
+  .appicon.miro .box{ background:var(--accent); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; animation:pop .5s ease; }
+  @keyframes pop{ 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
+  .caption{ margin-top:18px; max-width:300px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 16px; text-align:center; min-height:66px; display:flex; flex-direction:column; justify-content:center; }
+  .cstep{ color:var(--accent); font-weight:800; font-size:12px; letter-spacing:1px; }
+  .ctext{ font-size:15px; margin-top:3px; line-height:1.4; }
+  .dots{ display:flex; gap:7px; margin-top:12px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#36414d; }
+  .dot.on{ background:var(--accent); }
+  .foot{ color:#5a6b7a; font-size:11px; margin-top:16px; }
+</style>
+</head>
+<body>
+  <h1>So legst du MIRO Radio auf Android</h1>
+  <div class="sub">Wie eine echte App – mit einem Symbol auf dem Startbildschirm</div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="urlbar"><span>🔒</span><span class="u">rm610112-beep.github.io</span><span class="menuIc" id="menuIc">⋮</span></div>
+      <div class="page">
+        <div class="logo">📻</div>
+        <div class="ptitle">MIRO Radio</div>
+        <div class="psub">Weltweite Sender, live</div>
+      </div>
+
+      <div class="menu" id="menu">
+        <div class="row"><span class="ic">↻</span> Neu laden</div>
+        <div class="row hi" id="rowAdd"><span class="ic">➕</span> App installieren</div>
+        <div class="row"><span class="ic">🔖</span> Lesezeichen</div>
+      </div>
+
+      <div class="addbox" id="addbox">
+        <div style="font-size:12px;color:#9fb0c0;padding:0 0 8px">App installieren</div>
+        <div class="ar"><span class="logo" style="width:40px;height:40px;border-radius:10px;font-size:22px">📻</span><input class="nm" value="MIRO Radio" readonly></div>
+        <button class="addbtn" id="addBtn">Installieren</button>
+      </div>
+
+      <div class="home" id="home">
+        <div class="grid">
+          <div class="appicon"><div class="box"></div>Fotos</div>
+          <div class="appicon"><div class="box"></div>Karten</div>
+          <div class="appicon"><div class="box"></div>Uhr</div>
+          <div class="appicon miro"><div class="box">📻</div>MIRO Radio</div>
+        </div>
+      </div>
+
+      <div class="tap" id="tap"></div>
+    </div>
+  </div>
+
+  <div class="caption">
+    <div class="cstep" id="cstep">SCHRITT 1 / 4</div>
+    <div class="ctext" id="ctext">MIRO Radio in Chrome öffnen.</div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="foot" style="font-size:10px">MIRO Radio</div>
+
+<script>
+  var steps=[
+    { step:"SCHRITT 1 / 4", text:"MIRO Radio in Chrome öffnen." },
+    { step:"SCHRITT 2 / 4", text:"Oben rechts auf die drei Punkte tippen." },
+    { step:"SCHRITT 3 / 4", text:"„App installieren“ wählen (oder „Zum Startbildschirm hinzufügen“)." },
+    { step:"SCHRITT 4 / 4", text:"Auf „Installieren“ tippen – fertig!" }
+  ];
+  var cstep=document.getElementById('cstep'), ctext=document.getElementById('ctext');
+  var menu=document.getElementById('menu'), addbox=document.getElementById('addbox'), home=document.getElementById('home');
+  var tap=document.getElementById('tap'), menuIc=document.getElementById('menuIc'), rowAdd=document.getElementById('rowAdd'), addBtn=document.getElementById('addBtn');
+  var dots=document.getElementById('dots');
+  for(var i=0;i<4;i++){ var d=document.createElement('div'); d.className='dot'; dots.appendChild(d); }
+  var dotEls=dots.querySelectorAll('.dot');
+
+  function tapAt(el){ var pr=el.closest('.screen').getBoundingClientRect(); var r=el.getBoundingClientRect(); tap.style.left=(r.left-pr.left+r.width/2)+'px'; tap.style.top=(r.top-pr.top+r.height/2)+'px'; tap.classList.remove('show'); void tap.offsetWidth; tap.classList.add('show'); }
+  function setCap(i){ cstep.textContent=steps[i].step; ctext.textContent=steps[i].text; for(var k=0;k<4;k++) dotEls[k].classList.toggle('on',k===i); }
+  function reset(){ menu.classList.remove('up'); addbox.classList.remove('show'); home.classList.remove('show'); }
+
+  function run(){
+    reset(); setCap(0);
+    setTimeout(function(){ setCap(1); tapAt(menuIc); }, 1800);
+    setTimeout(function(){ menu.classList.add('up'); }, 2800);
+    setTimeout(function(){ setCap(2); tapAt(rowAdd); }, 4200);
+    setTimeout(function(){ menu.classList.remove('up'); addbox.classList.add('show'); }, 5200);
+    setTimeout(function(){ setCap(3); tapAt(addBtn); }, 6600);
+    setTimeout(function(){ addbox.classList.remove('show'); home.classList.add('show'); }, 7600);
+    setTimeout(run, 10500);
+  }
+  run();
+</script>
+</body>
+</html>
