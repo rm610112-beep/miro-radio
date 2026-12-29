@@ -403,12 +403,17 @@ async function fetchJoke(){
     return null;
   }catch(e){ return null; }
 }
+var _seenJokes=[];
+function _markSeen(j){ _seenJokes.push(j); if(_seenJokes.length>60) _seenJokes.shift(); }
+function pickBuiltin(){ var pool=WITZE.filter(function(w){ return _seenJokes.indexOf(w)<0; }); if(!pool.length){ _seenJokes=[]; pool=WITZE.slice(); } return pool[Math.floor(Math.random()*pool.length)]; }
 async function showJoke(){
   var el=document.getElementById('jokeText');
   document.getElementById('jokeSheet').style.display="flex";
   el.textContent="…";
-  var j=await fetchJoke();
-  if(!j) j=WITZE[Math.floor(Math.random()*WITZE.length)];
+  var j=null;
+  for(var i=0;i<5 && !j;i++){ var f=await fetchJoke(); if(f && _seenJokes.indexOf(f)<0) j=f; }
+  if(!j) j=pickBuiltin();
+  _markSeen(j);
   el.textContent=j;
 }
 function closeJoke(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('jokeSheet').style.display="none"; }
