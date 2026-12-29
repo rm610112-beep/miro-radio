@@ -206,6 +206,12 @@
 <div id="drive">
   <div class="dname" id="dName">—</div>
   <div class="dstate" id="dState">bereit</div>
+  <div id="spdBox" style="display:none;text-align:center;margin:6px 0 10px">
+    <div id="spdFace" style="font-size:54px;line-height:1">🙂</div>
+    <div id="spdKmh" style="font-size:26px;font-weight:900;margin-top:2px">– km/h</div>
+    <div id="spdLimLbl" style="font-size:13px;color:var(--sub);margin-top:2px"></div>
+    <div id="spdLimBtns" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px"></div>
+  </div>
   <div class="drow">
     <button class="db" onclick="navPrev()" title="Zurück">⏮</button>
     <button class="db play" id="dBtn" onclick="togglePlay()">❚❚</button>
@@ -438,6 +444,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🚗 Tempo-Smiley in der Auto-Ansicht: stell dein Limit ein – lacht grün, bis 5 drüber orange, dann rot mit immer größerer Schnute. Nur Anzeige, kein Ton.<br>
     • ⌂ Start-Knopf jetzt überall (auch in Sparten, Welt, Sprache, Suche) – und er öffnet wirklich die Startseite.<br>    • 🔒 Kein ungewolltes Zoomen mehr beim Doppeltippen (absichtliches Zwei-Finger-Zoom geht weiter).<br>    • 🎶 80er und 90er haben jetzt auch Sender.<br>
     • 🌍 Sprachauswahl ganz am Anfang (vor der Tour); Version groß und fett sichtbar. Tour-Hinweis jetzt am Anfang und Ende.<br>
     • 🏠 Ruhiger Start: beim allerersten Öffnen nur Radio, SOS und Lupe groß – mit „Alles anzeigen" für den Rest.<br>    • 🔊 Angenehmere, natürlichere Vorlesestimme.<br>
@@ -581,7 +588,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v7.2 · Stand 29.12.2026";
+var APP_VERSION="v7.3 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1345,7 +1352,7 @@ audio.addEventListener('waiting',function(){ setState(tr('st_buffer')); });
 audio.addEventListener('error',function(){ setState(tr('st_error')); });
 function volUp(){ try{ audio.volume=Math.min(1,(audio.volume||1)+0.15); }catch(e){} }
 function volDown(){ try{ audio.volume=Math.max(0,(audio.volume||1)-0.15); }catch(e){} }
-function openDrive(){ var d=document.getElementById('drive'); document.getElementById('dName').textContent=curName||"—"; document.getElementById('dState').textContent=(document.getElementById('npState')||{}).textContent||"bereit"; d.style.display="flex"; }
+function openDrive(){ var d=document.getElementById('drive'); document.getElementById('dName').textContent=curName||"—"; document.getElementById('dState').textContent=(document.getElementById('npState')||{}).textContent||"bereit"; d.style.display="flex"; try{ renderLimitBtns(); driveSmiley(); }catch(e){} }
 function closeDrive(){ document.getElementById('drive').style.display="none"; }
 
 // ===== Hilfe / Wünsche =====
@@ -1482,12 +1489,28 @@ function sbWeather(){ var el=document.getElementById('sbWeather'); if(!el||!navi
         if(d&&d.current){ var t=Math.round(d.current.temperature_2m); el.innerHTML=wIcon(d.current.weather_code)+' <b>'+t+'°</b>'; }
       }).catch(function(){});
   }, function(){}, {enableHighAccuracy:false, timeout:8000, maximumAge:600000}); }
+var _lastKmh=null;
 function sbGps(){ var el=document.getElementById('sbGps'); if(!el||!navigator.geolocation) return;
   try{ navigator.geolocation.watchPosition(function(pos){
     var sp=pos.coords.speed;
-    if(sp!=null && !isNaN(sp) && sp>2.2){ var kmh=Math.round(sp*3.6); el.style.display='flex'; el.innerHTML='🧭 <b>'+kmh+' km/h</b>'; }
-    else { el.style.display='none'; }
+    if(sp!=null && !isNaN(sp) && sp>2.2){ var kmh=Math.round(sp*3.6); _lastKmh=kmh; el.style.display='flex'; el.innerHTML='🧭 <b>'+kmh+' km/h</b>'; }
+    else { _lastKmh=0; el.style.display='none'; }
+    try{ driveSmiley(); }catch(e){}
   }, function(){}, {enableHighAccuracy:true, maximumAge:2000, timeout:15000}); }catch(e){} }
+// ===== Tempo-Smiley (Auto-Ansicht) – reagiert auf selbst eingestelltes Limit =====
+var LS_SPDLIMIT="miroRadio_spdlimit";
+function getSpdLimit(){ try{ var v=parseInt(localStorage.getItem(LS_SPDLIMIT)||"0",10); return isNaN(v)?0:v; }catch(e){ return 0; } }
+function setSpdLimit(v){ try{ localStorage.setItem(LS_SPDLIMIT,""+v); }catch(e){} renderLimitBtns(); driveSmiley(); }
+function renderLimitBtns(){ var box=document.getElementById('spdLimBtns'); if(!box) return; var cur=getSpdLimit(); var opts=[["30","30"],["50","50"],["70","70"],["100","100"],["120","120"],["130","130"],["0","frei"]]; var h=""; for(var i=0;i<opts.length;i++){ var on=(""+cur)===opts[i][0]; h+='<button onclick="setSpdLimit('+opts[i][0]+')" style="border:0;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:800;'+(on?'background:var(--accent);color:#fff':'background:var(--card);color:var(--txt);border:1px solid var(--line)')+'">'+opts[i][1]+'</button>'; } box.innerHTML=h; }
+function driveSmiley(){ var box=document.getElementById('spdBox'); if(!box) return; var dr=document.getElementById('drive'); if(!dr||getComputedStyle(dr).display==="none"){ return; } box.style.display="block"; var kmh=_lastKmh; var face=document.getElementById('spdFace'), km=document.getElementById('spdKmh'), lbl=document.getElementById('spdLimLbl'); var lim=getSpdLimit();
+  km.textContent=(kmh==null?"–":kmh)+" km/h";
+  if(lim<=0){ face.textContent="🙂"; face.style.fontSize="54px"; face.style.filter="grayscale(.3)"; lbl.textContent="Kein Limit eingestellt"; return; }
+  lbl.textContent="Dein Limit: "+lim+" km/h";
+  var k=(kmh==null?0:kmh); var diff=k-lim;
+  if(diff<=0){ face.textContent="😀"; face.style.color="#2ecc71"; face.style.fontSize="54px"; face.style.filter="none"; }
+  else if(diff<=5){ face.textContent="😐"; face.style.color="#e67e22"; face.style.fontSize="58px"; face.style.filter="none"; }
+  else { var steps=Math.min(3,Math.ceil(diff/10)); face.textContent=(steps<=1?"🙁":(steps===2?"😠":"😡")); face.style.color="#e74c3c"; face.style.fontSize=(60+Math.min(40,diff*1.5))+"px"; face.style.filter="none"; }
+}
 
 // ===== Begrüßung =====
 var _welcomeTimer=null;
