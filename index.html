@@ -437,6 +437,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🏠 Ruhiger Start: beim allerersten Öffnen nur Radio, SOS und Lupe groß – mit „Alles anzeigen" für den Rest.<br>    • 🔊 Angenehmere, natürlichere Vorlesestimme.<br>
     • 🧭 Schnuppertour: kleine Vorstellung beim ersten Start – Schritt für Schritt mit „Weiter", „Überspringen" und Vorlesen. Jederzeit unter ⚙️ wieder startbar.<br>
     • 🔬 Lupe klarer: Mikroskop-Symbol, große Zoom-Anzeige (z.B. 2.0×) und Hinweis zum Ranzoomen.<br>
     • 🧒 Kinder-Sparte jetzt in der eingestellten Sprache: eigene Lieder, Märchen und Hörspiele je Sprache (nicht übersetzt, sondern echte aus dem Land).<br>
@@ -567,7 +568,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v6.9 · Stand 29.12.2026";
+var APP_VERSION="v7.0 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -907,7 +908,27 @@ function renderStart(){
   renderMy();
   var eb=document.getElementById('startEditBtn'); if(eb) eb.textContent=_startEdit?"Fertig":"Bearbeiten";
 }
-function renderStartMain(){ var main=document.getElementById('startMain'); if(!main) return; var view=getStartView(); var vb=document.getElementById('startViewBtn'); if(vb) vb.textContent=(view==="wheel"?"Kacheln":"Rondell"); if(view==="wheel"){ renderWheel(main); } else { var h='<div class="tilegrid"><button class="tile2" onclick="toggleStartView()" style="background:#15324b"><span class="e">🔀</span><span>Rondell</span></button>'; for(var i=0;i<START_TILES.length;i++){ h+=tileHTML(START_TILES[i], null); } h+='</div>'; main.innerHTML=h; } }
+function renderStartMain(){ var main=document.getElementById('startMain'); if(!main) return; if(simpleActive()){ main.innerHTML=simplePanelHTML(); return; } var view=getStartView(); var vb=document.getElementById('startViewBtn'); if(vb) vb.textContent=(view==="wheel"?"Kacheln":"Rondell"); if(view==="wheel"){ renderWheel(main); } else { var h='<div class="tilegrid"><button class="tile2" onclick="toggleStartView()" style="background:#15324b"><span class="e">🔀</span><span>Rondell</span></button>'; for(var i=0;i<START_TILES.length;i++){ h+=tileHTML(START_TILES[i], null); } h+='</div>'; main.innerHTML=h; } }
+var LS_SIMPLE="miroRadio_simpleDone";
+function simpleActive(){ try{ return localStorage.getItem(LS_SIMPLE)!=="1"; }catch(e){ return false; } }
+function simpleAllShow(){ try{ localStorage.setItem(LS_SIMPLE,"1"); }catch(e){} try{ renderStartMain(); }catch(e){} }
+function simplePanelHTML(){ var t=(typeof tr2==="function")?tr2:function(a){return a;};
+  var head=t("Schön, dass du da bist 👋","Welcome 👋","Bienvenue 👋","Benvenuto 👋","Bienvenido 👋");
+  var sub=t("Hier das Wichtigste. Alles andere ist nur einen Tipp entfernt.","The essentials. Everything else is one tap away.","L’essentiel. Le reste est à un clic.","L’essenziale. Il resto è a un tocco.","Lo esencial. El resto está a un toque.");
+  var lblRadio=t("Radio hören","Listen to radio","Écouter la radio","Ascolta la radio","Escuchar radio");
+  var lblSOS=t("SOS-Notruf","SOS emergency","Urgence SOS","Emergenza SOS","Emergencia SOS");
+  var lblLupe=t("Lupe","Magnifier","Loupe","Lente","Lupa");
+  var allb=t("Alles anzeigen","Show everything","Tout afficher","Mostra tutto","Mostrar todo");
+  var hint=t("Mehr gibt es gleich hier unten – oder stell dir unter 🏠 „Nur meine“ zusammen, was du brauchst.","More is right below – or build „Only mine“ under 🏠.","Plus juste en dessous – ou compose « Seulement les miens » sous 🏠.","Altro qui sotto – o crea „Solo i miei“ sotto 🏠.","Más aquí abajo – o arma „Solo los míos“ en 🏠.");
+  return '<div style="padding:4px 2px 2px"><div style="font-size:20px;font-weight:800;margin:2px 0 4px">'+head+'</div>'
+   +'<div class="muted" style="margin:0 0 14px;font-size:15px;line-height:1.5">'+sub+'</div>'
+   +'<div style="display:grid;gap:12px">'
+   +'<button class="big" style="font-size:19px;padding:20px;margin:0" onclick="tileGo(\'radio\')">📻 '+lblRadio+'</button>'
+   +'<button class="big" style="font-size:19px;padding:20px;margin:0;background:#c0392b" onclick="closeStart();openSOS()">🆘 '+lblSOS+'</button>'
+   +'<button class="big" style="font-size:19px;padding:20px;margin:0;background:var(--accent2)" onclick="closeStart();openLupe()">🔬 '+lblLupe+'</button>'
+   +'</div>'
+   +'<div class="muted" style="margin:16px 0 8px;font-size:14px;line-height:1.5">'+hint+'</div>'
+   +'<button class="big ghost" style="margin:0" onclick="simpleAllShow()">▾ '+allb+'</button></div>'; }
 var LS_MYFIRST="miroRadio_myfirst";
 function getMyFirst(){ try{ return localStorage.getItem(LS_MYFIRST)==="1"; }catch(e){ return false; } }
 function setMyFirst(v){ try{ localStorage.setItem(LS_MYFIRST, v?"1":"0"); }catch(e){} }
@@ -998,7 +1019,7 @@ function renderStartDots(active){ var d=document.getElementById('startDots'); if
 function openKids(){ kidBack(); document.getElementById('kidsSheet').style.display="flex"; }
 function closeKids(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('kidsSheet').style.display="none"; }
 function kidBack(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var p=document.getElementById('kidPanel'), h=document.getElementById('kidsHome'); if(p) p.style.display="none"; if(h) h.style.display="block"; }
-function kidSpeak(t){ try{ if(window.speechSynthesis){ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.98; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
+function kidSpeak(t){ try{ if(typeof spk==="function"){ spk(t,0.98); } else if(window.speechSynthesis){ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.98; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
 function kidYT(q){ try{ window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank","noopener"); }catch(e){} }
 function kidPanelShow(html){ document.getElementById('kidInner').innerHTML=html; document.getElementById('kidsHome').style.display="none"; document.getElementById('kidPanel').style.display="block"; }
 function kidShow(what){
@@ -1106,7 +1127,7 @@ function delMed(id){ saveMeds(getMeds().filter(function(m){ return m.id!==id; })
 function toggleMed(id){ var l=getMeds().map(function(m){ if(m.id===id) m.on=!m.on; return m; }); saveMeds(l); renderMeds(); }
 function renderMeds(){ var box=document.getElementById('medList'); if(!box) return; var l=getMeds(); if(!l.length){ box.innerHTML='<div class="muted" style="font-size:13px">Noch keine Erinnerung.</div>'; return; } l.sort(function(a,b){ return a.time<b.time?-1:1; }); box.innerHTML=l.map(function(m){ return '<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><span style="font-weight:700;min-width:52px">'+m.time+'</span><span style="flex:1">'+(m.label?esc(m.label):"Tablette")+'</span><button class="mic" onclick="toggleMed(\''+m.id+'\')" style="width:auto;padding:0 10px;font-size:13px">'+(m.on?"an":"aus")+'</button><button class="mic" onclick="delMed(\''+m.id+'\')" style="width:auto;padding:0 10px;font-size:13px">löschen</button></div>'; }).join(""); }
 function medsTick(){ var l=getMeds(); if(!l.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); l.forEach(function(m){ if(m.on && m.time===cur && _medFired[m.id]!==cur){ _medFired[m.id]=cur; fireMed(m); } }); }
-function medSpeak(t){ try{ if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.95; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
+function medSpeak(t){ try{ if(typeof spk==="function"){ spk(t,0.95); } else if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=0.95; speechSynthesis.speak(u); try{ speechSynthesis.resume(); }catch(e){} } }catch(e){} }
 function fireMed(m){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){} beep(); setTimeout(beep,1700); medSpeak("Erinnerung. Zeit für deine Tablette"+(m.label?(", "+m.label):"")+"."); setTimeout(function(){ try{ alert("💊 Zeit für deine Tablette"+(m.label?(": "+m.label):"")+"."); }catch(e){} },200); }
 function fireAlarm(a){ try{ if(navigator.vibrate) navigator.vibrate([500,250,500,250,500]); }catch(e){} if(a.sound==="radio"){ playStationForAlarm(a); } else if(a.sound==="beep"){ beep(); setTimeout(beep,1600); } else { startRingtone(); } setTimeout(function(){ try{ alert("⏰ Wecker! Guten Morgen."); }catch(e){} }, 150); }
 function playStationForAlarm(a){ var u=a.url||curUrl; var n=a.name||curName; if(u){ curUrl=u; curName=n||"Radio"; try{ updateNP(); }catch(e){} try{ audio.src=u; var p=audio.play(); if(p&&p.catch) p.catch(function(){ startRingtone(); }); }catch(e){ startRingtone(); } } else { startRingtone(); } }
@@ -1375,7 +1396,11 @@ function toggleJokeFavs(){ var el=document.getElementById('jokeFavs'); if(el.sty
 function openBt(){ document.getElementById('btSheet').style.display="flex"; }
 function closeBt(){ document.getElementById('btSheet').style.display="none"; }
 function openBtSettings(){ var ua=navigator.userAgent||""; try{ if(/Android/i.test(ua)){ window.location.href="intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end"; setTimeout(function(){ alert("Falls sich nichts geoeffnet hat: Am Handy die Einstellungen oeffnen und auf Bluetooth tippen."); },1200); return; } }catch(e){} try{ alert("Oeffne am Handy die Einstellungen und tippe auf Bluetooth. (Am iPhone darf die App das leider nicht selbst aufmachen.)"); }catch(e){} }
-function speak(t){ try{ if(!window.speechSynthesis||!t) return; var synth=window.speechSynthesis; try{ synth.cancel(); }catch(e){} var u=new SpeechSynthesisUtterance(t); var lang=(typeof getLang==="function"?getLang():"de"); u.lang=(lang==="de"?"de-DE":lang); u.rate=1; try{ var vs=synth.getVoices()||[]; for(var i=0;i<vs.length;i++){ if((vs[i].lang||"").toLowerCase().indexOf(lang)===0){ u.voice=vs[i]; break; } } }catch(e){} synth.speak(u); try{ synth.resume(); }catch(e){} }catch(e){} }
+var _langFull={de:"de-DE",en:"en-US",fr:"fr-FR",it:"it-IT",es:"es-ES",nl:"nl-NL",pt:"pt-PT",tr:"tr-TR",ru:"ru-RU"};
+function bestVoice(lang){ try{ var vs=window.speechSynthesis.getVoices()||[]; if(!vs.length) return null; var pre=vs.filter(function(v){ return (v.lang||"").toLowerCase().indexOf(lang)===0; }); if(!pre.length) return null; var good=/(natural|neural|premium|enhanced|google|siri|wavenet|online)/i; var fem=/(female|frau|femme|weiblich|anna|petra|helena|amelie|amélie|alice|google)/i; var ranked=pre.slice().sort(function(a,b){ var sa=(good.test(a.name)?2:0)+(fem.test(a.name)?1:0); var sb=(good.test(b.name)?2:0)+(fem.test(b.name)?1:0); return sb-sa; }); return ranked[0]||pre[0]; }catch(e){ return null; } }
+function spk(t,rate){ try{ if(!window.speechSynthesis||!t) return; var synth=window.speechSynthesis; try{ synth.cancel(); }catch(e){} var u=new SpeechSynthesisUtterance(t); var lang=(typeof getLang==="function"?getLang():"de"); u.lang=_langFull[lang]||lang; u.rate=rate||0.95; u.pitch=1.05; var v=bestVoice(lang); if(v) u.voice=v; synth.speak(u); try{ synth.resume(); }catch(e){} }catch(e){} }
+function speak(t){ spk(t,0.95); }
+try{ if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=function(){}; }catch(e){}
 // ===== Extras: Timer + Einkaufsliste =====
 var LS_SHOP="miroRadio_shop";
 function openExtras(){ document.getElementById('extrasSheet').style.display="flex"; renderShop(); try{ var a=getAlarm(); if(a&&a.time){ var t=document.getElementById('alTime'); if(t) t.value=a.time; var s=document.getElementById('alSound'); if(s&&a.sound) s.value=a.sound; } renderAlarmInfo(); renderMeds(); }catch(e){} }
