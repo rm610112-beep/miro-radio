@@ -445,6 +445,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🏠 Navi-Schnellziele: „Nach Hause" (einmal tippen), Lieblingsziele (Mama, Arzt …) und „🅿️ Parkplatz merken / Zum Parkplatz".<br>
     • 🧭 Navigation: Adresse Schritt für Schritt einsprechen (Land, PLZ, Stadt, Straße, Hausnummer), Häkchen für Maut/Autobahn, Kartenvorschau, zuletzt gefahrene Ziele zum Wiederanfahren – und „Losfahren" mit Google Maps, Apple Karten oder Waze.<br>
     • 🚗 Tempo-Smiley in der Auto-Ansicht: stell dein Limit ein – lacht grün, bis 5 drüber orange, dann rot mit immer größerer Schnute. Nur Anzeige, kein Ton.<br>
     • ⌂ Start-Knopf jetzt überall (auch in Sparten, Welt, Sprache, Suche) – und er öffnet wirklich die Startseite.<br>    • 🔒 Kein ungewolltes Zoomen mehr beim Doppeltippen (absichtliches Zwei-Finger-Zoom geht weiter).<br>    • 🎶 80er und 90er haben jetzt auch Sender.<br>
@@ -549,6 +550,7 @@
 
 <div class="sheet" id="navSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNav()">✕ Schließen</button></div>
   <h3>🧭 Navigation – Ziel</h3>
+  <div id="navQuick" style="margin-bottom:10px"></div>
   <div id="navHistBox" style="margin-bottom:10px"></div>
   <div id="navWizBox">
     <div class="muted" style="font-size:13px;margin-bottom:4px">Schritt <span id="navStepNo">1</span> von 5</div>
@@ -565,6 +567,10 @@
     <label class="toggle" style="color:var(--txt);font-weight:600"><input type="checkbox" id="navTolls" style="width:20px;height:20px"> Maut vermeiden</label>
     <label class="toggle" style="color:var(--txt);font-weight:600"><input type="checkbox" id="navHw" style="width:20px;height:20px"> Autobahn vermeiden</label>
     <div class="muted" style="font-size:13px;margin:6px 0 12px;line-height:1.5">Maut und Autobahn übernimmt am besten Waze. Rast, Tankstelle und Route-Art stellst du im Navi selbst ein.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="big ghost" style="flex:1;margin:0;min-width:46%" onclick="navSaveHome()">🏠 Als Zuhause speichern</button>
+      <button class="big ghost" style="flex:1;margin:0;min-width:46%" onclick="navSaveFav()">⭐ Als Lieblingsziel</button>
+    </div>
     <div style="font-weight:700;margin-bottom:6px">🚗 Losfahren mit:</div>
     <button class="big" onclick="navGo('g')">Google Maps</button>
     <button class="big" onclick="navGo('a')">Apple Karten</button>
@@ -616,7 +622,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v7.5 · Stand 29.12.2026";
+var APP_VERSION="v7.6 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1345,7 +1351,7 @@ function startBarHTML(){ return '<div class="listtop"><button class="back" oncli
 var LS_ADDR="miroRadio_addr", LS_NAVHIST="miroRadio_navhist";
 var NAVF=[["land","Land / Staat","Zum Beispiel Deutschland"],["plz","Postleitzahl","Zum Beispiel 66578"],["stadt","Stadt / Ort","Zum Beispiel Schiffweiler"],["strasse","Strasse","Nur den Strassennamen"],["hausnr","Hausnummer","Nur die Nummer"]];
 var _navStep=0, _navData={};
-function openNav(){ _navStep=0; try{ _navData=JSON.parse(localStorage.getItem(LS_ADDR)||"{}"); }catch(e){ _navData={}; } if(!_navData||typeof _navData!=="object") _navData={}; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navRenderHist(); navShowField(); document.getElementById('navSheet').style.display="flex"; }
+function openNav(){ _navStep=0; try{ _navData=JSON.parse(localStorage.getItem(LS_ADDR)||"{}"); }catch(e){ _navData={}; } if(!_navData||typeof _navData!=="object") _navData={}; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navRenderQuick(); navRenderHist(); navShowField(); document.getElementById('navSheet').style.display="flex"; }
 function closeNav(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('navSheet').style.display="none"; }
 function navShowField(){ var f=NAVF[_navStep]; document.getElementById('navStepNo').textContent=(_navStep+1); document.getElementById('navStepLbl').textContent=f[1]; document.getElementById('navStepHint').textContent=f[2]; var inp=document.getElementById('navField'); inp.value=_navData[f[0]]||""; inp.placeholder=f[2]; document.getElementById('navHeard').textContent=""; try{ inp.focus(); }catch(e){} }
 function navSaveCur(){ var f=NAVF[_navStep]; _navData[f[0]]=(document.getElementById('navField').value||"").trim(); }
@@ -1355,7 +1361,25 @@ function navMic(){ var SR=window.SpeechRecognition||window.webkitSpeechRecogniti
 function navShowGo(){ try{ localStorage.setItem(LS_ADDR, JSON.stringify(_navData)); }catch(e){} document.getElementById('navWizBox').style.display="none"; document.getElementById('navGoBox').style.display="block"; var a=navAddrStr(); document.getElementById('navSummary').textContent='📍 '+a; navMapPreview(a); }
 function navEditAgain(){ _navStep=0; document.getElementById('navGoBox').style.display="none"; document.getElementById('navWizBox').style.display="block"; navShowField(); }
 function navAddrStr(){ var d=_navData; var l1=[(d.strasse||""),(d.hausnr||"")].join(" ").trim(); var l2=[(d.plz||""),(d.stadt||"")].join(" ").trim(); var parts=[]; if(l1)parts.push(l1); if(l2)parts.push(l2); if(d.land)parts.push(d.land); return parts.join(", "); }
-function navGo(app){ var a=navAddrStr(); if(!a){ return; } navSaveHist(); var enc=encodeURIComponent(a); var tolls=document.getElementById('navTolls').checked, hw=document.getElementById('navHw').checked; var url; if(app==="g"){ url="https://www.google.com/maps/dir/?api=1&destination="+enc+"&travelmode=driving&dir_action=navigate"; } else if(app==="a"){ url="https://maps.apple.com/?daddr="+enc+"&dirflg=d"; } else { url="https://waze.com/ul?q="+enc+"&navigate=yes"+(tolls?"&avoid_tolls=t":"")+(hw?"&avoid_freeways=t":""); } try{ var w=window.open(url,"_blank"); if(!w) location.href=url; }catch(e){ location.href=url; } }
+var LS_HOME="miroRadio_home", LS_NAVFAV="miroRadio_navfav", LS_PARK="miroRadio_park", LS_NAVAPP="miroRadio_navapp";
+function navAddrStrOf(d){ d=d||{}; var l1=[(d.strasse||""),(d.hausnr||"")].join(" ").trim(); var l2=[(d.plz||""),(d.stadt||"")].join(" ").trim(); var parts=[]; if(l1)parts.push(l1); if(l2)parts.push(l2); if(d.land)parts.push(d.land); return parts.join(", "); }
+function navGoWith(data, app){ var a=navAddrStrOf(data); if(!a){ return; } var tolls=false,hw=false; var tc=document.getElementById('navTolls'), hc=document.getElementById('navHw'); if(tc)tolls=tc.checked; if(hc)hw=hc.checked; var enc=encodeURIComponent(a); var url; if(app==="g"){ url="https://www.google.com/maps/dir/?api=1&destination="+enc+"&travelmode=driving&dir_action=navigate"; } else if(app==="a"){ url="https://maps.apple.com/?daddr="+enc+"&dirflg=d"; } else { url="https://waze.com/ul?q="+enc+"&navigate=yes"+(tolls?"&avoid_tolls=t":"")+(hw?"&avoid_freeways=t":""); } try{ localStorage.setItem(LS_NAVAPP,app); }catch(e){} try{ var w=window.open(url,"_blank"); if(!w) location.href=url; }catch(e){ location.href=url; } }
+function navGo(app){ navSaveHist(); navGoWith(_navData, app); }
+function navQuickGo(data){ _navData=data||{}; try{ localStorage.setItem(LS_ADDR, JSON.stringify(_navData)); }catch(e){} navSaveHist(); var app=null; try{ app=localStorage.getItem(LS_NAVAPP); }catch(e){} if(app){ navGoWith(_navData, app); } else { navShowGo(); } }
+function navGoHome(){ try{ var h=JSON.parse(localStorage.getItem(LS_HOME)||"null"); if(h){ navQuickGo(h); } }catch(e){} }
+function navGoFav(i){ try{ var f=JSON.parse(localStorage.getItem(LS_NAVFAV)||"[]"); if(f[i]) navQuickGo(f[i].data); }catch(e){} }
+function navSaveHome(){ try{ localStorage.setItem(LS_HOME, JSON.stringify(_navData)); }catch(e){} try{ speak(tr2("Als Zuhause gespeichert.","Saved as home.","Enregistr\u00e9 comme domicile.","Salvato come casa.","Guardado como casa.")); }catch(e){} navRenderQuick(); }
+function navSaveFav(){ var nm=null; try{ nm=prompt(tr2("Name f\u00fcr dieses Ziel (z. B. Mama, Arzt):","Name for this place (e.g. Mum, doctor):","Nom de ce lieu:","Nome del luogo:","Nombre del lugar:")); }catch(e){} if(!nm) return; nm=(""+nm).trim(); if(!nm) return; try{ var f=JSON.parse(localStorage.getItem(LS_NAVFAV)||"[]"); f.unshift({name:nm, data:_navData}); f=f.slice(0,12); localStorage.setItem(LS_NAVFAV, JSON.stringify(f)); }catch(e){} navRenderQuick(); }
+function navDelFav(i){ try{ var f=JSON.parse(localStorage.getItem(LS_NAVFAV)||"[]"); f.splice(i,1); localStorage.setItem(LS_NAVFAV, JSON.stringify(f)); }catch(e){} navRenderQuick(); }
+function parkSave(){ if(!navigator.geolocation){ alert(tr2("Standort nicht verf\u00fcgbar.","Location not available.","Position indisponible.","Posizione non disponibile.","Ubicaci\u00f3n no disponible.")); return; } navigator.geolocation.getCurrentPosition(function(pos){ try{ localStorage.setItem(LS_PARK, JSON.stringify({lat:pos.coords.latitude, lon:pos.coords.longitude, ts:Date.now()})); }catch(e){} try{ speak(tr2("Parkplatz gemerkt.","Parking saved.","Stationnement enregistr\u00e9.","Parcheggio salvato.","Aparcamiento guardado.")); }catch(e){} navRenderQuick(); }, function(){ alert(tr2("Standort nicht erlaubt.","Location not allowed.","Position refus\u00e9e.","Posizione negata.","Ubicaci\u00f3n denegada.")); }, {enableHighAccuracy:true, timeout:10000}); }
+function parkGo(){ try{ var pk=JSON.parse(localStorage.getItem(LS_PARK)||"null"); if(!pk) return; var app=null; try{app=localStorage.getItem(LS_NAVAPP);}catch(e){} var dest=pk.lat+","+pk.lon; var url; if(app==="a"){ url="https://maps.apple.com/?daddr="+dest+"&dirflg=w"; } else if(app==="w"){ url="https://waze.com/ul?ll="+dest+"&navigate=yes"; } else { url="https://www.google.com/maps/dir/?api=1&destination="+dest+"&travelmode=walking&dir_action=navigate"; } try{ var w=window.open(url,"_blank"); if(!w) location.href=url; }catch(e){ location.href=url; } }catch(e){} }
+function parkDel(){ try{ localStorage.removeItem(LS_PARK); }catch(e){} navRenderQuick(); }
+function navRenderQuick(){ var box=document.getElementById('navQuick'); if(!box) return; var h=""; var home=null,fav=[],park=null; try{ home=JSON.parse(localStorage.getItem(LS_HOME)||"null"); }catch(e){} try{ fav=JSON.parse(localStorage.getItem(LS_NAVFAV)||"[]"); }catch(e){} try{ park=JSON.parse(localStorage.getItem(LS_PARK)||"null"); }catch(e){}
+  if(home){ h+='<button class="big" style="margin:0 0 6px" onclick="navGoHome()">🏠 Nach Hause</button>'; }
+  for(var i=0;i<fav.length;i++){ h+='<div style="display:flex;gap:6px;margin-bottom:6px"><button class="big" style="flex:1;margin:0;text-align:left" onclick="navGoFav('+i+')">⭐ '+esc(fav[i].name)+'</button><button class="big ghost" style="flex:0 0 auto;margin:0;width:48px" onclick="navDelFav('+i+')" title="löschen">🗑️</button></div>'; }
+  if(park){ h+='<div style="display:flex;gap:6px;margin-bottom:6px"><button class="big" style="flex:1;margin:0;background:#2e7d32" onclick="parkGo()">🅿️ Zum Parkplatz</button><button class="big ghost" style="flex:0 0 auto;margin:0;width:48px" onclick="parkDel()" title="löschen">🗑️</button></div>'; }
+  else { h+='<button class="big ghost" style="margin:0 0 6px" onclick="parkSave()">🅿️ Parkplatz merken</button>'; }
+  box.innerHTML=h; }
 function navSaveHist(){ try{ var h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); var cur=JSON.stringify(_navData); h=h.filter(function(x){ return JSON.stringify(x)!==cur; }); h.unshift(JSON.parse(cur)); h=h.slice(0,6); localStorage.setItem(LS_NAVHIST, JSON.stringify(h)); }catch(e){} }
 function navRenderHist(){ var box=document.getElementById('navHistBox'); if(!box) return; var h=[]; try{ h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); }catch(e){} if(!h.length){ box.innerHTML=""; return; } var html='<div class="muted" style="font-size:13px;margin-bottom:4px">Zuletzt gefahren \u2013 tippen zum Wiederverwenden:</div>'; for(var i=0;i<h.length;i++){ var d=h[i]; var lbl=[(d.strasse||"")+" "+(d.hausnr||""),(d.plz||"")+" "+(d.stadt||"")].join(", ").replace(/ ,/g,",").trim(); html+='<button class="big ghost" style="margin:0 0 6px;text-align:left" onclick="navUseHist('+i+')">📍 '+esc(lbl)+'</button>'; } box.innerHTML=html; }
 function navUseHist(i){ try{ var h=JSON.parse(localStorage.getItem(LS_NAVHIST)||"[]"); if(h[i]){ _navData=h[i]; navShowGo(); } }catch(e){} }
