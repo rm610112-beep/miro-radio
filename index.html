@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🛠️ Wichtiger Fix im Bearbeiten-Modus: Die Kacheln wurden fälschlich in ein 3-Spalten-Raster gequetscht (Knöpfe gestapelt, alles verrutscht). Jetzt stehen sie sauber einzeln untereinander.<br>
     • ✨ Bearbeiten-Reihe aufgeräumt: kompakte, gleich große Symbol-Knöpfe (☐ ▲ ▼ ✕, bei Ordnern ✎ 📂) in einer sauberen Zeile, langer Name wird gekürzt – nichts verrutscht oder sieht mehr unruhig aus.<br>
     • 🧷 Überall aufgeräumt: Nichts rutscht mehr seitlich aus dem Bild. Im Bearbeiten-Modus brechen die Knöpfe (▲ ▼ ✕, Auflösen) sauber um, sodass du jeden erreichst – auch in den anderen Fenstern.<br>
     • 📷 Neue Kachel „Preis & Verfügbarkeit": Produkt fotografieren (Google Lens) oder Namen eingeben – zeigt, wo es das günstiger gibt oder noch verfügbar ist.<br>
@@ -860,7 +861,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.1 · Stand 29.12.2026";
+var APP_VERSION="v11.2 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1288,6 +1289,7 @@ function myHasTile(id){ var a=getMy2(); for(var i=0;i<a.length;i++){ if(a[i].typ
 function folderMiniHTML(it){ var h='<div class="mini">'; for(var i=0;i<Math.min(4,it.ids.length);i++){ var t=tileById(it.ids[i]); h+='<span>'+(t?t.e:"·")+'</span>'; } h+='</div>'; return h; }
 function renderMy(){
   var box=document.getElementById('startMy'); if(!box) return; var my=getMy2();
+  box.style.display="block";
   if(_startEdit){
     var h='<div class="ph">Mit ▲ ▼ verschieben, mit ✕ entfernen. Mehrere mit ☐ anhaken und unten „📁 Zusammenlegen" zu einem Ordner machen. Einen Ordner mit „Auflösen" wieder auseinandernehmen.</div>';
     if(_mySel.length>=2){ h+='<button class="big" style="margin:0 0 10px" onclick="makeFolderFromSel()">📁 '+_mySel.length+' Ausgewählte zusammenlegen</button>'; }
