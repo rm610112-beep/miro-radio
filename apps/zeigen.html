@@ -25,7 +25,6 @@
   .app a{margin-top:6px;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:9px;border-radius:10px;font-size:14px}
   .app a:active{transform:translateY(1px)}
   .app .soon{margin-top:6px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:10px;padding:8px}
-  /* Spielecke */
   .play{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
   .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
   .box .t{font-weight:800;margin-bottom:8px}
@@ -79,7 +78,7 @@
     <div class="box">
       <div class="t">👆 Zähl-Knopf</div>
       <div class="count" id="cnt">0</div>
-      <button class="btn" onclick="document.getElementById('cnt').textContent=(++window._c||(window._c=1))">+1 drücken</button>
+      <button class="btn" onclick="bump()">+1 drücken</button>
     </div>
   </div>
 
@@ -87,7 +86,6 @@
 </div>
 
 <script>
-// Uhr
 function tick(){
   var d=new Date();
   function p(n){return (n<10?'0':'')+n;}
@@ -98,25 +96,26 @@ function tick(){
 }
 setInterval(tick,1000); tick();
 
-// Witze
 var JOKES=[
- "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?" Sagt die andere: „Na klar, davon kann man sterben!"",
- "Was macht ein Pirat am Computer? Er drückt die Enter-Taste.",
- "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.",
- "Was ist grün und klopft an der Tür? Ein Klopfsalat.",
- "Treffen sich zwei Schnecken. Sagt die eine: „Vorsicht, gleich kommt ein Auto!" Zwei Stunden später war es da.",
- "Welcher Tag ist bei den Fischen am beliebtesten? Der Freitag.",
- "Was sagt ein Nuller zu einer Acht? Schicker Gürtel!",
- "Warum nehmen Bienen keinen Urlaub? Sie haben schon ihr eigenes Summ-mer."
+ 'Treffen sich zwei Kerzen. Fragt die eine: \u201eIst Feuer gefährlich?\u201c Sagt die andere: \u201eKlar, davon kann man sterben!\u201c',
+ 'Was macht ein Pirat am Computer? Er drückt die Enter-Taste.',
+ 'Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.',
+ 'Was ist grün und klopft an der Tür? Ein Klopfsalat.',
+ 'Treffen sich zwei Schnecken. Sagt die eine: \u201eVorsicht, gleich kommt ein Auto!\u201c Zwei Stunden später war es da.',
+ 'Welcher Tag ist bei den Fischen am beliebtesten? Der Freitag.',
+ 'Was sagt ein Nuller zur Acht? Schicker Gürtel!',
+ 'Warum machen Bienen keinen Urlaub? Sie haben schon ihr eigenes Summ-mer.'
 ];
 function nextJoke(){ var e=document.getElementById('joke'); e.textContent=JOKES[Math.floor(Math.random()*JOKES.length)]; }
 
-// Farben
 var COLORS=[['#2e8b57','#39b36b'],['#2f6fed','#5a93ff'],['#d4663a','#f0894f'],['#8a4fd0','#a877e6'],['#c0392b','#e05a4c'],['#0f8c8c','#1cc0c0']];
 var sw=document.getElementById('sw');
 COLORS.forEach(function(c){ var b=document.createElement('div'); b.className='sw'; b.style.background=c[1];
   b.onclick=function(){ document.documentElement.style.setProperty('--accent',c[0]); document.documentElement.style.setProperty('--accent2',c[1]); };
   sw.appendChild(b); });
+
+var _c=0;
+function bump(){ _c++; document.getElementById('cnt').textContent=_c; }
 </script>
 </body>
 </html>
