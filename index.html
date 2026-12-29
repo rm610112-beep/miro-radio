@@ -509,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📷 Neue Kachel „Preis & Verfügbarkeit": Produkt fotografieren (Google Lens) oder Namen eingeben – zeigt, wo es das günstiger gibt oder noch verfügbar ist.<br>
     • 🆘 SOS sicherer: Der rote Knopf oben muss jetzt 7 Sekunden gehalten werden (kein Versehen mehr), dann 30 Sekunden zum Abbrechen. Läuft die Zeit ab, geht dein Standort automatisch an die Notfall-Kontakte (plus WhatsApp-Gruppe und 112 mit einem Tipp).<br>
     • 🇦🇱 Neue Kachel „Shqip · Albanien": albanisches Fernsehen (RTSH, Top Channel, TV Klan – offizielle Seiten) und Märchen & Kinderlieder auf Albanisch (YouTube). Radiosender folgen.<br>
     • 📊 Katzen-Übersetzer zeigt beim Zuhören jetzt einen hüpfenden Balken – so siehst du live, wie laut Django miaut.<br>
@@ -691,6 +692,16 @@
   </div>
 </div></div>
 
+<div class="sheet" id="preisSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closePreis()">&#10005; Schließen</button></div>
+  <h3>📷 Preis & Verfügbarkeit</h3>
+  <div class="muted" style="font-size:13px;margin:0 0 12px;line-height:1.5">Produkt im Geschäft fotografieren – dann siehst du, wo es das günstiger gibt oder wo es noch verfügbar ist, falls es hier ausverkauft ist.</div>
+  <button class="big" onclick="preisLens()">📷 Foto aufnehmen & vergleichen</button>
+  <div style="font-weight:700;margin:14px 0 4px">Oder nach Namen suchen</div>
+  <div class="inrow" style="gap:6px"><input id="preisIn" placeholder="z. B. Bosch Akkuschrauber GSR 12V"><button class="mic" onclick="preisVoice()" style="width:auto;padding:0 12px;color:#fff;background:var(--accent2)" title="Einsprechen">🎙️</button><button class="mic" onclick="preisSearch()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">🔎</button></div>
+  <div class="muted" style="font-size:12px;line-height:1.4;margin-top:10px">Das Foto öffnet Google Lens, die Namenssuche die Google-Shopping-Suche. Preise, Läden und Verfügbarkeit kommen von Google.</div>
+  <button class="big ghost" onclick="closePreis()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="alSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeAl()">&#10005; Schließen</button></div>
   <h3>🇦🇱 Shqip – Albanien</h3>
   <div class="muted" style="font-size:13px;margin:0 0 6px;line-height:1.5">Für deine albanischen Freunde: Fernsehen und Märchen & Kinderlieder auf Albanisch. Radiosender kommen noch dazu, sobald die Streams geprüft sind.</div>
@@ -847,7 +858,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v10.8 · Stand 29.12.2026";
+var APP_VERSION="v10.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1206,6 +1217,7 @@ var START_TILES=[
   {id:"appreq", e:"📱", t:"Eigene App?", go:function(){ openAppReq(); }},
   {id:"katze", e:"🐱", t:"Katzen-Übersetzer", go:function(){ openCat(); }},
   {id:"albanien", e:"🇦🇱", t:"Shqip · Albanien", go:function(){ openAl(); }},
+  {id:"preis", e:"📷", t:"Preis & Verfügbarkeit", go:function(){ openPreis(); }},
   {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
@@ -1750,7 +1762,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl,preisSheet:closePreis}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -1870,6 +1882,13 @@ function renderNotes(){ var box=document.getElementById('noteList'); if(!box) re
 function notesTick(){ var a=getNotes(); if(!a.length) return; var d=new Date(); var cur=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); a.forEach(function(n){ if(n.on && n.time && n.time===cur && _noteFired[n.id]!==cur){ _noteFired[n.id]=cur; fireNote(n); } }); }
 function fireNote(n){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} beep(); setTimeout(beep,1500); try{ medSpeak("Erinnerung. "+n.t); }catch(e){ try{ speak("Erinnerung. "+n.t); }catch(_){}} var el=document.getElementById('noteAlertTxt'); if(el) el.textContent=n.t; var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="flex"; }
 function noteOk(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} var ov=document.getElementById('noteAlert'); if(ov) ov.style.display="none"; }
+// ===== Preis & Verfügbarkeit =====
+function openPreis(){ document.getElementById('preisSheet').style.display="flex"; autoSpeak("Preis und Verfügbarkeit. Fotografiere ein Produkt und sieh, wo es das günstiger gibt oder noch verfügbar ist."); }
+function closePreis(){ document.getElementById('preisSheet').style.display="none"; }
+function preisOpen(u){ try{ var w=window.open(u,"_blank","noopener"); if(!w) location.href=u; }catch(e){ location.href=u; } }
+function preisLens(){ preisOpen("https://lens.google.com/"); }
+function preisSearch(){ var el=document.getElementById('preisIn'); var q=(el?el.value:"").trim(); if(!q){ if(el) el.focus(); return; } preisOpen("https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q)); }
+function preisVoice(){ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; var inp=document.getElementById('preisIn'); if(!SR){ if(inp) inp.focus(); return; } var r=new SR(); r.lang=(getLang()==="de"?"de-DE":(_langFull[getLang()]||"de-DE")); r.interimResults=false; r.maxAlternatives=1; r.onresult=function(ev){ var t=(ev.results[0][0].transcript||"").trim(); if(inp){ inp.value=t; } preisSearch(); }; try{ r.start(); }catch(e){} }
 // ===== Albanien (Shqip) =====
 var AL_TV=[
  ["📺 RTSH","Öffentlicher Sender Albaniens – Live","https://www.rtsh.al/"],
