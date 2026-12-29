@@ -80,7 +80,7 @@
 </div>
 
 <div class="wrap" id="app" style="display:none;">
-  <h1><span style="display:flex;align-items:center;gap:10px"><span class="logo">📻</span> MIRO Radio</span><button onclick="openHelp()" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:700">?</button></h1>
+  <h1><span style="display:flex;align-items:center;gap:10px"><span class="logo">📻</span> MIRO Radio</span><span style="display:flex;gap:6px"><button onclick="showJoke()" title="Witz des Tages" style="background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;font-size:16px">😄</button><button onclick="openHelp()" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:9px;font-size:16px;font-weight:700">?</button></span></h1>
   <p class="hello" id="hello"></p>
   <div id="trialBar" style="display:none;background:#1f2a22;border:1px solid #2e6b3e;border-radius:11px;padding:10px 13px;color:#9fe6b4;font-size:13px;line-height:1.45;margin:0 0 12px;">🎁 <b>Kostenloser Testtag</b> – heute läuft alles frei. Danach brauchst du einen Code zum Weiterhören.</div>
   <div class="seg">
@@ -116,10 +116,20 @@
     <b style="color:#eef3f8">2. Sender finden</b><br><b>Deutschland</b> (nach Bundesländern), <b>Welt</b> (nach Ländern) oder <b>Sparten</b> (Rock, Pop, House, Oldie). Die Senderliste wird live geladen.<br><br>
     <b style="color:#eef3f8">3. Hören</b><br>Auf einen Sender tippen — er startet unten in der Leiste.<br><br>
     <b style="color:#eef3f8">4. Deine eigene Ecke</b><br>Am Sender den <b>Stern</b> antippen, dann steht er unter deiner <b>Muke</b> (z. B. „Cindy-Muke"). Dort sammelst du und nimmst wieder raus, was dir nicht gefällt.<br><br>
-    <b style="color:#eef3f8">5. Musikwunsch</b><br>Unten das <b>♪</b>. Tippen oder per <b>🎤</b> sprechen.<br><br>
-    <b style="color:#eef3f8">Auf den Home-Bildschirm</b><br>iPhone: <b>Teilen</b> → <b>„Zum Home-Bildschirm"</b>. Android: drei Punkte → „Zum Startbildschirm hinzufügen".
+    <b style="color:#eef3f8">5. Musikwunsch</b><br>Unten das <b>♪</b>. Titel tippen oder per <b>🎤</b> sprechen, dann <b>„▶ Auf YouTube anhören"</b>.<br><br>
+    <b style="color:#eef3f8">6. Witz des Tages</b><br>Oben das <b>😄</b> antippen — für zwischendurch.<br><br>
+    <b style="color:#eef3f8">Auf den Home-Bildschirm</b><br>iPhone: <b>Teilen</b> → <b>„Zum Home-Bildschirm"</b>. Android: drei Punkte → „Zum Startbildschirm hinzufügen".<br><br>
+    <b style="color:#eef3f8">Per Sprache starten</b><br><b>iPhone:</b> App „Kurzbefehle" → neuer Kurzbefehl → Aktion „URL öffnen" mit dem Radio-Link → Kurzbefehl „MIRO Radio" nennen. Dann: „Hey Siri, MIRO Radio".<br><b>Android:</b> Radio als App installieren (siehe oben), dann meist „Hey Google, öffne MIRO Radio".<br><br>
+    <b style="color:#eef3f8">Im Auto (Bluetooth)</b><br>Handy wie gewohnt per Bluetooth mit dem Autoradio verbinden, dann im Radio auf einen Sender tippen — der Ton läuft über die Auto-Lautsprecher.
   </div>
   <button class="big ghost" style="margin-top:14px" onclick="closeHelp()">Verstanden</button>
+</div></div>
+
+<div class="sheet" id="jokeSheet"><div class="panel">
+  <h3>😄 Witz des Tages</h3>
+  <div id="jokeText" style="font-size:17px;line-height:1.5;margin:6px 0 16px;"></div>
+  <button class="big" onclick="showJoke()">Noch einer 😄</button>
+  <button class="big ghost" onclick="closeJoke()">Schließen</button>
 </div></div>
 
 <audio id="audio" preload="none"></audio>
@@ -343,6 +353,30 @@ audio.addEventListener('error',function(){ setState("Sender spielt leider nicht"
 // ===== Hilfe / Wünsche =====
 function openHelp(){ document.getElementById('helpSheet').style.display="flex"; }
 function closeHelp(){ document.getElementById('helpSheet').style.display="none"; }
+var WITZE=[
+"Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
+"„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
+"Was macht ein Pirat am Computer? Er drückt die Enter-Taste.",
+"Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.",
+"Treffen sich zwei Jäger. Beide tot.",
+"Was ist orange und klingt wie ein Papagei? Eine Karotte.",
+"„Ich hätte gern ein Eis.“ – „Mit Sahne?“ – „Nein, mit Löffel, ich kann das nicht ablecken.“",
+"Warum nehmen Bienen so viel Honig? Weil sie zu wenig verdienen für mehr.",
+"Sagt der große Stift zum kleinen: „Wachs-mal-stift!“",
+"Was sagt die Null zur Acht? „Schicker Gürtel!“",
+"Warum geht der Keks zum Arzt? Weil er sich so krümelig fühlt.",
+"Was ist grün und steht vor der Tür? Ein Klopfsalat.",
+"Treffen sich zwei Schnecken an der Straße. Sagt die eine: „Vorsicht, gleich kommt ein Auto!“ Zwei Stunden später war es da.",
+"Wie nennt man einen Bumerang, der nicht zurückkommt? Einen Stock.",
+"Was macht ein Clown im Büro? Faxen.",
+"„Papa, warum heiße ich Donnerstag?“ – „Sei froh, dein Bruder heißt Sonntag.“",
+"Was sitzt auf dem Baum und schreit „Aha“? Ein Uhu mit Sprachfehler.",
+"Kommt ein Pferd in die Bar. Fragt der Wirt: „Warum so ein langes Gesicht?“",
+"Was ist weiß und stört beim Frühstück? Eine Lawine.",
+"Warum trinken Mäuse keinen Alkohol? Aus Angst vor dem Kater."
+];
+function showJoke(){ var t=WITZE[Math.floor(Math.random()*WITZE.length)]; document.getElementById('jokeText').textContent=t; document.getElementById('jokeSheet').style.display="flex"; }
+function closeJoke(){ document.getElementById('jokeSheet').style.display="none"; }
 function openWishes(){ document.getElementById('wishSheet').style.display="flex"; renderWishes(); }
 function closeWishes(){ document.getElementById('wishSheet').style.display="none"; }
 function getWishes(){ try{ return JSON.parse(localStorage.getItem(LS_WISH)||"[]"); }catch(e){ return []; } }
