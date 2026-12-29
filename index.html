@@ -465,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📺 Fernsehen: neue Sparte mit kostenlosen, legalen Livestreams (Das Erste, ZDF, 3sat, ZDFneo, ZDFinfo) – Sender antippen und direkt schauen. Mehr Sender folgen.<br>
     • 🔧 Kleinigkeiten: „Alle Bereiche"/„Nur meine" deutlicher und größer, das Rondell etwas größer, und „Schließen" in der Auto-Ansicht bringt dich zurück zur Startseite statt ganz raus.<br>
     • 📚 Frei auswählbares Tutorial in der Hilfe: Thema antippen und Erklärung bekommen, auch zum Vorlesen. Übersicht „Was die App alles kann" aktualisiert.<br>
     • 🛒 Einkaufsliste aufgewertet: einsprechen 🎙️, nach Sparten sortiert, zum Abhaken – und „📤 Per QR teilen", damit die Liste aufs nächste Handy kommt.<br>
@@ -608,6 +609,21 @@
   </div>
 </div></div>
 
+<div class="sheet" id="tvSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3>📺 Fernsehen</h3>
+  <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Kostenlose, legale Livestreams der öffentlich-rechtlichen Sender. Tipp einen Sender an – er läuft direkt.</div>
+  <div id="tvList"></div>
+  <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.4">Hinweis: Die Sender-Adressen können sich ab und zu ändern; falls einer mal nicht läuft, sag Bescheid. Mehr Sender (arte, SR & Co.) kommen dazu.</div>
+</div></div>
+
+<div id="tvPlayer" style="position:fixed;inset:0;z-index:93;background:#000;display:none;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0b0f14">
+    <span id="tvName" style="font-weight:800;font-size:16px">—</span>
+    <button onclick="tvClose()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700">✕ Schließen</button>
+  </div>
+  <video id="tvVid" controls autoplay playsinline style="flex:1;width:100%;background:#000;object-fit:contain"></video>
+</div>
+
 <div id="medAlert" style="position:fixed;inset:0;z-index:92;background:rgba(6,10,15,.9);display:none;align-items:center;justify-content:center;padding:22px;text-align:center">
   <div style="max-width:380px;width:100%">
     <div style="font-size:72px;line-height:1">💊</div>
@@ -660,7 +676,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v8.4 · Stand 29.12.2026";
+var APP_VERSION="v8.5 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -988,6 +1004,7 @@ var START_TILES=[
   {id:"favoriten", e:"⭐", t:"Favoriten", go:function(){ setTab('fav'); }},
   {id:"auto", e:"🚗", t:"Auto", go:function(){ openDrive(); }},
   {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
+  {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
   {id:"witze", e:"😄", t:"Witze", go:function(){ showJoke(); }},
@@ -1397,6 +1414,21 @@ function tr2(de,en,fr,it,es,nl,pt){ var m={de:de,en:en,fr:fr,it:it,es:es,nl:nl,p
 function goTop(){ try{ window.scrollTo(0,0); }catch(e){} try{ openStart(); }catch(e){} }
 function startBarHTML(){ return '<div class="listtop"><button class="back" onclick="openStart()">⌂ '+tr2("Start","Home","Accueil","Inizio","Inicio","Start","Início")+'</button></div>'; }
 
+// ===== Fernsehen (öffentlich-rechtliche Livestreams) =====
+var TV_CH=[
+  ["Das Erste","https://mcdn.daserste.de/daserste/de/master.m3u8"],
+  ["ZDF","https://zdf-hls-15.akamaized.net/hls/live/2016498/de/veryhigh/master.m3u8"],
+  ["3sat","https://zdf-hls-18.akamaized.net/hls/live/2016501/dach/veryhigh/master.m3u8"],
+  ["ZDFneo","https://zdf-hls-16.akamaized.net/hls/live/2016499/de/high/master.m3u8"],
+  ["ZDFinfo","https://zdf-hls-17.akamaized.net/hls/live/2016500/de/high/master.m3u8"]
+];
+var _tvHls=null;
+function openTV(){ var box=document.getElementById('tvList'); if(box){ var h=""; for(var i=0;i<TV_CH.length;i++){ h+='<button class="big" style="margin:0 0 8px;text-align:left" onclick="tvPlay('+i+')">📺 '+esc(TV_CH[i][0])+'</button>'; } box.innerHTML=h; } document.getElementById('tvSheet').style.display="flex"; }
+function closeTV(){ document.getElementById('tvSheet').style.display="none"; }
+function tvEnsureHls(cb){ if(window.Hls){ cb(); return; } var s=document.createElement('script'); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=cb; s.onerror=cb; document.head.appendChild(s); }
+function tvPlay(i){ var ch=TV_CH[i]; if(!ch) return; try{ if(audio) audio.pause(); }catch(e){} document.getElementById('tvName').textContent=ch[0]; var v=document.getElementById('tvVid'); document.getElementById('tvPlayer').style.display="flex"; if(_tvHls){ try{ _tvHls.destroy(); }catch(e){} _tvHls=null; } var url=ch[1]; if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; var p=v.play(); if(p&&p.catch) p.catch(function(){}); } else { tvEnsureHls(function(){ try{ if(window.Hls && Hls.isSupported()){ _tvHls=new Hls(); _tvHls.loadSource(url); _tvHls.attachMedia(v); var p2=v.play(); if(p2&&p2.catch) p2.catch(function(){}); } else { v.src=url; v.play().catch(function(){}); } }catch(e){ v.src=url; } }); } }
+function tvClose(){ var v=document.getElementById('tvVid'); try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} if(_tvHls){ try{ _tvHls.destroy(); }catch(e){} _tvHls=null; } document.getElementById('tvPlayer').style.display="none"; }
+
 // ===== Navigation (Adresse per Sprache + Uebergabe ans Handy-Navi) =====
 var LS_ADDR="miroRadio_addr", LS_NAVHIST="miroRadio_navhist";
 var NAVF=[["land","Land / Staat","Zum Beispiel Deutschland"],["plz","Postleitzahl","Zum Beispiel 66578"],["stadt","Stadt / Ort","Zum Beispiel Schiffweiler"],["strasse","Strasse","Nur den Strassennamen"],["hausnr","Hausnummer","Nur die Nummer"]];
@@ -1503,7 +1535,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
