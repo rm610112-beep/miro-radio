@@ -398,6 +398,7 @@
 
 <div id="welcome" onclick="welcomeBg(event)"><div class="wbox">
   <div class="wlogo">📻</div>
+  <div style="font-weight:900;font-size:23px;letter-spacing:.3px;margin:2px 0 6px">MIRO Radio &amp; Co.</div>
   <h2 id="wTitle">Hallo!</h2>
   <div id="wVer" style="display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:16px;border-radius:999px;padding:4px 16px;margin:0 auto 10px"></div>
   <div class="wsub" id="wSub">Schön, dass du da bist. Ich bin dein MIRO Radio – dein neuer Begleiter.</div>
@@ -508,6 +509,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🏷️ Voller Name „MIRO Radio & Co." jetzt auch auf dem Begrüßungs-Bildschirm und oben auf der Startseite.<br>
     • 🔢 Version jetzt auch auf dem Begrüßungs-Bildschirm (Hallo + Witz) deutlich sichtbar.<br>
     • 🗺 Navi: Knopf „Offline-Karte laden" – öffnet Google Maps mit Anleitung, den Bereich herunterzuladen, damit die Navigation auch ohne Netz läuft; plus Hinweis vor längeren Fahrten.<br>
     • 🌙 Neue Startkachel „Gute Nacht": Einschlaf-Hörbücher UND ruhige Einschlaf-Musik (Regen, Clair de Lune, Kanon in D, sanfte Klänge) plus Timer, der den Ton sanft ausmacht. (Aus den Extras hierher umgezogen.)<br>
@@ -598,7 +600,7 @@
 
 <div id="start">
   <div class="startbar">
-    <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio</span>
+    <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio &amp; Co.</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startMyFirstBtn" onclick="toggleMyFirst()">Meine zuerst</button><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
   <div class="startpages" id="startPages">
@@ -752,7 +754,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.8 · Stand 29.12.2026";
+var APP_VERSION="v9.9 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
