@@ -298,7 +298,7 @@
   <button class="big ghost" onclick="closeJoke()">Schließen</button>
 </div></div>
 
-<div class="sheet" id="extrasSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+<div class="sheet" id="extrasSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button><button onclick="closeTopSheet();tutHelp('extras')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
   <h3 data-i18n="extras_title">🧰 Küche & Extras</h3>
   <div style="font-weight:700;margin:4px 0 6px">⏲ Timer / Eieruhr</div>
   <div class="inrow"><input id="tMin" inputmode="decimal" placeholder="Minuten (z. B. 5)"><button class="mic" onclick="startTimer()" style="width:auto;padding:0 14px;color:#fff;background:var(--accent)">Start</button></div>
@@ -389,7 +389,7 @@
   <button class="wskip" onclick="welcomeClose()">Überspringen und direkt rein</button>
 </div></div>
 
-<div class="sheet" id="setSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+<div class="sheet" id="setSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button><button onclick="closeTopSheet();tutHelp('sprache')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
   <h3 data-i18n="settings">⚙️ Einstellungen</h3>
   <button class="big" style="margin-bottom:14px" onclick="closeTopSheet();setTimeout(tourStart,250)" data-i18n="tour_start">🧭 Schnuppertour starten</button>
   <label class="toggle" style="font-size:17px;color:var(--txt);font-weight:600"><input type="checkbox" id="bigChk" onchange="toggleBig()" style="width:22px;height:22px"> 🔎 Alles groß (gut lesbar)</label>
@@ -465,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • ◀▶ Besser zurechtfinden: das Tutorial lässt sich Schritt für Schritt mit „Zurück" und „Vor" durchblättern, und in Extras, Kinder, Navi und Einstellungen führt oben ein kleines „?" direkt zur passenden Erklärung.<br>
     • 👋 Namensabfrage beim ersten Freischalten (Vorname/Spitzname, Ort freiwillig) – nur für den Macher, damit er bei Problemen gezielt helfen kann.<br>
     • 🇦🇱 Albanisch (Shqip) als Sprache: Bedienung, Übersicht, Rückmeldung und eigene Witze auf Albanisch. (Lange Hilfe-Texte folgen noch.)<br>
     • 📳 Eigene Seite: im Bearbeiten-Modus wackeln jetzt auch die Zeilen. Verschieben mit ◀▶, Ordner per Ziehen am Griff ≡.<br>
@@ -530,7 +531,7 @@
   <button class="close" onclick="closeSOS()">Schließen</button>
 </div>
 
-<div class="sheet" id="kidsSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+<div class="sheet" id="kidsSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button><button onclick="closeTopSheet();tutHelp('kids')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
   <h3>👶 Kinder</h3>
   <div id="kidsHome">
     <div class="muted" style="margin-bottom:10px">Für kleine und große Kinder – vor allem für lange Autofahrten.</div>
@@ -584,7 +585,7 @@
   </div>
 </div>
 
-<div class="sheet" id="navSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNav()">✕ Schließen</button></div>
+<div class="sheet" id="navSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeNav()">✕ Schließen</button><button onclick="closeNav();tutHelp('navi')" title="Hilfe zu diesem Bereich" style="background:var(--card);border:1px solid var(--line);color:var(--sub);width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:700;margin-left:8px">?</button></div>
   <h3>🧭 Navigation – Ziel</h3>
   <div id="navQuick" style="margin-bottom:10px"></div>
   <div id="navHistBox" style="margin-bottom:10px"></div>
@@ -694,7 +695,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v9.1 · Stand 29.12.2026";
+var APP_VERSION="v9.2 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1548,7 +1549,16 @@ function closeDrive(){ document.getElementById('drive').style.display="none"; tr
 function openHelp(){ document.getElementById('helpSheet').style.display="flex"; try{ renderTutBtns(); }catch(e){} }
 var TUTS=[["radio", "📻 Radio", "Tippe unten auf einen Sender – schon läuft er. Nochmal tippen hält an. Sender findest du unter Deutschland, Welt oder Sparten."], ["fav", "⭐ Sender & Favoriten", "Tippe bei einem Sender auf den Stern, dann liegt er unter deiner Muke. Ganze Länder merkst du über „Dieses Land merken“. Alles ist nach Sparten sortiert: Musik, Länder, Witze."], ["start", "🏠 Startseite einrichten", "Oben das Haus öffnet die Startseite. Mit „Nur meine“ legst du dir nur das hin, was du brauchst – den Rest blendest du aus. So bleibt es übersichtlich."], ["sos", "🆘 SOS-Notruf", "Oben rechts der rote Knopf ruft im Notfall schnell Hilfe – mit Sirene, deinem Standort und dem Notruf."], ["lupe", "🔬 Lupe", "Die Lupe macht Kleingedrucktes groß. Mit Plus und Minus zoomst du näher ran, dazu gibt es Licht und ein Standbild."], ["extras", "⏰ Wecker & Tabletten", "Unter Küche & Extras stellst du Wecker und Tabletten-Erinnerung. Zur Zeit meldet sich die App laut; bei den Tabletten tippst du zur Bestätigung auf „Genommen“."], ["navi", "🧭 Navigation", "Unter Navi sprichst du die Adresse Schritt für Schritt ein. Mit „Losfahren“ öffnet sich dein Navi. „Nach Hause“, Lieblingsziele und der Parkplatz gehen mit einem Tipp."], ["shop", "🛒 Einkaufsliste", "Unter Küche & Extras die Einkaufsliste: einsprechen, nach Abteilungen sortiert, zum Abhaken. Mit „Per QR teilen“ kommt sie aufs nächste Handy."], ["kids", "🧒 Für Kinder", "Eigene Ecke mit Spielen, Liedern, Märchen und Hörspielen – in deiner Sprache, viele auch zum Vorlesen."], ["sprache", "🌍 Sprache ändern", "Unter Einstellungen stellst du die Sprache um. Die ganze App, die Witze und die Kinder-Inhalte passen sich an."]];
 function renderTutBtns(){ var box=document.getElementById("tutBtns"); if(!box) return; var h=""; for(var i=0;i<TUTS.length;i++){ h+='<button class="mic" style="width:auto;padding:0 12px;font-size:14px" onclick="tut('+i+')">'+TUTS[i][1]+'</button>'; } box.innerHTML=h; }
-function tut(i){ var t=TUTS[i]; if(!t) return; var pa=document.getElementById("tutPanel"); if(!pa) return; pa.innerHTML='<div style="font-weight:800;font-size:17px;margin-bottom:6px">'+t[1]+'</div><div style="line-height:1.5;color:var(--sub)">'+esc(t[2])+'</div><button class="big" style="background:var(--accent2);margin:10px 0 0" onclick="speak(TUTS['+i+'][2])">🔊 Vorlesen</button>'; pa.style.display="block"; }
+var _tutI=0;
+function tut(i){ var t=TUTS[i]; if(!t) return; _tutI=i; var pa=document.getElementById("tutPanel"); if(!pa) return;
+  pa.innerHTML='<div class="muted" style="font-size:12px;margin-bottom:2px">Thema '+(i+1)+' von '+TUTS.length+'</div>'+
+    '<div style="font-weight:800;font-size:17px;margin-bottom:6px">'+t[1]+'</div>'+
+    '<div style="line-height:1.5;color:var(--sub)">'+esc(t[2])+'</div>'+
+    '<button class="big" style="background:var(--accent2);margin:10px 0 8px" onclick="speak(TUTS['+i+'][2])">🔊 Vorlesen</button>'+
+    '<div style="display:flex;gap:8px"><button class="big ghost" style="flex:1;margin:0" onclick="tutStep(-1)">◀ Zurück</button><button class="big" style="flex:1;margin:0" onclick="tutStep(1)">Vor ▶</button></div>';
+  pa.style.display="block"; try{ pa.scrollIntoView({block:"nearest"}); }catch(e){} }
+function tutStep(d){ _tutI=(_tutI+d+TUTS.length)%TUTS.length; tut(_tutI); }
+function tutHelp(key){ try{ openHelp(); }catch(e){} var idx=0; for(var i=0;i<TUTS.length;i++){ if(TUTS[i][0]===key){ idx=i; break; } } setTimeout(function(){ try{ tut(idx); }catch(e){} }, 60); }
 
 function closeHelp(){ document.getElementById('helpSheet').style.display="none"; }
 function openNews(){ document.getElementById('newsSheet').style.display="flex"; }
