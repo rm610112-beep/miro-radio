@@ -1,0 +1,10 @@
+{
+  "name": "MIRO Uhr",
+  "short_name": "Uhr",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "start_url": "./uhr.html",
+  "scope": "./"
+}

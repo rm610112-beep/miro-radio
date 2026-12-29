@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MIRO Uhr</title>
+<link rel="manifest" href="uhr.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  :root{--g1:#5ab0ff;--g2:#b58bff;--g3:#ff93c4;--date:#5ab0ff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  #screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:20vh;transition:opacity .5s}
+  #clock{font-weight:200;line-height:1;letter-spacing:2px;font-size:23vw;
+    background:linear-gradient(100deg,var(--g1),var(--g2),var(--g3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  #date{margin-top:2vh;font-size:6.5vw;font-weight:400;color:var(--date);letter-spacing:1px}
+  #batt{margin-top:2.6vh;font-size:5.2vw;font-weight:500;color:var(--date);opacity:.95}
+  #hint{position:fixed;left:0;right:0;bottom:12px;text-align:center;color:#2c2c2c;font-size:14px}
+  #gear{position:fixed;top:10px;right:14px;font-size:24px;color:#333;background:none;border:0;padding:8px;z-index:3}
+  #sleepNote{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:#1a1a1a;font-size:5vw;background:#000;z-index:2}
+  /* Einstellungen */
+  #set{position:fixed;inset:0;background:#0d1117f7;z-index:9;display:none;overflow-y:auto;padding:20px;color:#eef3f8}
+  #set h1{font-size:24px;margin:4px 0 14px}
+  #set h2{font-size:15px;color:#9fb2c6;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .tgl{flex:1;min-width:120px;background:#17212e;border:1px solid #2a3a4d;border-radius:12px;padding:14px;font-size:17px;font-weight:700;color:#eef3f8;text-align:center}
+  .tgl.on{background:#143d2a;border-color:#2e8b57;color:#8fe0ad}
+  .sw{width:46px;height:46px;border-radius:50%;border:2px solid #0006}
+  .num{width:84px;font-size:22px;padding:10px;border-radius:10px;border:0;background:#0c1116;color:#fff;text-align:center}
+  input[type=range]{width:100%}
+  #setClose{display:block;width:100%;background:#2e8b57;color:#fff;border:0;border-radius:14px;font-size:20px;font-weight:800;padding:16px;margin:22px 0 10px}
+  .lbl{font-size:16px;color:#cfdae6}
+</style>
+</head>
+<body>
+
+<div id="screen" onclick="tap()">
+  <div id="clock">--:--</div>
+  <div id="date"></div>
+  <div id="batt"></div>
+</div>
+<div id="sleepNote">🌙</div>
+<button id="gear" onclick="openSet(event)">⚙</button>
+<div id="hint">Tippen für Einstellungen · über „Zum Startbildschirm" als App speichern</div>
+
+<div id="set">
+  <h1>⚙ Uhr einstellen</h1>
+  <h2>Anzeigen</h2>
+  <div class="row">
+    <button class="tgl" data-k="date">Datum</button>
+    <button class="tgl" data-k="batt">Akku</button>
+    <button class="tgl" data-k="sec">Sekunden</button>
+  </div>
+  <h2>Farbe der Uhr</h2>
+  <div class="row" id="themes"></div>
+  <h2>Helligkeit</h2>
+  <input id="hell" type="range" min="25" max="100">
+  <h2>Nur anzeigen von / bis (Uhr)</h2>
+  <div class="row">
+    <input id="von" class="num" type="number" min="0" max="23" inputmode="numeric">
+    <span class="lbl">bis</span>
+    <input id="bis" class="num" type="number" min="0" max="23" inputmode="numeric">
+    <span class="lbl">(sonst bleibt der Bildschirm schwarz)</span>
+  </div>
+  <button id="setClose" onclick="closeSet()">✓ Fertig</button>
+  <div class="lbl" style="text-align:center;opacity:.7">Am besten am Ladegerät nutzen – der Bildschirm bleibt an.</div>
+</div>
+
+<script>
+var THEMES=[
+ {n:'Blau–Rosa',g:['#5ab0ff','#b58bff','#ff93c4'],d:'#5ab0ff'},
+ {n:'Blau',g:['#6ab8ff','#6ab8ff','#6ab8ff'],d:'#6ab8ff'},
+ {n:'Weiß',g:['#ffffff','#ffffff','#ffffff'],d:'#cfe0f0'},
+ {n:'Grün',g:['#52e0a0','#52e0a0','#52e0a0'],d:'#52e0a0'},
+ {n:'Gold',g:['#ffd98a','#ffbf5a','#ff9f5a'],d:'#ffd98a'}
+];
+var DEF={date:true,batt:true,sec:false,theme:0,hell:85,von:8,bis:20};
+function load(){try{var s=JSON.parse(localStorage.getItem('miroUhr')||'null');if(s)return Object.assign({},DEF,s);}catch(e){}return Object.assign({},DEF);}
+function save(s){try{localStorage.setItem('miroUhr',JSON.stringify(s));}catch(e){}}
+var cfg=load(), battPct=null, lock=null;
+
+function applyTheme(){var t=THEMES[cfg.theme]||THEMES[0];var r=document.documentElement.style;r.setProperty('--g1',t.g[0]);r.setProperty('--g2',t.g[1]);r.setProperty('--g3',t.g[2]);r.setProperty('--date',t.d);}
+function two(n){return (n<10?'0':'')+n;}
+function inWindow(){var h=new Date().getHours(),v=cfg.von,b=cfg.bis;return b>v?(h>=v&&h<b):(v===b?true:(h>=v||h<b));}
+
+function tick(){
+  var d=new Date();
+  var t=two(d.getHours())+':'+two(d.getMinutes())+(cfg.sec?(':'+two(d.getSeconds())):'');
+  document.getElementById('clock').textContent=t;
+  var wd=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  var mo=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
+  var kw=['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'];
+  document.getElementById('date').textContent=cfg.date?(kw[d.getDay()]+', '+d.getDate()+'. '+mo[d.getMonth()]):'';
+  document.getElementById('batt').textContent=(cfg.batt&&battPct!=null)?('🔋 '+battPct+' %'):'';
+  // Zeitfenster
+  var on=inWindow();
+  document.getElementById('screen').style.display=on?'flex':'none';
+  document.getElementById('sleepNote').style.display=on?'none':'flex';
+  if(on){document.getElementById('screen').style.opacity=Math.max(0.25,cfg.hell/100);wake();}
+  else{release();}
+}
+
+function wake(){try{if('wakeLock' in navigator && !lock){navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null;});}).catch(function(){});}}catch(e){}}
+function release(){try{if(lock){lock.release();lock=null;}}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(inWindow())wake();}});
+
+// Akku
+try{ if(navigator.getBattery){ navigator.getBattery().then(function(b){ battPct=Math.round(b.level*100); b.addEventListener('levelchange',function(){battPct=Math.round(b.level*100);}); }); } }catch(e){}
+
+// Einstellungen
+function openSet(e){if(e)e.stopPropagation();renderSet();document.getElementById('set').style.display='block';}
+function closeSet(){document.getElementById('set').style.display='none';}
+function tap(){ if(document.getElementById('set').style.display==='block')return; openSet(); }
+function renderSet(){
+  ['date','batt','sec'].forEach(function(k){var b=document.querySelector('.tgl[data-k="'+k+'"]');b.className='tgl'+(cfg[k]?' on':'');b.onclick=function(){cfg[k]=!cfg[k];save(cfg);renderSet();tick();};});
+  var tb=document.getElementById('themes');tb.innerHTML='';THEMES.forEach(function(t,i){var b=document.createElement('button');b.className='sw';b.style.background='linear-gradient(100deg,'+t.g[0]+','+t.g[2]+')';if(i===cfg.theme)b.style.outline='3px solid #fff';b.onclick=function(){cfg.theme=i;save(cfg);applyTheme();renderSet();};tb.appendChild(b);});
+  var h=document.getElementById('hell');h.value=cfg.hell;h.oninput=function(){cfg.hell=+this.value;save(cfg);tick();};
+  var v=document.getElementById('von'),bb=document.getElementById('bis');
+  v.value=cfg.von;v.oninput=function(){cfg.von=+this.value;save(cfg);tick();};
+  bb.value=cfg.bis;bb.oninput=function(){cfg.bis=+this.value;save(cfg);tick();};
+}
+
+applyTheme();
+tick();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
