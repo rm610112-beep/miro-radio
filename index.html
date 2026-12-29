@@ -214,6 +214,7 @@
     ✉️ Rückmeldung an den Macher
   </div>
   <button class="big" style="margin-bottom:12px" onclick="openNews()">🆕 Was ist neu</button>
+  <button class="big" style="margin-bottom:12px" onclick="openSec()">🔒 Ist das sicher?</button>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">1. Freischalten</b><br>Deinen persönlichen Code eingeben — einmal, dann bleibt die App offen.<br><br>
     <b style="color:#eef3f8">2. Sender finden</b><br><b>Deutschland</b> (nach Bundesländern), <b>Welt</b> (nach Ländern) oder <b>Sparten</b> (Rock, Pop, House, Oldie). Die Senderliste wird live geladen.<br><br>
@@ -343,6 +344,26 @@
   <button class="big ghost" style="margin-top:14px" onclick="closeSettings()">Schließen</button>
 </div></div>
 
+<div class="sheet" id="secSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3>🔒 Ist das sicher?</h3>
+  <div class="muted" style="line-height:1.65">
+    <b style="color:#eef3f8">Ja – ganz beruhigt.</b> Das hier ist eine normale Internet-Seite, die im Browser läuft. Sie ist dort abgeschottet wie jede Webseite.<br><br>
+    <b style="color:#eef3f8">Die App kann NICHT:</b><br>
+    • an deine Fotos, Kontakte, Nachrichten oder Dateien<br>
+    • dein Handy steuern oder etwas installieren<br>
+    • heimlich mithören oder zusehen<br>
+    • etwas ohne dich verschicken<br><br>
+    <b style="color:#eef3f8">Nur wenn DU es erlaubst:</b><br>
+    • <b>Standort</b> – nur fürs Wetter und die Tempo-Anzeige<br>
+    • <b>Kamera</b> – nur für die Lupe<br>
+    • <b>Mikrofon</b> – nur für die Sprachsteuerung<br>
+    Der Browser fragt jedes Mal nach. Du tippst einmal auf „Erlauben", und du kannst es jederzeit wieder wegnehmen.<br><br>
+    <b style="color:#eef3f8">Deine Daten:</b> Nichts wird an Fremde verkauft. Dein Lieblings-Sender und deine Einstellungen bleiben nur auf deinem Handy. Eine Rückmeldung ist anonym. Dein Freischalt-Code ist sicher und wird nicht in der Seite gespeichert.<br><br>
+    Kurz: Diese App kann deinem Handy nichts tun. Niemand kann darüber auf dein Handy – auch der Macher nicht.
+  </div>
+  <button class="big ghost" style="margin-top:14px" onclick="closeSec()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="newsSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
@@ -409,7 +430,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.3 · Stand 29.12.2026";
+var APP_VERSION="v4.4 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -749,7 +770,9 @@ function openHelp(){ document.getElementById('helpSheet').style.display="flex"; 
 function closeHelp(){ document.getElementById('helpSheet').style.display="none"; }
 function openNews(){ document.getElementById('newsSheet').style.display="flex"; }
 function closeNews(){ document.getElementById('newsSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function openSec(){ document.getElementById('secSheet').style.display="flex"; }
+function closeSec(){ document.getElementById('secSheet').style.display="none"; }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
