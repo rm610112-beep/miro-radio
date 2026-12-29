@@ -521,7 +521,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v5.9 · Stand 29.12.2026";
+var APP_VERSION="v6.0 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -775,13 +775,20 @@ function wheelTap(i){ if(i===wheelFront()){ tileGo(START_TILES[i].id); } else { 
 function renderMy(){
   var box=document.getElementById('startMy'); if(!box) return; var my=getMyTiles();
   if(_startEdit){
-    var h=''; for(var i=0;i<START_TILES.length;i++){ var on=my.indexOf(START_TILES[i].id)>=0; h+=tileHTML(START_TILES[i], on?"★":"☆"); }
+    var h='<div style="font-weight:700;margin:4px 0 6px">Deine Reihenfolge (mit ◀ ▶ verschieben)</div>';
+    if(!my.length){ h+='<div class="ph">Noch leer – unten etwas hinzufügen.</div>'; }
+    for(var i=0;i<my.length;i++){ var tt=tileById(my[i]); if(!tt) continue; h+='<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px"><span style="font-size:22px">'+tt.e+'</span><span style="flex:1;font-weight:700">'+tt.t+'</span><button class="sbtn" onclick="myMove('+i+',-1)">◀</button><button class="sbtn" onclick="myMove('+i+',1)">▶</button><button class="sbtn" onclick="myRemove(\''+tt.id+'\')">✕</button></div>'; }
+    h+='<div style="font-weight:700;margin:14px 0 6px">Hinzufügen (mit ☆)</div><div class="tilegrid">';
+    for(var j=0;j<START_TILES.length;j++){ if(my.indexOf(START_TILES[j].id)<0){ h+=tileHTML(START_TILES[j], "☆"); } }
+    h+='</div>';
     box.innerHTML=h;
   } else {
-    if(!my.length){ box.innerHTML='<div class="ph">Noch leer. Tippe auf „Bearbeiten" und füge mit ☆ deine Kacheln hinzu.</div>'; return; }
-    var h2=''; for(var j=0;j<my.length;j++){ var tt=tileById(my[j]); if(tt) h2+=tileHTML(tt, null); } box.innerHTML=h2;
+    if(!my.length){ box.innerHTML='<div class="ph">Noch leer. Tippe oben auf „Bearbeiten" und füge mit ☆ deine Kacheln hinzu.</div>'; return; }
+    var h2='<div class="tilegrid">'; for(var k=0;k<my.length;k++){ var t2=tileById(my[k]); if(t2) h2+=tileHTML(t2, null); } h2+='</div>'; box.innerHTML=h2;
   }
 }
+function myMove(i,d){ var my=getMyTiles(); var j=i+d; if(j<0||j>=my.length) return; var tmp=my[i]; my[i]=my[j]; my[j]=tmp; setMyTiles(my); renderMy(); }
+function myRemove(id){ var my=getMyTiles(); var k=my.indexOf(id); if(k>=0){ my.splice(k,1); setMyTiles(my); renderMy(); } }
 function toggleStartEdit(){ _startEdit=!_startEdit; renderStart(); }
 function startToggleMy(id){ var my=getMyTiles(); var k=my.indexOf(id); if(k>=0) my.splice(k,1); else my.push(id); setMyTiles(my); renderMy(); }
 function tileGo(id){ var t=tileById(id); if(!t) return; closeStart(); try{ t.go(); }catch(e){} }
