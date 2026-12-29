@@ -406,14 +406,18 @@
     • In jedem Fenster oben ein fester „✕ Schließen"-Knopf – bleibt beim Scrollen stehen.<br>
     • „Was ist neu" zeigt, was dazugekommen ist.<br>
     • Begrüßung schließt mit einem Tipp; Übersicht „was man alles kann" überall aktuell.<br>
-    • Bluetooth-Hilfe klarer; SOS-Notruf, Sprachsteuerung und Fahr-Ansicht dabei.
+    • Bluetooth-Hilfe klarer; SOS-Notruf, Sprachsteuerung und Fahr-Ansicht dabei.<br>
+    • 💊 Tabletten-Erinnerung (sagt zur Zeit laut an, was dran ist).<br>
+    • 🔍 Lupe: Kamerabild groß, mit Zoom, Standbild und Licht.<br>
+    • 🔒 „Ist das sicher?" und 🛡️ Datenschutz in der Hilfe – klar erklärt.<br>
+    • 🌐 Sprache umstellbar (Deutsch, English, Français, Italiano, Español, Nederlands, Português) – stellt sich auch auf die Handy-Sprache ein.
   </div>
   <button class="big ghost" style="margin-top:14px" onclick="closeNews()">Schließen</button>
 </div></div>
 
 <div class="sheet" id="fbSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>✉️ Rückmeldung an den Macher</h3>
-  <div class="muted" style="margin-bottom:10px;line-height:1.5">Einen <b>Fehler</b> gefunden? Melde ihn hier. Du hast eine <b>gute Idee</b> oder einen Wunsch? Schreib sie einfach rein. Auch, was dir gefällt oder fehlt. Jede Rückmeldung wird gelesen und zur Kenntnis genommen.</div>
+  <div class="muted" style="margin-bottom:10px;line-height:1.5">Einen <b>Fehler</b> gefunden? Melde ihn hier. Du hast eine <b>gute Idee</b> oder einen Wunsch? Schreib sie einfach rein. Auch, was dir gefällt oder fehlt. <b>Was könntest du noch gebrauchen?</b> Sag's uns – jede Rückmeldung wird gelesen und zur Kenntnis genommen.</div>
   <textarea id="fbText" rows="4" placeholder="Fehler melden oder gute Idee schreiben …"></textarea>
   <input id="fbName" placeholder="Dein Vorname oder Spitzname (freiwillig)" style="margin-top:8px">
   <div class="muted" style="font-size:12px;margin:4px 0 0;line-height:1.4">Den Namen kannst du weglassen und <b>anonym</b> bleiben. Gibst du einen an, kann sich der Macher bei dir bedanken.</div>
@@ -461,7 +465,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.7 · Stand 29.12.2026";
+var APP_VERSION="v4.8 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
