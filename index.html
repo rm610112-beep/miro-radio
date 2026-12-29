@@ -215,6 +215,7 @@
   </div>
   <button class="big" style="margin-bottom:12px" onclick="openNews()">🆕 Was ist neu</button>
   <button class="big" style="margin-bottom:12px" onclick="openSec()">🔒 Ist das sicher?</button>
+  <button class="big" style="margin-bottom:12px" onclick="openPriv()">🛡️ Datenschutz</button>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">1. Freischalten</b><br>Deinen persönlichen Code eingeben — einmal, dann bleibt die App offen.<br><br>
     <b style="color:#eef3f8">2. Sender finden</b><br><b>Deutschland</b> (nach Bundesländern), <b>Welt</b> (nach Ländern) oder <b>Sparten</b> (Rock, Pop, House, Oldie). Die Senderliste wird live geladen.<br><br>
@@ -356,6 +357,24 @@
   <button class="big ghost" style="margin-top:14px" onclick="closeSettings()">Schließen</button>
 </div></div>
 
+<div class="sheet" id="privSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
+  <h3>🛡️ Datenschutz</h3>
+  <div class="muted" style="line-height:1.65">
+    MIRO Radio ist eine private, kostenlose App für Freunde und Familie. Mit deinen Daten wird sparsam umgegangen.<br><br>
+    <b style="color:#eef3f8">Was nur auf deinem Handy bleibt:</b><br>
+    Deine Lieblingssender, Einstellungen, Wecker, Tabletten-Erinnerungen und SOS-Kontakte. Die liegen nur lokal auf deinem Gerät, nicht im Internet.<br><br>
+    <b style="color:#eef3f8">Wenn du einen Code anfragst:</b><br>
+    Dann werden dein eingegebener Name und eine zufällige Geräte-Kennung beim Macher gespeichert – nur, um dich freizuschalten und den Code an dein Handy zu binden. Du kannst auch einen Spitznamen nehmen.<br><br>
+    <b style="color:#eef3f8">Standort, Kamera, Mikrofon:</b><br>
+    Nur nach deinem „Erlauben" und nur für Wetter/Tempo, die Lupe und die Sprachsteuerung. Nichts davon wird gespeichert oder verschickt. Du kannst die Freigabe jederzeit zurücknehmen.<br><br>
+    <b style="color:#eef3f8">Rückmeldungen:</b> anonym – dein Name nur, wenn du ihn freiwillig dazuschreibst.<br><br>
+    <b style="color:#eef3f8">Radiosender:</b> öffentliche Streams aus dem Internet; die App spielt nur ab.<br><br>
+    <b style="color:#eef3f8">Keine Weitergabe:</b> Es wird nichts an Fremde verkauft, und es gibt keine Werbung.<br><br>
+    <b style="color:#eef3f8">Löschen:</b> Lokale Daten entfernst du über „App-Daten/Verlauf löschen" im Browser. Wenn dein Code gelöscht werden soll, sag dem Macher über die Rückmeldung Bescheid.
+  </div>
+  <button class="big ghost" style="margin-top:14px" onclick="closePriv()">Schließen</button>
+</div></div>
+
 <div class="sheet" id="secSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3>🔒 Ist das sicher?</h3>
   <div class="muted" style="line-height:1.65">
@@ -442,7 +461,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v4.5 · Stand 29.12.2026";
+var APP_VERSION="v4.6 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt beim Start die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Keiner muss etwas antippen. */
 (function(){ try{
@@ -807,7 +826,9 @@ function openNews(){ document.getElementById('newsSheet').style.display="flex"; 
 function closeNews(){ document.getElementById('newsSheet').style.display="none"; }
 function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
+function closePriv(){ document.getElementById('privSheet').style.display="none"; }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
