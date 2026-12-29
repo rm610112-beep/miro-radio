@@ -465,6 +465,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 📺 Fernsehen vorerst wieder rausgenommen (ARD/ZDF & Co.) – kommt später mit anderen Sendern zurück.<br>
     • 📺 Fernsehen: neue Sparte mit kostenlosen, legalen Livestreams (Das Erste, ZDF, 3sat, ZDFneo, ZDFinfo) – Sender antippen und direkt schauen. Mehr Sender folgen.<br>
     • 🔧 Kleinigkeiten: „Alle Bereiche"/„Nur meine" deutlicher und größer, das Rondell etwas größer, und „Schließen" in der Auto-Ansicht bringt dich zurück zur Startseite statt ganz raus.<br>
     • 📚 Frei auswählbares Tutorial in der Hilfe: Thema antippen und Erklärung bekommen, auch zum Vorlesen. Übersicht „Was die App alles kann" aktualisiert.<br>
@@ -676,7 +677,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v8.5 · Stand 29.12.2026";
+var APP_VERSION="v8.6 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1004,7 +1005,6 @@ var START_TILES=[
   {id:"favoriten", e:"⭐", t:"Favoriten", go:function(){ setTab('fav'); }},
   {id:"auto", e:"🚗", t:"Auto", go:function(){ openDrive(); }},
   {id:"navi", e:"🧭", t:"Navi", go:function(){ openNav(); }},
-  {id:"tv", e:"📺", t:"Fernsehen", go:function(){ openTV(); }},
   {id:"kueche", e:"🧰", t:"Küche & Extras", go:function(){ openExtras(); }},
   {id:"kinder", e:"👶", t:"Kinder", go:function(){ openKids(); }},
   {id:"witze", e:"😄", t:"Witze", go:function(){ showJoke(); }},
