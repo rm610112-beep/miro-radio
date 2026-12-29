@@ -79,6 +79,19 @@
   #welcome .wbtns{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
   #welcome .wbtns .big{ margin:0; }
   #welcome .wskip{ margin-top:10px; color:var(--sub); font-size:14px; background:transparent; border:0; text-decoration:underline; }
+  #np .navbtn{ flex:none; width:46px;height:46px;border-radius:50%;border:0;background:#2a333f;color:#fff;font-size:17px; }
+  #np .navbtn.play{ width:54px;height:54px;background:var(--accent2);font-size:20px; }
+  #np .drive{ flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:22px; }
+  #drive{ position:fixed;inset:0;z-index:70;background:#0b0e12;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px; }
+  #drive .dname{ font-size:30px;font-weight:800;text-align:center;margin-bottom:8px;line-height:1.2; }
+  #drive .dstate{ color:var(--sub);font-size:18px;margin-bottom:30px; }
+  #drive .drow{ display:flex;align-items:center;gap:22px; }
+  #drive .db{ width:90px;height:90px;border-radius:50%;border:0;background:#2a333f;color:#fff;font-size:32px; }
+  #drive .db.play{ width:122px;height:122px;background:var(--accent2);font-size:44px; }
+  #drive .dvol{ margin-top:26px;display:flex;align-items:center;gap:18px; }
+  #drive .dvol button{ width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:28px; }
+  #drive .dhint{ color:var(--sub);font-size:12px;margin-top:8px; }
+  #drive .dclose{ margin-top:30px;background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:14px 24px;font-size:18px; }
 </style>
 </head>
 <body>
@@ -135,7 +148,29 @@
   <div id="view"></div>
 </div>
 
-<div id="np"><div class="inner"><div class="nm"><b id="npName">—</b><small id="npState">bereit</small></div><button id="npBtn" onclick="togglePlay()">▌▌</button></div></div>
+<div id="np"><div class="inner">
+  <button class="navbtn" onclick="navPrev()" title="Vorheriger Sender">⏮</button>
+  <button id="npBtn" class="navbtn play" onclick="togglePlay()">▌▌</button>
+  <button class="navbtn" onclick="navNext()" title="Nächster Sender">⏭</button>
+  <div class="nm"><b id="npName">—</b><small id="npState">bereit</small></div>
+  <button class="drive" onclick="openDrive()" title="Fahr-Ansicht (große Tasten)">🚗</button>
+</div></div>
+
+<div id="drive">
+  <div class="dname" id="dName">—</div>
+  <div class="dstate" id="dState">bereit</div>
+  <div class="drow">
+    <button class="db" onclick="navPrev()" title="Zurück">⏮</button>
+    <button class="db play" id="dBtn" onclick="togglePlay()">❚❚</button>
+    <button class="db" onclick="navNext()" title="Weiter">⏭</button>
+  </div>
+  <div class="dvol">
+    <button onclick="volDown()" title="Leiser">🔉</button>
+    <button onclick="volUp()" title="Lauter">🔊</button>
+  </div>
+  <div class="dhint">Lautstärke am iPhone über die Tasten am Handy</div>
+  <button class="dclose" onclick="closeDrive()">Schließen</button>
+</div>
 
 <button class="fab" id="wishFab" style="display:none;" onclick="openWishes()" title="Musikwunsch">♪</button>
 
@@ -268,7 +303,7 @@ var FB_DE    = {"Baden-Württemberg": [["SWR3", "https://liveradio.swr.de/sw282p
 var FB_WORLD = [{"code": "DZ", "name": "Algerien", "st": [["Chaine 1", "https://webradio1.tda.dz:8001/Chaine1_64K.mp3"], ["Chaine 3", "https://webradio1.tda.dz:8001/Chaine3_64K.mp3"], ["Jil FM", "https://webradio1.tda.dz:8001/Jeunesse_64K.mp3"], ["El Bahdja", "https://webradio3.tda.dz:8001/ElBahdja_64K.mp3"]]}, {"code": "BY", "name": "Belarus", "st": [["Народное Радио", "https://live.novoeradio.by:444/live/narodnoeradio_aac128/icecast.audio"], ["Русское радио Минск", "https://stream.rusradio.by:8443/live128"], ["Новое радио MegaMix", "https://live.novoeradio.by:444/live/novoeradio_megamix_aac128/icecast.audio"]]}, {"code": "BE", "name": "Belgien", "st": [["Studio Brussel", "https://icecast.vrtcdn.be/stubru.aac"], ["Qmusic", "https://streams.radio.dpgmedia.cloud/redirect/qmusic_be/mp3"], ["MNM", "https://icecast.vrtcdn.be/mnm.aac"], ["JOE BE", "https://icecast-qmusicbe-cdp.triple-it.nl/joe.mp3"]]}, {"code": "BR", "name": "Brasilien", "st": [["CBN São Paulo", "https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC.aac"], ["Band FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC"], ["Eurodance 90 Best", "https://stream.zeno.fm/pdgmg8eu8k0uv"]]}, {"code": "CN", "name": "China", "st": [["CNR-1 中国之声", "https://lhttp.qtfm.cn/live/15318317/64k.mp3"], ["CNR-3 音乐之声", "https://ngcdn001.cnr.cn/live/yyzs/index.m3u8"], ["CCTV-13", "https://piccpndali.v.myalicdn.com/audio/cctv13_2.m3u8"]]}, {"code": "FR", "name": "Frankreich", "st": [["France Info", "https://stream.radiofrance.fr/franceinfo/franceinfo_hifi.m3u8"], ["RMC", "https://audio.bfmtv.com/rmcradio_128.mp3"], ["RFI Monde", "https://rfiafrique64k.ice.infomaniak.ch/rfimonde-64.mp3"], ["EuroDance 90", "https://stream-eurodance90.fr/radio/8000/128.mp3"]]}, {"code": "GB", "name": "Großbritannien", "st": [["BBC World Service", "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"], ["Heart 80s", "https://media-ssl.musicradio.com/Heart80sMP3"], ["Gold", "https://media-ssl.musicradio.com/GoldMP3"], ["Smooth Chill", "https://media-ssl.musicradio.com/ChillMP3"]]}, {"code": "HN", "name": "Honduras", "st": [["Radioactiva 99.7", "https://stream.zeno.fm/6n7fp9t2pceuv/"], ["Radio Globo 88.5", "https://api.condoristream.com/stream/radioglobo"], ["Estéreo Clase", "https://stream.zeno.fm/k6grbcx0zceuv"]]}, {"code": "IN", "name": "Indien", "st": [["Hindi Gold Radio", "https://azuracast.vibesounds.in:8010/radio.mp3"], ["BIG 92.7 FM", "https://stream.zeno.fm/dbstwo3dvhhtv"], ["Bollywood Gaane Purane", "https://stream.zeno.fm/6n6ewddtad0uv"]]}, {"code": "ID", "name": "Indonesien", "st": [["CNN Indonesia", "https://live.cnnindonesia.com/livecnn/smil:cnntv/chunklist.m3u8"], ["RRI Pro 3", "https://stream-node0.rri.co.id/streaming/14/9014/kbrn.mp3"], ["Mettaswara Dangdut", "https://mettaswara.com:8700/d4d"]]}, {"code": "IQ", "name": "Irak", "st": [["Sumer FM", "https://l3.itworkscdn.net/itwaudio/9012/stream"], ["Shafaq Radio", "https://radio.shafaq.com/radio"], ["Al Rasheed FM", "https://streaming.shoutcast.com/alrasheed-fm"]]}, {"code": "IR", "name": "Iran", "st": [["Iran International", "https://stream.radiojar.com/iintl_c"], ["Radio Simorgh", "https://stream.zeno.fm/jl8n7thgcdftv"], ["Radio Faaz", "https://free.rcast.net/230792"]]}, {"code": "IT", "name": "Italien", "st": [["Radio Italia", "https://radioitaliasmi.akamaized.net/hls/live/2093120/RISMI/stream01/streamPlaylist.m3u8"], ["Virgin Radio Italy", "https://icy.unitedradio.it/Virgin.mp3"], ["RTL 102.5", "https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tbbP8T1ZRPBL/playlist_audio.m3u8"], ["Cafe Roma Lounge", "https://cafe-roma-lounge.stream.laut.fm/cafe-roma-lounge"]]}, {"code": "YE", "name": "Jemen", "st": [["Huna Aden FM", "https://c30.radioboss.fm:18267/stream"], ["Mareb Radio", "https://radio.al7eah.net/8034/stream"]]}, {"code": "CA", "name": "Kanada", "st": [["CBC Radio 1 Toronto", "https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8"], ["RdMix Classic Rock", "https://cast1.torontocast.com:4610/stream"], ["Heavy Metal", "https://cast1.torontocast.com:4660/stream"]]}, {"code": "QA", "name": "Katar", "st": [["Al Jazeera English", "https://live-hls-audio-web-aje.getaj.net/VOICE-AJE/01.m3u8"], ["الجزيرة صوت", "https://live-hls-audio-web-aja.getaj.net/VOICE-AJA/01.m3u8"], ["Al Araby", "https://l3.itworkscdn.net/alarabyradiolive/alarabyradio_audio/icecast.audio"]]}, {"code": "CO", "name": "Kolumbien", "st": [["Caracol Radio", "https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIOAAC.aac"], ["Bésame Medellín", "https://playerservices.streamtheworld.com/api/livestream-redirect/BESAME_MEDELLINAAC.aac"], ["Olímpica Stereo", "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_CARTAGENAAAC_SC"]]}, {"code": "MY", "name": "Malaysia", "st": [["988 FM", "https://28103.live.streamtheworld.com/988_FMAAC.aac"], ["Sinar FM", "https://n08a-eu.rcs.revma.com/azatk0tbv4uvv/8_1ksmof3jo7vso02/playlist.m3u8"], ["Slow Rock 90", "https://stream.zeno.fm/hiut6cwfoneuv"]]}, {"code": "MA", "name": "Marokko", "st": [["Radio Mars", "https://radiomars.ice.infomaniak.ch/radiomars-128.mp3"], ["Hit Radio Maroc", "https://stream.zeno.fm/une3a02mb"], ["Medi1 Tarab", "https://cdn.live.easybroadcast.io/medi1radio/Tarab"]]}, {"code": "NL", "name": "Niederlande", "st": [["NPO 3FM", "https://icecast.omroep.nl/3fm-bb-mp3"], ["Sky Radio", "https://www.mp3streams.nl/zender/skyradio/stream/8-mp3-128"], ["JOE", "https://icecast-qmusicnl-cdp.triple-it.nl/Joe_nl.mp3"], ["Intense Radio", "https://secure.live-streams.nl/main"]]}, {"code": "PE", "name": "Peru", "st": [["Radio Panamericana", "https://mdstrm.com/audio/6598b62dded1380470f4e539/icecast.audio"], ["Radio Oxígeno", "https://mdstrm.com/audio/5fab0687bcd6c2389ee9480c/live.m3u8"], ["RPP Noticias", "https://mdstrm.com/audio/5fab3416b5f9ef165cfab6e9/icecast.audio"]]}, {"code": "PL", "name": "Polen", "st": [["Radio 357", "https://n-11-21.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0"], ["Radio ZET", "https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5"], ["ESKA Gorąca 20", "https://waw.ic.smcdn.pl/6130-1.mp3"], ["Radio Plus", "https://pl02.cdn.eurozet.pl/plu-waw.mp3?redirected=02"]]}, {"code": "RU", "name": "Russland", "st": [["Русское Радио", "https://rusradio.hostingradio.ru/rusradio96.aacp"], ["Вести FM", "https://icecast-vgtrk.cdnvideo.ru/vestifm_aac_32kbps"], ["Радио Ваня", "https://icecast-radiovanya.cdnvideo.ru/radiovanya"], ["DFM Дискач 90", "https://dfm-disc90.hostingradio.ru/disc9096.aacp"]]}, {"code": "ES", "name": "Spanien", "st": [["LOS40 Classic", "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3"], ["Cope Madrid", "https://net1-cope-rrcast.flumotion.com/cope/net1-low.mp3"], ["80 Exitos", "https://80sexitos.stream.laut.fm/80sexitos"], ["Radio Marca Madrid", "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL_SC"]]}, {"code": "TN", "name": "Tunesien", "st": [["Mosaique FM", "https://radio.mosaiquefm.net/mosalive"], ["Diwan FM", "https://streaming.diwanfm.net/stream"], ["Mosaique FM Gold", "https://radio.mosaiquefm.net/mosagold"]]}, {"code": "TR", "name": "Türkei", "st": [["TRT Türkü", "https://rd-trtturku.medya.trt.com.tr/master_128.m3u8"], ["Power POP", "https://listen.powerapp.com.tr/powerpop/128/chunks.m3u8"], ["Joy Türk", "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC"]]}, {"code": "US", "name": "USA", "st": [["Classic Vinyl HD", "https://icecast.walmradio.com:8443/classic"], ["Fox News Radio", "https://live.amperwave.net/direct/foxnewsradio-foxnewsradioaac-imc?source=fnr.web"], ["Pulse 102.7 FM", "https://a10.asurahosting.com:7100/radio.mp3"], ["Christmas Vinyl HD", "https://icecast.walmradio.com:8443/christmas"]]}, {"code": "UA", "name": "Ukraine", "st": [["Kiss FM Ukraine", "https://online.kissfm.ua/KissFM_Ukr"], ["106.5 Kiss FM", "https://online.kissfm.ua/KissFM_HD"], ["Trance Is Star", "https://myradio24.org/tisradio"]]}, {"code": "HU", "name": "Ungarn", "st": [["Retro Rádió", "https://icast.connectmedia.hu/5001/live.mp3"], ["Klubrádió", "https://a7.asurahosting.com:8160/radio.mp3"], ["Oxygen 80s", "https://oxygenmusic.hu:8443/oxygenthe80shits"]]}, {"code": "EG", "name": "Ägypten", "st": [["OM Kalthom", "https://stream.zeno.fm/zsgrfxg71s8uv"], ["Nogoum FM", "https://stream-159.zeno.fm/qb1zvsykm98uv"], ["On Sport FM", "https://carina.streamerr.co:2020/stream/OnSportFM"]]}];
 var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp3"], ["1LIVE", "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3"], ["Rock Antenne", "https://mp3channels.webradio.antenne.de/rockantenne"], ["RdMix Classic Rock 70/80/90", "https://cast1.torontocast.com:4610/stream"], ["RdMix Network", "https://cast1.torontocast.com:1830/stream"], ["100 Greatest Heavy Metal", "https://cast1.torontocast.com:4660/stream"]], "Pop": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp3"], ["Bayern 3", "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid"], ["1LIVE", "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3"], ["Heart 80s", "https://media-ssl.musicradio.com/Heart80sMP3"], ["EuroDance 90", "https://stream-eurodance90.fr/radio/8000/128.mp3"], ["Pulse 102.7 FM", "https://a10.asurahosting.com:7100/radio.mp3"], ["Radio Armisa", "https://onair.armisa.it/listen/armisa/radio.mp3"]], "House": [["Chillhouse Live", "https://stream.chillhouse-live.com/live"], ["Intense Radio – Dance", "https://secure.live-streams.nl/main"], ["DEEJAY REMIXE", "https://breakz-high.rautemusik.fm/?ref=radiobrowser-deejay-remixes-radio"], ["Mixadance FM", "https://stream.mixadance.fm/mixadance"], ["Ibiza Chillout Lounge", "https://0nlineradio.radioho.st/lounge-ibiza-chillout-lounge?ref=rb26"], ["PulsRadio Lounge", "https://icecast.pulsradio.com/relaxHD.mp3"], ["Extreme Deep House Radio", "https://whsh4u-panel.com/proxy/yfryujzw/stream"]], "Oldie": [["Classic Vinyl HD", "https://icecast.walmradio.com:8443/classic"], ["Gold", "https://media-ssl.musicradio.com/GoldMP3"], ["RdMix Classic Rock 70/80/90", "https://cast1.torontocast.com:4610/stream"], ["Classic Vinyl HD Opus", "https://icecast.walmradio.com:8443/classic_opus"], ["Absolut Bella", "https://absolut-bella.live-sm.absolutradio.de/absolut-bella/stream/mp3"], ["Oldie Antenne", "https://s1-webradio.oldie-antenne.de/oldie-antenne"], ["Radio Armisa", "https://onair.armisa.it/listen/armisa/radio.mp3"]]};
 var LS_UNLOCK="miroRadio_code", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart";
-var APP_VERSION="v2.2 · Stand 29.12.2026";
+var APP_VERSION="v2.3 · Stand 29.12.2026";
 var TRIAL_MS=24*60*60*1000;   // 1 Tag kostenlos testen, dann Code noetig
 
 // ===== Freischaltung =====
@@ -413,7 +448,7 @@ async function doSearch(){
   document.getElementById('searchRes').innerHTML='<div class="center"><div class="spin"></div>Suche …</div>';
   try{ var a=await rbGet("/json/stations/byname/"+encodeURIComponent(q)+"?hidebroken=true&order=votes&reverse=true&limit=150");
     var out=[],seen={}; a.forEach(function(st){ var u=stUrl(st); if(!playable(u)||seen[u]) return; seen[u]=1; out.push([stName(st),u]); });
-    document.getElementById('searchRes').innerHTML=stationsHTML(out);
+    document.getElementById('searchRes').innerHTML=stationsHTML(out); setNavList(out);
   }catch(e){ document.getElementById('searchRes').innerHTML='<div class="muted">Suche gerade nicht erreichbar.</div>'; }
 }
 // ---- Sprache ----
@@ -510,6 +545,7 @@ function renderStations(title, list, back, isFavView){
   backFn=back;
   var html=(back?'<button class="back" onclick="backFn()">‹ Zurück</button>':'')+'<div class="hd">'+esc(title)+'</div>'+stationsHTML(list,isFavView);
   document.getElementById('view').innerHTML=html;
+  setNavList(list);
 }
 
 // ===== Favoriten =====
@@ -524,15 +560,26 @@ function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").repla
 
 // ===== Player =====
 var audio=document.getElementById('audio'), curUrl="", curName="";
+var _navList=[], _navIdx=-1;
+function setNavList(list){ _navList=(list||[]).slice(); _navIdx=-1; }
+function updateNP(){ var a=document.getElementById('npName'); if(a) a.textContent=curName||"—"; var b=document.getElementById('dName'); if(b) b.textContent=curName||"—"; document.getElementById('np').style.display="block"; }
 function pick(btn){ curUrl=decodeURIComponent(btn.getAttribute('data-u')); curName=decodeURIComponent(btn.getAttribute('data-n'));
-  document.getElementById('npName').textContent=curName; document.getElementById('np').style.display="block"; startPlay(); }
+  _navIdx=_navList.findIndex(function(p){return p[1]===curUrl;}); updateNP(); startPlay(); }
+function navPlay(i){ if(!_navList.length) return; if(i<0) i=_navList.length-1; if(i>=_navList.length) i=0; _navIdx=i; curName=_navList[i][0]; curUrl=_navList[i][1]; updateNP(); startPlay(); }
+function navNext(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx+1); }
+function navPrev(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx-1); }
 function startPlay(){ setState("verbinde …"); audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){ setState("spielt nicht"); }); }
 function togglePlay(){ if(audio.paused){ if(curUrl) startPlay(); } else audio.pause(); }
-function setState(t){ document.getElementById('npState').textContent=t; }
-audio.addEventListener('playing',function(){ setState("läuft"); document.getElementById('npBtn').textContent="▌▌"; });
-audio.addEventListener('pause',function(){ setState("pausiert"); document.getElementById('npBtn').textContent="▶"; });
+function setState(t){ var a=document.getElementById('npState'); if(a) a.textContent=t; var b=document.getElementById('dState'); if(b) b.textContent=t; }
+function _pbtn(sym){ var a=document.getElementById('npBtn'); if(a) a.textContent=sym; var b=document.getElementById('dBtn'); if(b) b.textContent=(sym==="▌▌"?"❚❚":"▶"); }
+audio.addEventListener('playing',function(){ setState("läuft"); _pbtn("▌▌"); });
+audio.addEventListener('pause',function(){ setState("pausiert"); _pbtn("▶"); });
 audio.addEventListener('waiting',function(){ setState("puffert …"); });
 audio.addEventListener('error',function(){ setState("Sender spielt leider nicht"); });
+function volUp(){ try{ audio.volume=Math.min(1,(audio.volume||1)+0.15); }catch(e){} }
+function volDown(){ try{ audio.volume=Math.max(0,(audio.volume||1)-0.15); }catch(e){} }
+function openDrive(){ var d=document.getElementById('drive'); document.getElementById('dName').textContent=curName||"—"; document.getElementById('dState').textContent=(document.getElementById('npState')||{}).textContent||"bereit"; d.style.display="flex"; }
+function closeDrive(){ document.getElementById('drive').style.display="none"; }
 
 // ===== Hilfe / Wünsche =====
 function openHelp(){ document.getElementById('helpSheet').style.display="flex"; }
