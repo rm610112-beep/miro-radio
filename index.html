@@ -437,6 +437,7 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">29.12.2026</b><br>
+    • 🌍 Sprachauswahl ganz am Anfang (vor der Tour); Version groß und fett sichtbar. Tour-Hinweis jetzt am Anfang und Ende.<br>
     • 🏠 Ruhiger Start: beim allerersten Öffnen nur Radio, SOS und Lupe groß – mit „Alles anzeigen" für den Rest.<br>    • 🔊 Angenehmere, natürlichere Vorlesestimme.<br>
     • 🧭 Schnuppertour: kleine Vorstellung beim ersten Start – Schritt für Schritt mit „Weiter", „Überspringen" und Vorlesen. Jederzeit unter ⚙️ wieder startbar.<br>
     • 🔬 Lupe klarer: Mikroskop-Symbol, große Zoom-Anzeige (z.B. 2.0×) und Hinweis zum Ranzoomen.<br>
@@ -535,6 +536,16 @@
   </div>
 </div>
 
+<div id="langPick" style="position:fixed;inset:0;z-index:95;background:linear-gradient(160deg,#0e1116,#15202b);display:none;align-items:center;justify-content:center;padding:20px">
+  <div style="width:100%;max-width:420px;text-align:center">
+    <div style="font-size:46px;margin-bottom:6px">🌍</div>
+    <div style="font-size:21px;font-weight:800;margin-bottom:4px">Sprache wählen · Choose language</div>
+    <div id="langPickVer" style="display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:18px;border-radius:12px;padding:6px 16px;margin:6px 0 10px"></div>
+    <div class="muted" style="font-size:14px;margin-bottom:16px">Du kannst sie später jederzeit ändern. · You can change it later.</div>
+    <div id="langPickGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+  </div>
+</div>
+
 <div id="tour" style="position:fixed;inset:0;z-index:90;background:rgba(6,10,15,.82);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)">
   <style>
     @keyframes tourpop{0%{transform:translateY(14px) scale(.96);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
@@ -568,7 +579,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v7.0 · Stand 29.12.2026";
+var APP_VERSION="v7.1 · Stand 29.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -670,7 +681,7 @@ function showApp(code){
   try{ startStatusbar(); }catch(e){}
   try{ applyBig(isBig()); }catch(e){}
   try{ openStart(); }catch(e){}
-  try{ if(!tourSeen()){ tourStart(); } else { maybeWelcome(nm, trial); } }catch(e){ try{ maybeWelcome(nm, trial); }catch(_e){} }
+  try{ if(!langChosen()){ langPickShow(); } else if(!tourSeen()){ tourStart(); } else { maybeWelcome(nm, trial); } }catch(e){ try{ maybeWelcome(nm, trial); }catch(_e){} }
 }
 function lockNow(expired){
   document.getElementById('app').style.display="none";
@@ -801,7 +812,7 @@ function lupeZoom(d){ _lupeZoom=Math.min(5,Math.max(1,Math.round((_lupeZoom+d*0.
 // ===== Schnuppertour =====
 var TOUR={
  de:[
-  ["👋","Willkommen bei MIRO Radio","Schön, dass du da bist! Ich zeig dir kurz, was alles drin ist. Tipp einfach auf „Weiter“."],
+  ["👋","Willkommen bei MIRO Radio","Schön, dass du da bist! Ich zeig dir kurz, was alles drin ist. Tipp einfach auf „Weiter“. Diese Tour findest du später jederzeit unter ⚙️."],
   ["📻","Radio hören","Tipp unten auf einen Sender – schon läuft Musik oder Nachrichten. Nochmal tippen hält an."],
   ["⭐","Deine Muke","Mit dem Stern merkst du dir deine Lieblingssender. Die findest du dann unter deiner eigenen Muke."],
   ["🆘","SOS-Notruf","Oben rechts rufst du im Notfall ganz schnell Hilfe."],
@@ -812,7 +823,7 @@ var TOUR={
   ["🌐","Sprache & Tour","Oben unter ⚙️ stellst du die Sprache um und kannst diese Schnuppertour jederzeit nochmal starten. Mehr Infos gibt's unter „?“ und „Was ist neu“."]
  ],
  en:[
-  ["👋","Welcome to MIRO Radio","Glad you're here! Let me quickly show you what's inside. Just tap „Next“."],
+  ["👋","Welcome to MIRO Radio","Glad you're here! Let me quickly show you what's inside. Just tap „Next“. You can reopen this tour anytime under ⚙️."],
   ["📻","Listen to radio","Tap a station below – music or news starts right away. Tap again to pause."],
   ["⭐","Your tunes","The star saves your favourite stations. You'll find them under your own tunes."],
   ["🆘","SOS emergency","Top right you can call for help fast in an emergency."],
@@ -823,7 +834,7 @@ var TOUR={
   ["🌐","Language & tour","Under ⚙️ you switch language and can restart this tour anytime. More under „?“ and „What's new“."]
  ],
  fr:[
-  ["👋","Bienvenue sur MIRO Radio","Content de te voir ! Je te montre vite ce qu'il y a dedans. Appuie sur « Suivant »."],
+  ["👋","Bienvenue sur MIRO Radio","Content de te voir ! Je te montre vite ce qu'il y a dedans. Appuie sur « Suivant ». Tu retrouves cette visite sous ⚙️ à tout moment."],
   ["📻","Écouter la radio","Appuie sur une station en bas – la musique ou les infos démarrent. Appuie encore pour mettre en pause."],
   ["⭐","Tes sons","L'étoile garde tes stations préférées. Tu les retrouves dans tes propres sons."],
   ["🆘","Urgence SOS","En haut à droite, tu appelles vite de l'aide en cas d'urgence."],
@@ -834,7 +845,7 @@ var TOUR={
   ["🌐","Langue & visite","Sous ⚙️ tu changes de langue et tu peux relancer cette visite à tout moment. Plus d'infos sous « ? » et « Nouveautés »."]
  ],
  it:[
-  ["👋","Benvenuto su MIRO Radio","Che bello averti qui! Ti mostro in breve cosa c'è dentro. Tocca „Avanti“."],
+  ["👋","Benvenuto su MIRO Radio","Che bello averti qui! Ti mostro in breve cosa c'è dentro. Tocca „Avanti“. Ritrovi questa visita sotto ⚙️ quando vuoi."],
   ["📻","Ascolta la radio","Tocca una stazione in basso – parte musica o notizie. Tocca di nuovo per mettere in pausa."],
   ["⭐","La tua musica","La stella salva le tue stazioni preferite. Le trovi nella tua musica."],
   ["🆘","Emergenza SOS","In alto a destra chiedi aiuto in fretta in caso di emergenza."],
@@ -845,7 +856,7 @@ var TOUR={
   ["🌐","Lingua & visita","Sotto ⚙️ cambi lingua e puoi riavviare questa visita quando vuoi. Altro sotto „?“ e „Novità“."]
  ],
  es:[
-  ["👋","Bienvenido a MIRO Radio","¡Qué bien que estés aquí! Te muestro rápido lo que hay dentro. Toca „Siguiente“."],
+  ["👋","Bienvenido a MIRO Radio","¡Qué bien que estés aquí! Te muestro rápido lo que hay dentro. Toca „Siguiente“. Encontrarás esta visita en ⚙️ cuando quieras."],
   ["📻","Escuchar radio","Toca una emisora abajo – suena música o noticias. Toca otra vez para pausar."],
   ["⭐","Tu música","La estrella guarda tus emisoras favoritas. Las encuentras en tu propia música."],
   ["🆘","Emergencia SOS","Arriba a la derecha pides ayuda rápido en una emergencia."],
@@ -875,6 +886,13 @@ function tourPrev(){ if(_tourI>0){ _tourI--; tourShow(); } }
 function tourSkip(){ tourDone(); }
 function tourDone(){ try{ localStorage.setItem(LS_TOUR,"1"); }catch(e){} try{ if(typeof stopSpeak==="function") stopSpeak(); else if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.getElementById('tour').style.display="none"; }
 function tourSpeak(){ try{ var s=tourSteps()[_tourI]; if(typeof speak==="function") speak(s[1]+". "+s[2]); }catch(e){} }
+
+// ===== Sprachauswahl beim ersten Start =====
+var LS_LANGSET="miroRadio_langset";
+var LANG_LIST=[["de","🇩🇪","Deutsch"],["en","🇬🇧","English"],["fr","🇫🇷","Français"],["it","🇮🇹","Italiano"],["es","🇪🇸","Español"],["nl","🇳🇱","Nederlands"],["pt","🇵🇹","Português"],["tr","🇹🇷","Türkçe"],["ru","🇷🇺","Русский"]];
+function langChosen(){ try{ return localStorage.getItem(LS_LANGSET)==="1"; }catch(e){ return false; } }
+function langPickShow(){ var vv=document.getElementById('langPickVer'); if(vv) vv.textContent=APP_VERSION; var g=document.getElementById('langPickGrid'); if(g){ var h=""; for(var i=0;i<LANG_LIST.length;i++){ var L=LANG_LIST[i]; h+='<button class="big" style="margin:0;font-size:17px;padding:16px" onclick="langPickChoose(\''+L[0]+'\')">'+L[1]+' '+L[2]+'</button>'; } g.innerHTML=h; } document.getElementById('langPick').style.display="flex"; }
+function langPickChoose(code){ try{ setLang(code); }catch(e){} try{ localStorage.setItem(LS_LANGSET,"1"); }catch(e){} document.getElementById('langPick').style.display="none"; try{ if(!tourSeen()) tourStart(); }catch(e){} }
 (function(){ var X={en:{tour_start:"🧭 Start the quick tour"},fr:{tour_start:"🧭 Lancer la visite"},it:{tour_start:"🧭 Avvia la visita"},es:{tour_start:"🧭 Iniciar la visita"},nl:{tour_start:"🧭 Start de rondleiding"},pt:{tour_start:"🧭 Iniciar a visita"},tr:{tour_start:"🧭 Tanıtım turunu başlat"},ru:{tour_start:"🧭 Начать тур"}}; if(typeof T!=="undefined"){ for(var l in X){ if(!T[l])T[l]={}; for(var k in X[l])T[l][k]=X[l][k]; } } })();
 function lupeFreeze(){ var v=document.getElementById('lupeVid'); _lupeFrozen=!_lupeFrozen; var fz=document.getElementById('lupeFz'); if(_lupeFrozen){ try{ v.pause(); }catch(e){} if(fz) fz.textContent="Weiter"; } else { try{ var p=v.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} if(fz) fz.textContent="Standbild"; } }
 function lupeLight(){ try{ if(_lupeTrack && _lupeTrack.getCapabilities && _lupeTrack.getCapabilities().torch){ _lupeTorchOn=!_lupeTorchOn; _lupeTrack.applyConstraints({advanced:[{torch:_lupeTorchOn}]}); } else { try{ alert("Licht wird auf diesem Gerät leider nicht unterstützt."); }catch(e){} } }catch(e){ try{ alert("Licht wird auf diesem Gerät leider nicht unterstützt."); }catch(_){} } }
@@ -920,7 +938,7 @@ function simplePanelHTML(){ var t=(typeof tr2==="function")?tr2:function(a){retu
   var lblLupe=t("Lupe","Magnifier","Loupe","Lente","Lupa");
   var allb=t("Alles anzeigen","Show everything","Tout afficher","Mostra tutto","Mostrar todo");
   var hint=t("Mehr gibt es gleich hier unten – oder stell dir unter 🏠 „Nur meine“ zusammen, was du brauchst.","More is right below – or build „Only mine“ under 🏠.","Plus juste en dessous – ou compose « Seulement les miens » sous 🏠.","Altro qui sotto – o crea „Solo i miei“ sotto 🏠.","Más aquí abajo – o arma „Solo los míos“ en 🏠.");
-  return '<div style="padding:4px 2px 2px"><div style="font-size:20px;font-weight:800;margin:2px 0 4px">'+head+'</div>'
+  return '<div style="padding:4px 2px 2px"><div style="display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:16px;border-radius:10px;padding:4px 12px;margin:0 0 8px">'+APP_VERSION+'</div><div style="font-size:20px;font-weight:800;margin:2px 0 4px">'+head+'</div>'
    +'<div class="muted" style="margin:0 0 14px;font-size:15px;line-height:1.5">'+sub+'</div>'
    +'<div style="display:grid;gap:12px">'
    +'<button class="big" style="font-size:19px;padding:20px;margin:0" onclick="tileGo(\'radio\')">📻 '+lblRadio+'</button>'
