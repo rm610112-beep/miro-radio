@@ -512,6 +512,8 @@
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">31.12.2026</b><br>
+    • 🎆 Silvester-Show: Witze, Quiz, Orakel, Countdown und Feuerwerk. Nur rund um Silvester auf der Startseite.<br>
+    • 🛒 Feiertags-Warnung: Ein paar Tage vorher siehst du, wann die Geschäfte zu haben. Auf Wunsch auch als Erinnerung im Kalender.<br>
     • 🎵 „Welches Lied ist das?“: Tipp auf die Note. Du bekommst Vorschläge, Infos zum Lied und das Video auf YouTube.<br><br>
     <b style="color:#eef3f8">29.12.2026</b><br>
     • 🎵 Neuer Knopf in der Player-Leiste: „Lied erkennen“ startet Shazam. Danach Titel mit dem Herz 🤍 speichern.<br>
@@ -641,6 +643,7 @@
     <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio &amp; Co.</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startMyFirstBtn" onclick="toggleMyFirst()">Meine zuerst</button><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
+  <div id="feierBox" style="display:none;margin:0 12px 8px;padding:11px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line);line-height:1.45;font-size:15px;flex:none"></div>
   <div class="startpages" id="startPages">
     <section class="startpage" data-p="0"><div id="startMain"></div></section>
     <section class="startpage" data-p="1"><div class="ph" id="myPh">Deine eigene Seite – im Bearbeiten-Modus Kacheln mit ☆ hinzufügen oder entfernen.</div><div id="startMy" class="tilegrid"></div></section>
@@ -920,7 +923,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.13 · Stand 31.12.2026";
+var APP_VERSION="v11.14 · Stand 31.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -2093,6 +2096,30 @@ function shazam(){ var s=null; try{ s=document.getElementById('npState'); if(s){
     }
   }catch(e){ try{ window.open('https://www.shazam.com/','_blank'); }catch(_){ } }
 }
+// ===== Feiertage und Silvester =====
+/* Feiertage und Ladenschluss. land: 'SL' = nur was dort gilt, leer = alle mit Hinweis */
+function feierListe(j,land){var a=j%19,b=Math.floor(j/100),c=j%100,d=Math.floor(b/4),e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+19*l)/433),mo=Math.floor((h+l-7*m+90)/25),ta=(h+l-7*m+33*mo+19)%32;
+ var o=function(n){return new Date(j,mo-1,ta+n);},f=function(m,t){return new Date(j,m-1,t);},L=[[f(1,1),'Neujahr'],[f(1,6),'Heilige Drei Könige','BW BY ST'],[o(-2),'Karfreitag'],[o(1),'Ostermontag'],[f(5,1),'Tag der Arbeit'],[o(39),'Christi Himmelfahrt'],[o(50),'Pfingstmontag'],[o(60),'Fronleichnam','BW BY HE NW RP SL'],[f(8,15),'Mariä Himmelfahrt','SL BY'],[f(10,3),'Tag der Deutschen Einheit'],[f(10,31),'Reformationstag','BB HB HH MV NI SN ST SH TH'],[f(11,1),'Allerheiligen','BW BY NW RP SL'],[f(12,25),'1. Weihnachtstag'],[f(12,26),'2. Weihnachtstag']];
+ return L.filter(function(x){return !land||!x[2]||x[2].split(' ').indexOf(land)>=0;}).map(function(x){return{d:x[0],n:x[1],w:x[2]||''};});}
+var LAND={BW:'Baden-Württemberg',BY:'Bayern',BB:'Brandenburg',HB:'Bremen',HE:'Hessen',HH:'Hamburg',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
+function feierTag(d){return['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.';}
+function feierWarnung(jetzt,land,vor){var h=new Date(jetzt.getFullYear(),jetzt.getMonth(),jetzt.getDate()),alle=feierListe(h.getFullYear(),land).concat(feierListe(h.getFullYear()+1,land)),tg=function(d){return Math.round((d-h)/864e5);},zu=function(d){return d.getDay()===0||alle.some(function(x){return !tgl(x.d,d);});};function tgl(a,b){return a.getTime()===b.getTime()?0:1;}
+ var t=alle.filter(function(x){var n=tg(x.d);return n>=0&&n<=(vor||4);});if(!t.length)return'';var x=t[0],n=tg(x.d),s=(n===0?'Heute':n===1?'Morgen':'Am '+feierTag(x.d))+' ist '+x.n;
+ if(x.w&&!land)s+=' (nur in '+x.w.split(' ').map(function(k){return LAND[k]+(k==='BY'&&x.n.indexOf('Mariä')===0?' teilweise':'');}).join(', ')+')';s+=n===0?'. Die Geschäfte haben heute zu.':'. Dann haben die Geschäfte zu.';
+ if(n>0&&(h.getMonth()===11&&(h.getDate()===24||h.getDate()===31)))s+=' Heute schließen viele schon früher.';else if(n>1&&x.n==='1. Weihnachtstag')s+=' An Heiligabend schließen viele schon früher.';else if(n>1&&x.n==='Neujahr')s+=' An Silvester schließen viele schon früher.';
+ var o=new Date(x.d);do{o=new Date(o.getFullYear(),o.getMonth(),o.getDate()+1);}while(zu(o));return s+' Wieder offen: '+feierTag(o);}
+function feierZeigen(){ var b=document.getElementById('feierBox'); if(!b) return; var d=new Date(),w=feierWarnung(d,"",4),m=d.getMonth(),t=d.getDate(),sil=(m===11&&t>=28)||(m===0&&t===1); if(!w&&!sil){ b.style.display="none"; return; }
+  b.textContent=""; if(w){ var p=document.createElement('div'); p.textContent="🛒 "+w; b.appendChild(p); }
+  var z=document.createElement('div'); z.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"; function k(n,f,c){ var x=document.createElement('button'); x.textContent=n; x.style.cssText="flex:1 1 140px;min-height:44px;border:0;border-radius:11px;padding:9px 10px;font-size:14px;font-weight:700;color:#fff;background:"+c; x.onclick=f; z.appendChild(x); }
+  if(sil) k("🎆 Silvester-Show",function(){ try{ if(audio&&!audio.paused) audio.pause(); }catch(e){} window.open("silvester.html","_blank"); },"#8a4b08"); if(w) k("📅 Feiertage in den Kalender",feierKalender,"#2a4a6b"); b.appendChild(z); b.style.display="block"; }
+/* Kalenderdatei mit Erinnerung 3 Tage und 1 Tag vorher. Die klingelt auch, wenn die App zu ist. */
+function feierIcs(jetzt,land){ var z=function(d){ return ""+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2); },e=new Date(jetzt.getFullYear()+1,jetzt.getMonth(),jetzt.getDate()+2),L=feierListe(jetzt.getFullYear(),land).concat(feierListe(jetzt.getFullYear()+1,land),feierListe(jetzt.getFullYear()+2,land)).filter(function(x){ return x.d>jetzt&&x.d<=e; }),r=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MIRO Radio//Feiertage//DE"];
+  L.forEach(function(x){ var n=new Date(x.d.getFullYear(),x.d.getMonth(),x.d.getDate()+1); r.push("BEGIN:VEVENT","UID:miro-"+z(x.d)+"@miro-radio","DTSTAMP:"+z(jetzt)+"T000000Z","DTSTART;VALUE=DATE:"+z(x.d),"DTEND;VALUE=DATE:"+z(n),"SUMMARY:"+x.n+" - Geschäfte zu","TRANSP:TRANSPARENT"); ["-P2DT14H","-PT14H"].forEach(function(a){ r.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+x.n+": Geschäfte zu. Vorher einkaufen!","TRIGGER:"+a,"END:VALARM"); }); r.push("END:VEVENT"); }); r.push("END:VCALENDAR"); return r.join("\r\n")+"\r\n"; }
+function feierKalender(){ var k=""; try{ k=localStorage.getItem("miroRadio_land")||""; }catch(e){} var n=Object.keys(LAND),b=document.getElementById('feierBox'); b.textContent="In welchem Bundesland wohnst du?"; var s=document.createElement('select'); s.style.cssText="width:100%;margin:8px 0;min-height:46px;font-size:16px;border-radius:11px;padding:8px;background:var(--bg2);color:var(--txt);border:1px solid var(--line)"; n.forEach(function(x){ var o=document.createElement('option'); o.value=x; o.textContent=LAND[x]; s.appendChild(o); }); s.value=k||"SL"; b.appendChild(s);
+  var a=document.createElement('button'); a.className="big"; a.style.margin="0"; a.textContent="📅 Kalender-Datei holen"; a.onclick=function(){ try{ localStorage.setItem("miroRadio_land",s.value); }catch(e){} var u=URL.createObjectURL(new Blob([feierIcs(new Date(),s.value)],{type:"text/calendar;charset=utf-8"})),l=document.createElement('a'); l.href=u; l.download="MIRO Feiertage.ics"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },60000); b.textContent="Jetzt die Datei öffnen und „Hinzufügen“ antippen. Dein Handy erinnert dich dann von selbst, zwei Tage und einen Tag vorher um 10 Uhr."; }; b.appendChild(a); }
+setTimeout(feierZeigen,0); setInterval(feierZeigen_,1800000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) feierZeigen_(); });
+function feierZeigen_(){ var b=document.getElementById('feierBox'); if(b&&!b.querySelector('select')) feierZeigen(); }
+
 // ===== Welches Lied ist das? =====
 var _liedNr=0,_liedL=[],_liedStation="",_liedWeg=false;
 function liedOffen(){ var e=document.getElementById('liedSheet'); return e&&e.style.display==="flex"; }
