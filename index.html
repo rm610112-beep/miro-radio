@@ -513,6 +513,7 @@
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">31.12.2026</b><br>
     • 🎆 Silvester-Show: Witze, Quiz, Orakel, Countdown und Feuerwerk. Nur rund um Silvester auf der Startseite.<br>
+    • 🥂 An Neujahr begrüßt dich die App mit einem Gruß von Rosario.<br>
     • 🛒 Feiertags-Warnung: Ein paar Tage vorher siehst du, wann die Geschäfte zu haben. Auf Wunsch auch als Erinnerung im Kalender.<br>
     • 🎵 „Welches Lied ist das?“: Tipp auf die Note. Du bekommst Vorschläge, Infos zum Lied und das Video auf YouTube.<br><br>
     <b style="color:#eef3f8">29.12.2026</b><br>
@@ -923,7 +924,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.14 · Stand 31.12.2026";
+var APP_VERSION="v11.15 · Stand 31.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -2119,6 +2120,14 @@ function feierKalender(){ var k=""; try{ k=localStorage.getItem("miroRadio_land"
   var a=document.createElement('button'); a.className="big"; a.style.margin="0"; a.textContent="📅 Kalender-Datei holen"; a.onclick=function(){ try{ localStorage.setItem("miroRadio_land",s.value); }catch(e){} var u=URL.createObjectURL(new Blob([feierIcs(new Date(),s.value)],{type:"text/calendar;charset=utf-8"})),l=document.createElement('a'); l.href=u; l.download="MIRO Feiertage.ics"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },60000); b.textContent="Jetzt die Datei öffnen und „Hinzufügen“ antippen. Dein Handy erinnert dich dann von selbst, zwei Tage und einen Tag vorher um 10 Uhr."; }; b.appendChild(a); }
 setTimeout(feierZeigen,0); setInterval(feierZeigen_,1800000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) feierZeigen_(); });
 function feierZeigen_(){ var b=document.getElementById('feierBox'); if(b&&!b.querySelector('select')) feierZeigen(); }
+
+// ===== Neujahrsgruss von Rosario: fuer alle, auch ohne Freischaltung. 1. bis 3. Januar, einmal pro Jahr =====
+function neujahr(){ var d=new Date(),j=d.getFullYear(),k="miroRadio_neujahr"; if(d.getMonth()!==0||d.getDate()>3||document.getElementById('njGruss')) return; try{ if(localStorage.getItem(k)===String(j)) return; }catch(e){ if(window._njWeg) return; }
+  var o=document.createElement('div'); o.id="njGruss"; o.setAttribute('role','dialog'); o.setAttribute('aria-label',tr2("Neujahrsgruß","New Year greeting","Vœux du Nouvel An","Auguri di Capodanno","Felicitación de Año Nuevo")); o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#0a0f24,#26183f);color:#fff6df;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;gap:16px";
+  function t(x,c){ var e=document.createElement('div'); e.textContent=x; e.style.cssText=c; o.appendChild(e); } t("🎆 🥂 🎆","font-size:46px"); t(tr2("Frohes neues Jahr","Happy New Year","Bonne année","Felice anno nuovo","Feliz año nuevo")+" "+j+"!","font-size:34px;font-weight:900;line-height:1.15;color:#ffcf5c");
+  t(tr2("Gesundheit, Glück und viel gute Musik wünscht dir","Health, happiness and lots of good music. Best wishes from","Santé, bonheur et beaucoup de bonne musique, de la part de","Salute, felicità e tanta buona musica ti augura","Salud, felicidad y mucha buena música te desea"),"font-size:19px;line-height:1.45;max-width:330px"); t("Rosario ❤️","font-size:30px;font-weight:800");
+  var b=document.createElement('button'); b.textContent=tr2("Danke, dir auch!","Thanks, you too!","Merci, à toi aussi !","Grazie, anche a te!","¡Gracias, igualmente!"); b.style.cssText="margin-top:10px;min-height:52px;border:0;border-radius:14px;padding:12px 28px;font-size:19px;font-weight:800;background:#ffcf5c;color:#26183f"; b.onclick=function(){ window._njWeg=true; try{ localStorage.setItem(k,String(j)); }catch(e){} o.remove(); }; o.appendChild(b); document.body.appendChild(o); }
+setTimeout(neujahr,300); setInterval(neujahr,15000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) neujahr(); });
 
 // ===== Welches Lied ist das? =====
 var _liedNr=0,_liedL=[],_liedStation="",_liedWeg=false;
