@@ -513,6 +513,7 @@
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">31.12.2026</b><br>
     • 🎆 Silvester-Show: Witze, Quiz, Orakel, Countdown und Feuerwerk. Nur rund um Silvester auf der Startseite.<br>
+    • 📺 NIUS Live: morgens live auf der Startseite, danach zum Nachschauen. Immer auch unter „Fernsehen“. Mit „Ausblenden“ verschwindet der Hinweis.<br>
     • 🥂 An Neujahr begrüßt dich die App mit einem Gruß von Rosario.<br>
     • 🛒 Feiertags-Warnung: Ein paar Tage vorher siehst du, wann die Geschäfte zu haben. Auf Wunsch auch als Erinnerung im Kalender.<br>
     • 🎵 „Welches Lied ist das?“: Tipp auf die Note. Du bekommst Vorschläge, Infos zum Lied und das Video auf YouTube.<br><br>
@@ -645,6 +646,7 @@
     <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startMyFirstBtn" onclick="toggleMyFirst()">Meine zuerst</button><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
   <div id="feierBox" style="display:none;margin:0 12px 8px;padding:11px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line);line-height:1.45;font-size:15px;flex:none"></div>
+  <div id="niusBox" style="display:none;margin:0 12px 8px;padding:11px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line);line-height:1.45;font-size:15px;flex:none"></div>
   <div class="startpages" id="startPages">
     <section class="startpage" data-p="0"><div id="startMain"></div></section>
     <section class="startpage" data-p="1"><div class="ph" id="myPh">Deine eigene Seite – im Bearbeiten-Modus Kacheln mit ☆ hinzufügen oder entfernen.</div><div id="startMy" class="tilegrid"></div></section>
@@ -924,7 +926,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.15 · Stand 31.12.2026";
+var APP_VERSION="v11.16 · Stand 31.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1723,11 +1725,14 @@ function startBarHTML(){ return '<div class="listtop"><button class="back" oncli
 // ===== Fernsehen (öffentlich-rechtliche Livestreams) =====
 var TV_APPS=[
   ["📺 ProSieben, Sat.1, Kabel Eins & Co.","über Joyn – gratis, meist ohne Anmeldung","https://www.joyn.de/live-tv"],
-  ["📺 RTL, VOX, RTL II, NITRO","über RTL+","https://plus.rtl.de/"]
+  ["📺 RTL, VOX, RTL II, NITRO","über RTL+","https://plus.rtl.de/"],
+  ["🔴 NIUS Live ansehen","live Montag bis Freitag 6 bis 9 Uhr","https://nius.de/live-stream"],
+  ["📺 NIUS Live nachschauen","alle Sendungen auf YouTube","https://www.youtube.com/@niusde/videos"],
+  ["📻 NIUS Radio hören","läuft direkt hier in der App","nius:radio"]
 ];
 var _tvHls=null;
 function openTV(){ var box=document.getElementById('tvList'); if(box){ var h=""; for(var i=0;i<TV_APPS.length;i++){ h+='<button class="big" style="margin:0 0 8px;text-align:left;line-height:1.3" onclick="tvOpen('+i+')">'+esc(TV_APPS[i][0])+'<br><span style="font-size:12px;color:#cdd7e1;font-weight:400">'+esc(TV_APPS[i][1])+'</span></button>'; } box.innerHTML=h; } document.getElementById('tvSheet').style.display="flex"; autoSpeak("Fernsehen. Hier startest du die Fernseh-Apps."); }
-function tvOpen(i){ var a=TV_APPS[i]; if(!a) return; try{ if(audio) audio.pause(); }catch(e){} try{ var w=window.open(a[2],"_blank"); if(!w) location.href=a[2]; }catch(e){ location.href=a[2]; } }
+function tvOpen(i){ var a=TV_APPS[i]; if(!a) return; if(a[2]==="nius:radio"){ niusHoeren(); return; } try{ if(audio) audio.pause(); }catch(e){} try{ var w=window.open(a[2],"_blank"); if(!w) location.href=a[2]; }catch(e){ location.href=a[2]; } }
 function closeTV(){ document.getElementById('tvSheet').style.display="none"; }
 function tvEnsureHls(cb){ if(window.Hls){ cb(); return; } var s=document.createElement('script'); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=cb; s.onerror=cb; document.head.appendChild(s); }
 function tvPlay(i){ var ch=TV_CH[i]; if(!ch) return; try{ if(audio) audio.pause(); }catch(e){} document.getElementById('tvName').textContent=ch[0]; var v=document.getElementById('tvVid'); document.getElementById('tvPlayer').style.display="flex"; if(_tvHls){ try{ _tvHls.destroy(); }catch(e){} _tvHls=null; } var url=ch[1]; if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; var p=v.play(); if(p&&p.catch) p.catch(function(){}); } else { tvEnsureHls(function(){ try{ if(window.Hls && Hls.isSupported()){ _tvHls=new Hls(); _tvHls.loadSource(url); _tvHls.attachMedia(v); var p2=v.play(); if(p2&&p2.catch) p2.catch(function(){}); } else { v.src=url; v.play().catch(function(){}); } }catch(e){ v.src=url; } }); } }
@@ -2120,6 +2125,17 @@ function feierKalender(){ var k=""; try{ k=localStorage.getItem("miroRadio_land"
   var a=document.createElement('button'); a.className="big"; a.style.margin="0"; a.textContent="📅 Kalender-Datei holen"; a.onclick=function(){ try{ localStorage.setItem("miroRadio_land",s.value); }catch(e){} var u=URL.createObjectURL(new Blob([feierIcs(new Date(),s.value)],{type:"text/calendar;charset=utf-8"})),l=document.createElement('a'); l.href=u; l.download="MIRO Feiertage.ics"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },60000); b.textContent="Jetzt die Datei öffnen und „Hinzufügen“ antippen. Dein Handy erinnert dich dann von selbst, zwei Tage und einen Tag vorher um 10 Uhr."; }; b.appendChild(a); }
 setTimeout(feierZeigen,0); setInterval(feierZeigen_,1800000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) feierZeigen_(); });
 function feierZeigen_(){ var b=document.getElementById('feierBox'); if(b&&!b.querySelector('select')) feierZeigen(); }
+
+/* NIUS Live: Montag bis Freitag 6 bis 9 Uhr, an bundesweiten Feiertagen Pause. 1 = laeuft, 2 = lief heute schon, 0 = heute nicht oder noch nicht */
+function niusZeit(d){var w=d.getDay(),h=d.getHours();if(w===0||w===6||h<6)return 0;var f=feierListe(d.getFullYear(),'').some(function(x){return !x.w&&x.d.getMonth()===d.getMonth()&&x.d.getDate()===d.getDate();});return f?0:h<9?1:2;}
+var NIUS_R="https://radio.nius.de/live/mp3-192",NIUS_L="https://nius.de/live-stream",NIUS_Y="https://www.youtube.com/@niusde/videos";
+function niusAuf(u){ try{ if(audio&&!audio.paused) audio.pause(); }catch(e){} try{ var w=window.open(u,"_blank"); if(!w) location.href=u; }catch(e){ location.href=u; } }
+function niusHoeren(){ curUrl=NIUS_R; curName="NIUS Radio"; setNavList([]); updateNP(); startPlay(); closeStart(); closeTV(); }
+function niusZeigen(){ var b=document.getElementById('niusBox'); if(!b) return; var d=new Date(),z=niusZeit(d),aus=""; try{ aus=localStorage.getItem("miroRadio_niusAus")||""; }catch(e){} if(!z||aus==="1"){ b.style.display="none"; return; }
+  b.textContent=""; var o=document.createElement('div'); o.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px"; var t=document.createElement('b'); t.textContent=z===1?"🔴 NIUS Live läuft gerade, bis 9 Uhr":"📺 NIUS Live von heute"; o.appendChild(t); var x=document.createElement('button'); x.textContent="Ausblenden"; x.style.cssText="background:none;border:0;color:var(--sub);font-size:13px;min-height:44px;padding:4px"; x.onclick=function(){ try{ localStorage.setItem("miroRadio_niusAus","1"); }catch(e){} b.style.display="none"; }; o.appendChild(x); b.appendChild(o);
+  var r=document.createElement('div'); r.style.cssText="display:flex;flex-wrap:wrap;gap:8px"; function k(n,f,c){ var y=document.createElement('button'); y.textContent=n; y.style.cssText="flex:1 1 130px;min-height:44px;border:0;border-radius:11px;padding:9px 10px;font-size:14px;font-weight:700;color:#fff;background:"+c; y.onclick=f; r.appendChild(y); }
+  if(z===1){ k("▶ Hören",niusHoeren,"#2a4a6b"); k("📺 Ansehen",function(){ niusAuf(NIUS_L); },"#9b2d2d"); } else k("▶ Sendung nachschauen",function(){ niusAuf(NIUS_Y); },"#9b2d2d"); b.appendChild(r); b.style.display="block"; }
+setTimeout(niusZeigen,0); setInterval(niusZeigen,60000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) niusZeigen(); });
 
 // ===== Neujahrsgruss von Rosario: fuer alle, auch ohne Freischaltung. 1. bis 3. Januar, einmal pro Jahr =====
 function neujahr(){ var d=new Date(),j=d.getFullYear(),k="miroRadio_neujahr"; if(d.getMonth()!==0||d.getDate()>3||document.getElementById('njGruss')) return; try{ if(localStorage.getItem(k)===String(j)) return; }catch(e){ if(window._njWeg) return; }
