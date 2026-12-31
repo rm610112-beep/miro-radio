@@ -926,7 +926,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.16 · Stand 31.12.2026";
+var APP_VERSION="v11.17 · Stand 31.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -2114,7 +2114,7 @@ function feierWarnung(jetzt,land,vor){var h=new Date(jetzt.getFullYear(),jetzt.g
  if(x.w&&!land)s+=' (nur in '+x.w.split(' ').map(function(k){return LAND[k]+(k==='BY'&&x.n.indexOf('Mariä')===0?' teilweise':'');}).join(', ')+')';s+=n===0?'. Die Geschäfte haben heute zu.':'. Dann haben die Geschäfte zu.';
  if(n>0&&(h.getMonth()===11&&(h.getDate()===24||h.getDate()===31)))s+=' Heute schließen viele schon früher.';else if(n>1&&x.n==='1. Weihnachtstag')s+=' An Heiligabend schließen viele schon früher.';else if(n>1&&x.n==='Neujahr')s+=' An Silvester schließen viele schon früher.';
  var o=new Date(x.d);do{o=new Date(o.getFullYear(),o.getMonth(),o.getDate()+1);}while(zu(o));return s+' Wieder offen: '+feierTag(o);}
-function feierZeigen(){ var b=document.getElementById('feierBox'); if(!b) return; var d=new Date(),w=feierWarnung(d,"",4),m=d.getMonth(),t=d.getDate(),sil=(m===11&&t>=28)||(m===0&&t===1); if(!w&&!sil){ b.style.display="none"; return; }
+function feierZeigen(){ var b=document.getElementById('feierBox'); if(!b) return; var d=new Date(),la=""; try{ la=localStorage.getItem("miroRadio_land")||""; }catch(e){} var w=feierWarnung(d,LAND[la]?la:"",4),m=d.getMonth(),t=d.getDate(),sil=(m===11&&t>=28)||(m===0&&t===1); if(!w&&!sil){ b.style.display="none"; return; }
   b.textContent=""; if(w){ var p=document.createElement('div'); p.textContent="🛒 "+w; b.appendChild(p); }
   var z=document.createElement('div'); z.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"; function k(n,f,c){ var x=document.createElement('button'); x.textContent=n; x.style.cssText="flex:1 1 140px;min-height:44px;border:0;border-radius:11px;padding:9px 10px;font-size:14px;font-weight:700;color:#fff;background:"+c; x.onclick=f; z.appendChild(x); }
   if(sil) k("🎆 Silvester-Show",function(){ try{ if(audio&&!audio.paused) audio.pause(); }catch(e){} window.open("silvester.html","_blank"); },"#8a4b08"); if(w) k("📅 Feiertage in den Kalender",feierKalender,"#2a4a6b"); b.appendChild(z); b.style.display="block"; }
