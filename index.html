@@ -205,7 +205,7 @@
   <button id="npBtn" class="navbtn play" onclick="togglePlay()">▌▌</button>
   <button class="navbtn" onclick="navNext()" title="Nächster Sender">⏭</button>
   <div class="nm"><b id="npName">—</b><small id="npState">bereit</small></div>
-  <button class="drive" onclick="shazam()" title="Lied erkennen (Shazam)" style="margin-right:4px">🎵</button>
+  <button class="drive" onclick="openLied()" title="Welches Lied ist das?" aria-label="Welches Lied ist das?" style="margin-right:4px">🎵</button>
   <button class="drive" onclick="songHeart()" title="Lied merken" style="margin-right:4px">🤍</button>
   <button class="drive" onclick="openDrive()" title="Fahr-Ansicht (große Tasten)">🚗</button>
 </div></div>
@@ -511,6 +511,8 @@
 <div class="sheet" id="newsSheet"><div class="panel"><div class="shead"><button class="xbtn" data-i18n="close" onclick="closeTopSheet()">&#10005; Schließen</button></div>
   <h3 data-i18n="news_title">🆕 Was ist neu</h3>
   <div class="muted" style="line-height:1.6">
+    <b style="color:#eef3f8">31.12.2026</b><br>
+    • 🎵 „Welches Lied ist das?“: Tipp auf die Note. Du bekommst Vorschläge, Infos zum Lied und das Video auf YouTube.<br><br>
     <b style="color:#eef3f8">29.12.2026</b><br>
     • 🎵 Neuer Knopf in der Player-Leiste: „Lied erkennen“ startet Shazam. Danach Titel mit dem Herz 🤍 speichern.<br>
     • ✏️ Albanien-Widmung jetzt richtig geschrieben: „Gjemes Ecke“.<br>
@@ -811,6 +813,19 @@
   </div>
 </div>
 
+<div class="sheet" id="liedSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeLied()">&#10005; Schließen</button></div>
+  <h3>🎵 Welches Lied ist das?</h3>
+  <div id="liedWo" class="muted" style="line-height:1.5;margin-bottom:10px"></div>
+  <div id="liedAuto" style="line-height:1.5;margin-bottom:10px"></div>
+  <button class="big" style="background:#1667c0" onclick="liedShazam()">🎵 Mit Shazam erkennen</button>
+  <div class="muted" style="margin:14px 0 6px;line-height:1.5">Oder sag oder tipp Titel, Sänger oder ein paar Wörter aus dem Titel:</div>
+  <div class="inrow"><input id="liedIn" placeholder="Titel oder Sänger" aria-label="Titel oder Sänger" onkeydown="if(event.key==='Enter')liedSuche()"><button class="mic" id="liedMic" onclick="liedVoice()" title="Per Sprache" aria-label="Per Sprache">🎤</button></div>
+  <button class="big ghost" onclick="liedSuche()">🔎 Vorschläge zeigen</button>
+  <div id="liedErg" style="margin-top:14px"></div>
+  <button class="big ghost" onclick="closeLied();openSongs()">❤️ Meine Lieder</button>
+  <div class="muted" style="font-size:12px;margin-top:10px;line-height:1.5">Die Vorschläge kommen von Apple. Dafür wird dein Suchwort an Apple geschickt, sonst nichts von dir.</div>
+</div></div>
+
 <div class="sheet" id="songSheet"><div class="panel"><div class="shead"><button class="xbtn" onclick="closeSongs()">&#10005; Schließen</button></div>
   <h3>❤️ Meine Lieder</h3>
   <div class="muted" style="font-size:13px;margin-bottom:10px;line-height:1.5">Hier merkst du dir, was im Radio lief. Tipp beim Abspielen oben auf das Herz 🤍. Später tippst du hier auf ▶ und hörst es auf YouTube nach.</div>
@@ -905,7 +920,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.12 · Stand 30.12.2026";
+var APP_VERSION="v11.13 · Stand 31.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1161,6 +1176,7 @@ var TOUR={
   ["👋","Willkommen bei MIRO Radio","Schön, dass du da bist! Ich zeig dir kurz, was alles drin ist. Tipp einfach auf „Weiter“. Diese Tour findest du später jederzeit unter ⚙️."],
   ["📻","Radio hören","Tipp unten auf einen Sender – schon läuft Musik oder Nachrichten. Nochmal tippen hält an."],
   ["⭐","Deine Muke","Mit dem Stern merkst du dir deine Lieblingssender. Die findest du dann unter deiner eigenen Muke."],
+  ["🎵","Welches Lied ist das?","Tipp unten auf 🎵. Shazam hört zu, oder du sagst ein paar Wörter. Dann bekommst du Vorschläge, Infos und das Video auf YouTube."],
   ["🆘","SOS-Notruf","Oben rechts rufst du im Notfall ganz schnell Hilfe."],
   ["🔬","Lupe","Macht Kleingedrucktes groß – zum Ranzoomen, mit Licht und Standbild."],
   ["⏰","Wecker & Tabletten","Erinnert dich an Weckzeiten und ans Tabletten-Nehmen. Zu finden unter „Küche & Extras“ (🧰)."],
@@ -1172,6 +1188,7 @@ var TOUR={
   ["👋","Welcome to MIRO Radio","Glad you're here! Let me quickly show you what's inside. Just tap „Next“. You can reopen this tour anytime under ⚙️."],
   ["📻","Listen to radio","Tap a station below – music or news starts right away. Tap again to pause."],
   ["⭐","Your tunes","The star saves your favourite stations. You'll find them under your own tunes."],
+  ["🎵","What song is this?","Tap 🎵 below. Shazam listens, or you say a few words. Then you get suggestions, details and the YouTube video."],
   ["🆘","SOS emergency","Top right you can call for help fast in an emergency."],
   ["🔬","Magnifier","Makes small print big – zoom in, with light and freeze-frame."],
   ["⏰","Alarm & pills","Reminds you of wake-up times and your pills. Under „Kitchen & Extras“ (🧰)."],
@@ -1183,6 +1200,7 @@ var TOUR={
   ["👋","Bienvenue sur MIRO Radio","Content de te voir ! Je te montre vite ce qu'il y a dedans. Appuie sur « Suivant ». Tu retrouves cette visite sous ⚙️ à tout moment."],
   ["📻","Écouter la radio","Appuie sur une station en bas – la musique ou les infos démarrent. Appuie encore pour mettre en pause."],
   ["⭐","Tes sons","L'étoile garde tes stations préférées. Tu les retrouves dans tes propres sons."],
+  ["🎵","C'est quelle chanson ?","Appuie sur 🎵 en bas. Shazam écoute, ou tu dis quelques mots. Tu reçois des propositions, des infos et la vidéo YouTube."],
   ["🆘","Urgence SOS","En haut à droite, tu appelles vite de l'aide en cas d'urgence."],
   ["🔬","Loupe","Agrandit les petits caractères – pour zoomer, avec lumière et image figée."],
   ["⏰","Réveil & médicaments","Te rappelle les réveils et tes médicaments. Sous « Cuisine & Extras » (🧰)."],
@@ -1194,6 +1212,7 @@ var TOUR={
   ["👋","Benvenuto su MIRO Radio","Che bello averti qui! Ti mostro in breve cosa c'è dentro. Tocca „Avanti“. Ritrovi questa visita sotto ⚙️ quando vuoi."],
   ["📻","Ascolta la radio","Tocca una stazione in basso – parte musica o notizie. Tocca di nuovo per mettere in pausa."],
   ["⭐","La tua musica","La stella salva le tue stazioni preferite. Le trovi nella tua musica."],
+  ["🎵","Che canzone è?","Tocca 🎵 in basso. Shazam ascolta, oppure dici qualche parola. Ricevi proposte, informazioni e il video su YouTube."],
   ["🆘","Emergenza SOS","In alto a destra chiedi aiuto in fretta in caso di emergenza."],
   ["🔬","Lente","Ingrandisce le scritte piccole – per zoomare, con luce e fermo immagine."],
   ["⏰","Sveglia & pastiglie","Ti ricorda le sveglie e le pastiglie. Sotto „Cucina & Extra“ (🧰)."],
@@ -1205,6 +1224,7 @@ var TOUR={
   ["👋","Bienvenido a MIRO Radio","¡Qué bien que estés aquí! Te muestro rápido lo que hay dentro. Toca „Siguiente“. Encontrarás esta visita en ⚙️ cuando quieras."],
   ["📻","Escuchar radio","Toca una emisora abajo – suena música o noticias. Toca otra vez para pausar."],
   ["⭐","Tu música","La estrella guarda tus emisoras favoritas. Las encuentras en tu propia música."],
+  ["🎵","¿Qué canción es?","Toca 🎵 abajo. Shazam escucha, o dices unas palabras. Recibes propuestas, datos y el vídeo en YouTube."],
   ["🆘","Emergencia SOS","Arriba a la derecha pides ayuda rápido en una emergencia."],
   ["🔬","Lupa","Agranda la letra pequeña – para acercar, con luz e imagen fija."],
   ["⏰","Alarma y pastillas","Te recuerda las horas de despertar y las pastillas. En „Cocina y Extras“ (🧰)."],
@@ -1806,7 +1826,7 @@ function closeDrive(){ document.getElementById('drive').style.display="none"; tr
 
 // ===== Hilfe / Wünsche =====
 function openHelp(){ document.getElementById('helpSheet').style.display="flex"; try{ renderTutBtns(); }catch(e){} autoSpeak("Hilfe. Hier findest du die Lernthemen und Anleitungen."); }
-var TUTS=[["radio", "📻 Radio", "Tippe unten auf einen Sender – schon läuft er. Nochmal tippen hält an. Sender findest du unter Deutschland, Welt oder Sparten."], ["fav", "⭐ Sender & Favoriten", "Tippe bei einem Sender auf den Stern, dann liegt er unter deiner Muke. Ganze Länder merkst du über „Dieses Land merken“. Alles ist nach Sparten sortiert: Musik, Länder, Witze."], ["start", "🏠 Startseite einrichten", "Oben das Haus öffnet die Startseite. Mit „Nur meine“ legst du dir nur das hin, was du brauchst – den Rest blendest du aus. So bleibt es übersichtlich."], ["sos", "🆘 SOS-Notruf", "Oben rechts der rote Knopf ruft im Notfall schnell Hilfe – mit Sirene, deinem Standort und dem Notruf."], ["lupe", "🔬 Lupe", "Die Lupe macht Kleingedrucktes groß. Mit Plus und Minus zoomst du näher ran, dazu gibt es Licht und ein Standbild."], ["extras", "⏰ Wecker & Tabletten", "Unter Küche & Extras stellst du Wecker und Tabletten-Erinnerung. Zur Zeit meldet sich die App laut; bei den Tabletten tippst du zur Bestätigung auf „Genommen“."], ["navi", "🧭 Navigation", "Unter Navi sprichst du die Adresse Schritt für Schritt ein. Mit „Losfahren“ öffnet sich dein Navi. „Nach Hause“, Lieblingsziele und der Parkplatz gehen mit einem Tipp."], ["shop", "🛒 Einkaufsliste", "Unter Küche & Extras die Einkaufsliste: einsprechen, nach Abteilungen sortiert, zum Abhaken. Mit „Per QR teilen“ kommt sie aufs nächste Handy."], ["kids", "🧒 Für Kinder", "Eigene Ecke mit Spielen, Liedern, Märchen und Hörspielen – in deiner Sprache, viele auch zum Vorlesen."], ["sprache", "🌍 Sprache ändern", "Unter Einstellungen stellst du die Sprache um. Die ganze App, die Witze und die Kinder-Inhalte passen sich an."]];
+var TUTS=[["lied", "🎵 Welches Lied ist das?", "Tippe beim Radiohören unten auf die Note. Lass Shazam zuhören, oder sag ein paar Wörter aus dem Titel. Dann zeigt dir die App Vorschläge, Infos zum Lied und das Video auf YouTube. Mit dem Herz merkst du es dir."], ["radio", "📻 Radio", "Tippe unten auf einen Sender – schon läuft er. Nochmal tippen hält an. Sender findest du unter Deutschland, Welt oder Sparten."], ["fav", "⭐ Sender & Favoriten", "Tippe bei einem Sender auf den Stern, dann liegt er unter deiner Muke. Ganze Länder merkst du über „Dieses Land merken“. Alles ist nach Sparten sortiert: Musik, Länder, Witze."], ["start", "🏠 Startseite einrichten", "Oben das Haus öffnet die Startseite. Mit „Nur meine“ legst du dir nur das hin, was du brauchst – den Rest blendest du aus. So bleibt es übersichtlich."], ["sos", "🆘 SOS-Notruf", "Oben rechts der rote Knopf ruft im Notfall schnell Hilfe – mit Sirene, deinem Standort und dem Notruf."], ["lupe", "🔬 Lupe", "Die Lupe macht Kleingedrucktes groß. Mit Plus und Minus zoomst du näher ran, dazu gibt es Licht und ein Standbild."], ["extras", "⏰ Wecker & Tabletten", "Unter Küche & Extras stellst du Wecker und Tabletten-Erinnerung. Zur Zeit meldet sich die App laut; bei den Tabletten tippst du zur Bestätigung auf „Genommen“."], ["navi", "🧭 Navigation", "Unter Navi sprichst du die Adresse Schritt für Schritt ein. Mit „Losfahren“ öffnet sich dein Navi. „Nach Hause“, Lieblingsziele und der Parkplatz gehen mit einem Tipp."], ["shop", "🛒 Einkaufsliste", "Unter Küche & Extras die Einkaufsliste: einsprechen, nach Abteilungen sortiert, zum Abhaken. Mit „Per QR teilen“ kommt sie aufs nächste Handy."], ["kids", "🧒 Für Kinder", "Eigene Ecke mit Spielen, Liedern, Märchen und Hörspielen – in deiner Sprache, viele auch zum Vorlesen."], ["sprache", "🌍 Sprache ändern", "Unter Einstellungen stellst du die Sprache um. Die ganze App, die Witze und die Kinder-Inhalte passen sich an."]];
 function renderTutBtns(){ var box=document.getElementById("tutBtns"); if(!box) return; var h=""; for(var i=0;i<TUTS.length;i++){ h+='<button class="mic" style="width:auto;padding:0 12px;font-size:14px" onclick="tut('+i+')">'+TUTS[i][1]+'</button>'; } box.innerHTML=h; }
 var _tutI=0;
 function tut(i){ var t=TUTS[i]; if(!t) return; _tutI=i; var pa=document.getElementById("tutPanel"); if(!pa) return;
@@ -1826,7 +1846,7 @@ function openSec(){ document.getElementById('secSheet').style.display="flex"; }
 function closeSec(){ document.getElementById('secSheet').style.display="none"; }
 function openPriv(){ document.getElementById('privSheet').style.display="flex"; }
 function closePriv(){ document.getElementById('privSheet').style.display="none"; }
-function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl,preisSheet:closePreis,frSheet:closeFr,itSheet:closeIt}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
+function closeTopSheet(){ var map={helpSheet:closeHelp,newsSheet:closeNews,secSheet:closeSec,privSheet:closePriv,fbSheet:closeFeedback,extrasSheet:closeExtras,btSheet:closeBt,setSheet:closeSettings,jokeSheet:closeJoke,wishSheet:closeWishes,kidsSheet:closeKids,navSheet:closeNav,tvSheet:closeTV,songSheet:closeSongs,liedSheet:closeLied,sleepSheet:closeSleep,noteSheet:closeNotes,appReqSheet:closeAppReq,catSheet:closeCat,alSheet:closeAl,preisSheet:closePreis,frSheet:closeFr,itSheet:closeIt}; for(var id in map){ var el=document.getElementById(id); if(el && getComputedStyle(el).display!=="none"){ try{ map[id](); }catch(e){ el.style.display="none"; } return; } } }
 var WITZE=[
 "Treffen sich zwei Kerzen. Sagt die eine: „Ist Feuer eigentlich gefährlich?“ Sagt die andere: „Na klar, davon kann man sterben!“",
 "„Herr Ober, der Kaffee ist ja kalt!“ – „Gut, dass Sie es sagen, sonst hätte ich Eiskaffee berechnet.“",
@@ -2073,6 +2093,37 @@ function shazam(){ var s=null; try{ s=document.getElementById('npState'); if(s){
     }
   }catch(e){ try{ window.open('https://www.shazam.com/','_blank'); }catch(_){ } }
 }
+// ===== Welches Lied ist das? =====
+var _liedNr=0,_liedL=[],_liedStation="",_liedWeg=false;
+function liedOffen(){ var e=document.getElementById('liedSheet'); return e&&e.style.display==="flex"; }
+function openLied(){ _liedNr++; _liedL=[]; _liedStation=curName||""; document.getElementById('liedIn').value=""; document.getElementById('liedErg').innerHTML=""; document.getElementById('liedAuto').textContent="";
+  document.getElementById('liedWo').textContent=_liedStation?("Es läuft: "+_liedStation+". Soll ich dir mehr zum Lied sagen?"):"Gerade läuft kein Sender. Du kannst trotzdem ein Lied suchen.";
+  document.getElementById('liedSheet').style.display="flex"; autoSpeak("Welches Lied ist das? Tipp auf Shazam, oder sag mir ein paar Wörter aus dem Titel."); if(_liedStation) liedVomSender(); }
+function closeLied(){ _liedNr++; _liedWeg=false; document.getElementById('liedSheet').style.display="none"; }
+function liedShazam(){ _liedWeg=true; shazam(); }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&_liedWeg&&liedOffen()){ _liedWeg=false; document.getElementById('liedAuto').textContent="Hat Shazam das Lied gefunden? Dann sag oder tipp den Titel hier rein, und du bekommst Infos und das Video."; } });
+/* Manche Sender schicken den Titel mit. Dann steht er sofort da, ohne Shazam. */
+function liedVomSender(){ var nr=_liedNr,u=curUrl; if(!/^https:/i.test(u)||/\.m3u8/i.test(u)||!window.fetch||!window.AbortController||!window.TextDecoder) return;
+  var c=new AbortController(),el=document.getElementById('liedAuto'),zeit=setTimeout(function(){ c.abort(); },12000); el.textContent="Ich schaue, ob der Sender den Titel mitschickt …";
+  function fertig(t){ clearTimeout(zeit); try{ c.abort(); }catch(e){} if(nr!==_liedNr) return; if(t){ el.textContent="Der Sender meldet: "+t; if(!document.getElementById('liedIn').value){ document.getElementById('liedIn').value=t; liedSuche(); } } else if(/^Ich schaue/.test(el.textContent)) el.textContent="Dieser Sender verrät den Titel nicht. Nimm Shazam oder sag mir ein paar Wörter."; }
+  fetch(u,{headers:{'Icy-MetaData':'1'},signal:c.signal,cache:'no-store'}).then(function(a){ var l=a.body.getReader(),rest="",n=0,d=new TextDecoder('iso-8859-1');
+    function weiter(){ return l.read().then(function(x){ if(x.done||nr!==_liedNr||n>600000) return fertig(""); n+=x.value.length; rest+=d.decode(x.value,{stream:true}); var m=/StreamTitle='([^\0]*?)';/.exec(rest); if(m&&m[1].trim()){ var t=m[1]; try{ t=decodeURIComponent(escape(t)); }catch(e){} t=t.replace(/\s+/g," ").trim().slice(0,120); return fertig(t.length>3&&t.toLowerCase()!==_liedStation.toLowerCase()?t:""); } if(m) rest=""; rest=rest.slice(-6000); return weiter(); }); }
+    return weiter(); }).catch(function(){ fertig(""); }); }
+function liedVoice(){ var SR=window.SpeechRecognition||window.webkitSpeechRecognition,inp=document.getElementById('liedIn'); if(!SR){ inp.focus(); return; } var x=new SR(),b=document.getElementById('liedMic'); x.lang=_langFull[getLang()]||"de-DE"; x.interimResults=false; b.className="mic rec"; x.onresult=function(e){ inp.value=e.results[0][0].transcript; liedSuche(); }; x.onend=x.onerror=function(){ b.className="mic"; }; try{ x.start(); }catch(e){ b.className="mic"; } }
+function liedHol(q,cb){ var n="_lied"+Date.now()+Math.floor(Math.random()*1e4),t=document.createElement('script'),aus=setTimeout(function(){ ende(null); },9000); function ende(d){ clearTimeout(aus); window[n]=function(){}; if(t.parentNode) t.parentNode.removeChild(t); cb(d); } window[n]=ende; t.onerror=function(){ ende(null); }; t.src="https://itunes.apple.com/search?media=music&entity=song&country=DE&limit=8&callback="+n+"&term="+encodeURIComponent(q); document.head.appendChild(t); }
+function liedSuche(q){ var inp=document.getElementById('liedIn'); q=(q||inp.value).trim().slice(0,120); if(!q){ inp.focus(); return; } var nr=_liedNr,el=document.getElementById('liedErg'); el.innerHTML='<div class="muted">Ich suche …</div>';
+  liedHol(q,function(d){ if(nr!==_liedNr) return; if(!d||!d.results){ el.innerHTML='<div class="muted">Die Vorschläge kommen gerade nicht. Das Video geht trotzdem:</div>'+liedKnopf(q); return; }
+    var weg={}; _liedL=d.results.filter(function(x){ var k=((x.trackName||"")+"|"+(x.artistName||"")).toLowerCase(); if(!x.trackName||weg[k]) return false; weg[k]=1; return true; }).slice(0,6);
+    if(!_liedL.length){ el.innerHTML='<div class="muted">Dazu habe ich nichts gefunden. Schau mal auf YouTube:</div>'+liedKnopf(q); return; }
+    el.innerHTML='<div style="font-weight:700;margin-bottom:6px">Ist es eins davon?</div>'+_liedL.map(function(x,i){ return '<div class="row" onclick="liedInfo('+i+')" style="cursor:pointer">'+liedBild(x,46)+'<div class="nm"><b>'+esc(x.trackName)+'</b><small>'+esc(x.artistName)+'</small></div><button class="play" aria-label="Mehr Infos">ℹ️</button></div>'; }).join("")+liedKnopf(q); }); }
+function liedBild(x,g){ var u=String(x.artworkUrl100||""); return /^https:\/\/[a-z0-9.-]+\.mzstatic\.com\//.test(u)?'<img src="'+esc(u)+'" alt="" style="width:'+g+'px;height:'+g+'px;border-radius:8px;flex:none">':''; }
+function liedKnopf(q){ return '<button class="big" style="background:#c0392b" data-q="'+esc(q)+'" onclick="playWish(this.getAttribute(\'data-q\'))">▶ Auf YouTube suchen</button>'; }
+function liedInfo(i){ var x=_liedL[i]; if(!x) return; var v=[["Sänger",x.artistName],["Album",x.collectionName],["Erschienen",String(x.releaseDate||"").slice(0,4)],["Musikrichtung",x.primaryGenreName],["Länge",x.trackTimeMillis?Math.floor(x.trackTimeMillis/60000)+":"+("0"+Math.floor(x.trackTimeMillis/1000)%60).slice(-2)+" Minuten":""]];
+  document.getElementById('liedErg').innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">'+liedBild(x,84)+'<b style="font-size:19px">'+esc(x.trackName)+'</b></div>'+v.filter(function(z){ return z[1]; }).map(function(z){ return '<div style="line-height:1.6"><span class="muted">'+z[0]+':</span> '+esc(z[1])+'</div>'; }).join("")+'</div><button class="big" style="background:#c0392b;margin-top:12px" onclick="liedVideo('+i+')">▶ Video auf YouTube</button><button class="big" style="margin-top:10px" id="liedMerk" onclick="liedMerken('+i+')">❤️ Lied merken</button><button class="big ghost" onclick="liedMehr('+i+')">🎤 Mehr von '+esc(x.artistName)+'</button><button class="big ghost" onclick="liedSuche()">◀ Zurück zu den Vorschlägen</button>';
+  autoSpeak(x.trackName+" von "+x.artistName+(v[2][1]?", aus dem Jahr "+v[2][1]:"")); }
+function liedVideo(i){ var x=_liedL[i]; if(x){ try{ if(audio&&!audio.paused) audio.pause(); }catch(e){} playWish(x.artistName+" "+x.trackName+" official video"); } }
+function liedMerken(i){ var x=_liedL[i],b=document.getElementById('liedMerk'); if(!x||b.disabled) return; var a=getSongs(); a.unshift({station:_liedStation,name:(x.artistName+" – "+x.trackName).slice(0,120),ts:Date.now()}); setSongs(a.slice(0,80)); b.disabled=true; b.textContent="✓ Gemerkt unter „Meine Lieder“"; }
+function liedMehr(i){ var x=_liedL[i]; if(x){ document.getElementById('liedIn').value=x.artistName; liedSuche(); } }
 function songHeart(){ if(!curName){ try{ var s=document.getElementById('npState'); if(s){ var old=s.textContent; s.textContent="Erst einen Sender starten"; setTimeout(function(){ s.textContent=old; },1800); } }catch(e){} return; } var nm=null; try{ nm=prompt("Welches Lied lief gerade? (kannst du auch leer lassen)",""); }catch(e){ nm=""; } if(nm===null) return; nm=(""+nm).trim().slice(0,80); var a=getSongs(); a.unshift({station:curName, name:nm, ts:Date.now()}); a=a.slice(0,80); setSongs(a); try{ var hb=document.querySelector('#np button[onclick="songHeart()"]'); if(hb){ hb.textContent="❤️"; setTimeout(function(){ hb.textContent="🤍"; },1500); } }catch(e){} }
 function openSongs(){ songsRender(); document.getElementById('songSheet').style.display="flex"; autoSpeak("Meine Lieder. Hier sind die Lieder, die du dir gemerkt hast."); }
 function closeSongs(){ document.getElementById('songSheet').style.display="none"; }
