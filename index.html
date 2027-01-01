@@ -930,7 +930,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.18 · Stand 31.12.2026";
+var APP_VERSION="v11.19 · Stand 01.01.2027";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -2140,7 +2140,7 @@ function feierWarnung(jetzt,land,vor){var h=new Date(jetzt.getFullYear(),jetzt.g
 function feierZeigen(){ var b=document.getElementById('feierBox'); if(!b) return; var d=new Date(),la=""; try{ la=localStorage.getItem("miroRadio_land")||""; }catch(e){} var w=feierWarnung(d,LAND[la]?la:"",4),m=d.getMonth(),t=d.getDate(),sil=(m===11&&t>=28)||(m===0&&t===1); if(!w&&!sil){ b.style.display="none"; return; }
   b.textContent=""; if(w){ var p=document.createElement('div'); p.textContent="🛒 "+w; b.appendChild(p); }
   var z=document.createElement('div'); z.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"; function k(n,f,c){ var x=document.createElement('button'); x.textContent=n; x.style.cssText="flex:1 1 140px;min-height:44px;border:0;border-radius:11px;padding:9px 10px;font-size:14px;font-weight:700;color:#fff;background:"+c; x.onclick=f; z.appendChild(x); }
-  if(sil) k("🎆 Silvester-Show",function(){ try{ if(audio&&!audio.paused) audio.pause(); }catch(e){} window.open("silvester.html","_blank"); },"#8a4b08"); if(w) k("📅 Feiertage in den Kalender",feierKalender,"#2a4a6b"); b.appendChild(z); b.style.display="block"; }
+  if(sil) k("🎆 Silvester-Show",function(){ try{ if(audio&&!audio.paused) audio.pause(); }catch(e){} location.href="silvester.html"; },"#8a4b08"); if(w) k("📅 Feiertage in den Kalender",feierKalender,"#2a4a6b"); b.appendChild(z); b.style.display="block"; }
 /* Kalenderdatei mit Erinnerung 3 Tage und 1 Tag vorher. Die klingelt auch, wenn die App zu ist. */
 function feierIcs(jetzt,land){ var z=function(d){ return ""+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2); },e=new Date(jetzt.getFullYear()+1,jetzt.getMonth(),jetzt.getDate()+2),L=feierListe(jetzt.getFullYear(),land).concat(feierListe(jetzt.getFullYear()+1,land),feierListe(jetzt.getFullYear()+2,land)).filter(function(x){ return x.d>jetzt&&x.d<=e; }),r=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MIRO Radio//Feiertage//DE"];
   L.forEach(function(x){ var n=new Date(x.d.getFullYear(),x.d.getMonth(),x.d.getDate()+1); r.push("BEGIN:VEVENT","UID:miro-"+z(x.d)+"@miro-radio","DTSTAMP:"+z(jetzt)+"T000000Z","DTSTART;VALUE=DATE:"+z(x.d),"DTEND;VALUE=DATE:"+z(n),"SUMMARY:"+x.n+" - Geschäfte zu","TRANSP:TRANSPARENT"); ["-P2DT14H","-PT14H"].forEach(function(a){ r.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+x.n+": Geschäfte zu. Vorher einkaufen!","TRIGGER:"+a,"END:VALARM"); }); r.push("END:VEVENT"); }); r.push("END:VCALENDAR"); return r.join("\r\n")+"\r\n"; }
