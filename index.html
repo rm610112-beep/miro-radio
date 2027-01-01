@@ -513,6 +513,9 @@
   <div class="muted" style="line-height:1.6">
     <b style="color:#eef3f8">31.12.2026</b><br>
     • 🎆 Silvester-Show: Witze, Quiz, Orakel, Countdown und Feuerwerk. Nur rund um Silvester auf der Startseite.<br>
+    • 🔁 Bricht der Sender ab, verbindet sich das Radio von selbst neu.<br>
+    • 🔒 Pause und Senderwechsel jetzt auch vom Sperrbildschirm und von den Tasten im Auto.<br>
+    • ▶ „Weiterhören“: Ein Tipp auf der Startseite, und dein letzter Sender läuft.<br>
     • 📺 NIUS Live: morgens live auf der Startseite, danach zum Nachschauen. Immer auch unter „Fernsehen“. Mit „Ausblenden“ verschwindet der Hinweis.<br>
     • 🥂 An Neujahr begrüßt dich die App mit einem Gruß von Rosario.<br>
     • 🛒 Feiertags-Warnung: Ein paar Tage vorher siehst du, wann die Geschäfte zu haben. Auf Wunsch auch als Erinnerung im Kalender.<br>
@@ -645,6 +648,7 @@
     <span class="t"><span class="logo" style="width:30px;height:30px;border-radius:8px;font-size:18px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center">📻</span> MIRO Radio &amp; Co.</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sbtn" id="startMyFirstBtn" onclick="toggleMyFirst()">Meine zuerst</button><button class="sbtn" id="startOnlyBtn" onclick="toggleOnlyMine()">Nur meine</button><button class="sbtn" id="startViewBtn" onclick="toggleStartView()">Rondell</button><button class="sbtn" id="startEditBtn" onclick="toggleStartEdit()">Bearbeiten</button></span>
   </div>
+  <button id="letzterBox" style="display:none;margin:0 12px 8px;padding:12px 14px;min-height:48px;border-radius:13px;border:1px solid var(--line);background:var(--accent);color:#fff;font-size:16px;font-weight:800;text-align:left;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button>
   <div id="feierBox" style="display:none;margin:0 12px 8px;padding:11px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line);line-height:1.45;font-size:15px;flex:none"></div>
   <div id="niusBox" style="display:none;margin:0 12px 8px;padding:11px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line);line-height:1.45;font-size:15px;flex:none"></div>
   <div class="startpages" id="startPages">
@@ -926,7 +930,7 @@ var FB_GEN   = {"Rock": [["SWR3", "https://liveradio.swr.de/sw282p3/swr3/play.mp
 var LS_UNLOCK="miroRadio_code", LS_NAME="miroRadio_name", LS_WISH="miroRadio_wishes", LS_FAV="miroRadio_fav", LS_TRIAL="miroRadio_trialStart", LS_TOUR="miroRadio_tourSeen";
 function getStoredName(){ try{ return localStorage.getItem(LS_NAME)||""; }catch(e){ return ""; } }
 function setStoredName(n){ try{ localStorage.setItem(LS_NAME, n||""); }catch(e){} }
-var APP_VERSION="v11.17 · Stand 31.12.2026";
+var APP_VERSION="v11.18 · Stand 31.12.2026";
 /* Automatische Update-Pruefung: holt die aktuelle Versionsnummer vom Server.
    Ist eine neuere da, laedt sich die App von allein frisch neu. Laeuft beim Start
    UND beim Zurueckkommen in den Vordergrund (wichtig fuers iPhone, wo die App oft
@@ -1437,7 +1441,8 @@ function getOnlyMine(){ try{ return localStorage.getItem(LS_ONLYMINE)==="1"; }ca
 function setOnlyMine(v){ try{ localStorage.setItem(LS_ONLYMINE, v?"1":"0"); }catch(e){} }
 function applyOnlyMine(){ var only=getOnlyMine(); var pages=document.querySelectorAll('.startpage'); if(pages[0]) pages[0].style.display=only?"none":"block"; var vb=document.getElementById('startViewBtn'); if(vb) vb.style.display=only?"none":""; var ob=document.getElementById('startOnlyBtn'); if(ob) ob.textContent=only?"Alle Bereiche":"Nur meine"; var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function toggleOnlyMine(){ setOnlyMine(!getOnlyMine()); applyOnlyMine(); }
-function openStart(){ _startEdit=false; renderStart(); applyOnlyMine(); applyMyFirst(); document.getElementById('start').style.display="flex"; autoSpeak("Startseite. Hier findest du deine Sender, Witze, das Navi und alles andere."); var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
+setTimeout(function(){ letzterZeigen(); },0);
+function openStart(){ _startEdit=false; letzterZeigen(); renderStart(); applyOnlyMine(); applyMyFirst(); document.getElementById('start').style.display="flex"; autoSpeak("Startseite. Hier findest du deine Sender, Witze, das Navi und alles andere."); var sp=document.getElementById('startPages'); if(sp) sp.scrollLeft=0; renderStartDots(0); }
 function closeStart(){ document.getElementById('start').style.display="none"; }
 function renderStartDots(active){ var d=document.getElementById('startDots'); if(!d) return; if(getOnlyMine()){ d.innerHTML='<span class="d on"></span>'; return; } d.innerHTML='<span class="d'+(active===0?' on':'')+'"></span><span class="d'+(active===1?' on':'')+'"></span>'; }
 (function(){ var sp=document.getElementById('startPages'); if(sp){ sp.addEventListener('scroll', function(){ var p=Math.round(sp.scrollLeft/Math.max(1,sp.clientWidth)); renderStartDots(p); }); } })();
@@ -1820,14 +1825,32 @@ function highlightActive(){ try{ var playing = audio && !audio.paused; var want 
 function navPlay(i){ if(!_navList.length) return; if(i<0) i=_navList.length-1; if(i>=_navList.length) i=0; _navIdx=i; curName=_navList[i][0]; curUrl=_navList[i][1]; updateNP(); startPlay(); }
 function navNext(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx+1); }
 function navPrev(){ if(_navList.length) navPlay(_navIdx<0?0:_navIdx-1); }
-function startPlay(){ setState(tr('st_connect')); audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){ setState(tr('st_noplay')); }); }
-function togglePlay(){ if(audio.paused){ if(curUrl) startPlay(); } else audio.pause(); }
+function startPlay(){ wvStopp(); _wvN=0; _wvPos=0; setState(tr('st_connect')); audio.src=curUrl; var p=audio.play(); if(p&&p.catch) p.catch(function(){ setState(tr('st_noplay')); }); }
+function togglePlay(){ if(_wvT){ audio.pause(); return; } if(audio.paused){ if(curUrl) startPlay(); } else audio.pause(); }
 function setState(t){ var a=document.getElementById('npState'); if(a) a.textContent=t; var b=document.getElementById('dState'); if(b) b.textContent=t; }
 function _pbtn(sym){ var a=document.getElementById('npBtn'); if(a) a.textContent=sym; var b=document.getElementById('dBtn'); if(b) b.textContent=(sym==="▌▌"?"❚❚":"▶"); }
 audio.addEventListener('playing',function(){ setState(tr('st_live')); _pbtn("▌▌"); highlightActive(); });
-audio.addEventListener('pause',function(){ setState(tr('st_pause')); _pbtn("▶"); highlightActive(); });
+audio.addEventListener('pause',function(){ if(!_wvT&&!audio.error) setState(tr('st_pause')); _pbtn("▶"); highlightActive(); });
 audio.addEventListener('waiting',function(){ setState(tr('st_buffer')); });
-audio.addEventListener('error',function(){ setState(tr('st_error')); });
+audio.addEventListener('error',function(){ if(!wvStart()) setState(tr('st_error')); });
+// ===== Von selbst wieder verbinden, Sperrbildschirm und Auto-Tasten, letzter Sender =====
+var _wvN=0,_wvT=0,_wvH=0,_wvOk="",_wvPos=0,_wvGut=0;
+function wvGleich(){ try{ return !!curUrl&&audio.src===new URL(curUrl,location.href).href; }catch(e){ return false; } }
+function wvStart(){ if(_wvT) return true; if(!wvGleich()||_wvOk!==curUrl||_wvN>=8) return false; var u=curUrl,w=[1,2,4,8,15,20,30,30][_wvN]*1000; _wvN++; setState(tr2("Verbindung weg, ich verbinde neu …","Connection lost, reconnecting …","Connexion perdue, je reconnecte …","Connessione persa, mi ricollego …","Conexión perdida, reconectando …")); _wvT=setTimeout(function(){ _wvT=0; if(curUrl===u) wvNeu(); },w); return true; }
+function wvNeu(){ var pos=_wvPos; audio.src=curUrl; if(pos>5) audio.addEventListener('loadedmetadata',function f(){ audio.removeEventListener('loadedmetadata',f); if(isFinite(audio.duration)) try{ audio.currentTime=pos; }catch(e){} }); var p=audio.play(); if(p&&p.catch) p.catch(function(){}); wvWache(); }
+function wvWache(){ clearTimeout(_wvH); _wvH=setTimeout(function(){ if(!audio.paused&&wvGleich()&&!_wvT) if(!wvStart()) setState(tr('st_error')); },15000); }
+function wvStopp(){ clearTimeout(_wvT); clearTimeout(_wvH); clearTimeout(_wvGut); _wvT=0; }
+/* Jede Pause, auch vom Schlaf-Timer, beendet das Neuverbinden */
+audio.pause=function(){ var w=!!_wvT||!audio.paused; wvStopp(); HTMLMediaElement.prototype.pause.call(audio); if(w) setState(tr('st_pause')); };
+audio.addEventListener('playing',function(){ wvStopp(); if(_wvOk!==curUrl){ _wvOk=curUrl; _wvN=0; } _wvGut=setTimeout(function(){ _wvN=0; },20000); if(wvGleich()) try{ localStorage.setItem("miroRadio_letzter",JSON.stringify([curName,curUrl])); }catch(e){} msZeigen(); });
+audio.addEventListener('timeupdate',function(){ if(wvGleich()) _wvPos=isFinite(audio.duration)?audio.currentTime:0; });
+audio.addEventListener('waiting',function(){ if(!_wvT) wvWache(); });
+audio.addEventListener('pause',function(){ try{ navigator.mediaSession.playbackState="paused"; }catch(e){} });
+audio.addEventListener('ended',function(){ if(!isFinite(audio.duration)||audio.duration===0) wvStart(); });
+window.addEventListener('online',function(){ if(_wvT){ clearTimeout(_wvT); _wvT=0; _wvN=0; wvNeu(); } });
+function msZeigen(){ if(!('mediaSession' in navigator)) return; try{ navigator.mediaSession.metadata=new MediaMetadata({title:curName||"MIRO Radio",artist:"MIRO Radio"}); navigator.mediaSession.playbackState="playing"; }catch(e){} }
+(function(){ if(!('mediaSession' in navigator)) return; [['play',function(){ if(audio.paused&&curUrl){ if(audio.error){ _wvN=0; wvNeu(); } else if(isFinite(audio.duration)&&audio.duration>0) audio.play(); else startPlay(); } }],['pause',function(){ wvStopp(); audio.pause(); }],['previoustrack',function(){ navPrev(); }],['nexttrack',function(){ navNext(); }]].forEach(function(x){ try{ navigator.mediaSession.setActionHandler(x[0],x[1]); }catch(e){} }); })();
+function letzterZeigen(){ var b=document.getElementById('letzterBox'); if(!b) return; var l=null; try{ l=JSON.parse(localStorage.getItem("miroRadio_letzter")||"null"); }catch(e){} if(!l||!l[1]){ b.style.display="none"; return; } b.textContent="▶ "+tr2("Weiterhören","Continue","Reprendre","Riprendi","Seguir")+": "+(l[0]||"Radio"); b.onclick=function(){ curName=l[0]||"Radio"; curUrl=l[1]; updateNP(); startPlay(); closeStart(); }; b.style.display="block"; }
 function volUp(){ try{ audio.volume=Math.min(1,(audio.volume||1)+0.15); }catch(e){} }
 function volDown(){ try{ audio.volume=Math.max(0,(audio.volume||1)-0.15); }catch(e){} }
 function openDrive(){ var d=document.getElementById('drive'); document.getElementById('dName').textContent=curName||"—"; document.getElementById('dState').textContent=(document.getElementById('npState')||{}).textContent||"bereit"; d.style.display="flex"; try{ renderLimitBtns(); driveSmiley(); }catch(e){} }
